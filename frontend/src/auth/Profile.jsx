@@ -120,6 +120,9 @@ export function Profile() {
           </div>
         </form>
       </DataState>
+      <div className="obs-profile__credits">
+        <a href="/space/CREDITS.md" target="_blank" rel="noopener noreferrer">Space imagery credits</a>
+      </div>
     </div>
   )
 }

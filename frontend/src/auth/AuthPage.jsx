@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
-import { CategoryChip } from '../shared/Chip'
 import { siteName } from '../shared/format'
 import { Icon } from '../shared/Icon'
 import { useSession } from '../shared/Session'
@@ -8,8 +7,6 @@ import { AdminRequestStatus } from './AdminRequestStatus'
 import { SignInForm } from './SignInForm'
 import { SignUpForm } from './SignUpForm'
 import './AuthPage.css'
-
-const CATEGORIES = ['Science', 'Art', 'Religion', 'History', 'Geography']
 
 export function AuthPage() {
   const { user, signIn } = useSession()
@@ -47,11 +44,7 @@ export function AuthPage() {
 
   return (
     <div className="obs-auth">
-      <div className="obs-auth__stage">
-        <div className="obs-auth__legend" aria-label="Book categories">
-          {CATEGORIES.map((c) => <CategoryChip key={c} category={c} />)}
-        </div>
-      </div>
+      <div className="obs-auth__stage" aria-hidden="true" />
 
       <div className="obs-auth__panel-wrap">
         <section className={`obs-auth__card ${leaving ? 'is-leaving' : ''}`} aria-label={heading}>

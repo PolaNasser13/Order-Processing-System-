@@ -1,7 +1,7 @@
 .obs-book-list {
   display: flex;
   flex-direction: column;
-  background-color: var(--bg-1);
+  background-color: var(--bg-panel);
   border: 1px solid var(--line);
   border-radius: var(--r-panel);
   overflow: hidden;
@@ -36,15 +36,17 @@
 }
 
 .obs-book-row__title {
-  font-size: 1.15rem;
+  font-size: 1.24rem;
+  font-weight: 500;
   color: var(--text-1);
-  line-height: 1.3;
+  line-height: 1.28;
 }
 
 .obs-book-row__meta {
   font-size: 14px;
   color: var(--text-2);
-  margin-top: 2px;
+  opacity: 0.88;
+  margin-top: 3px;
 }
 
 .obs-book-row__stock {

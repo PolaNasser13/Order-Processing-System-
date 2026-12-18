@@ -2,7 +2,9 @@
   position: fixed;
   inset: 0;
   z-index: 70;
-  background-color: rgba(4, 7, 16, 0.75);
+  background-color: rgba(4, 7, 16, 0.68);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   display: flex;
   align-items: center;
   justify-content: center;

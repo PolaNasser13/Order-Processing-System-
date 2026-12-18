@@ -1,5 +1,5 @@
 .obs-cart-list {
-  background-color: var(--bg-1);
+  background-color: var(--bg-panel);
   border: 1px solid var(--line);
   border-radius: var(--r-panel);
   overflow: hidden;

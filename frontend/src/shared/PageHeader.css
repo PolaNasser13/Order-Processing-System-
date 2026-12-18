@@ -33,7 +33,7 @@
 }
 
 .obs-pagehead__title {
-  font-size: 2rem;
+  font-size: clamp(1.85rem, 2.6vw, 2.25rem);
   font-weight: 500;
   line-height: 1.15;
 }

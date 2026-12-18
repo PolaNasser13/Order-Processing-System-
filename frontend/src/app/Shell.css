@@ -8,7 +8,7 @@
 .obs-sidebar {
   width: 248px;
   flex-shrink: 0;
-  background-color: var(--bg-1);
+  background-color: var(--bg-sidebar);
   border-right: 1px solid var(--line);
   position: sticky;
   top: 0;
@@ -236,7 +236,9 @@
   position: fixed;
   inset: 0;
   z-index: 50;
-  background-color: rgba(4, 7, 16, 0.72);
+  background-color: rgba(4, 7, 16, 0.68);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   animation: obs-fade-in 200ms var(--ease) both;
 }
 
@@ -282,7 +284,7 @@
     align-items: center;
     justify-content: space-between;
     padding: var(--s-3) var(--s-4);
-    background-color: var(--bg-1);
+    background-color: var(--bg-sidebar);
     border-bottom: 1px solid var(--line);
     position: sticky;
     top: 0;

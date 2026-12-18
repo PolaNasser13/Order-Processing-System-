@@ -8,6 +8,8 @@
 
   --bg-0: #080C18;
   --bg-1: #0F1527;
+  --bg-panel: rgba(15, 21, 39, 0.84);
+  --bg-sidebar: rgba(10, 14, 26, 0.88);
   --bg-2: #151D35;
   --bg-3: #1D2744;
   --line: #243052;
@@ -15,8 +17,8 @@
   --line-control: #5C72AA;
 
   --text-1: #E8EBF4;
-  --text-2: #AAB3CA;
-  --text-3: #7F8AA8;
+  --text-2: #BCC5DA;
+  --text-3: #838FAF;
 
   --blue: #7C9BFF;
   --blue-ink: #0A0E1A;
@@ -109,7 +111,7 @@ a:hover {
 }
 
 .obs-panel {
-  background-color: var(--bg-1);
+  background-color: var(--bg-panel);
   border: 1px solid var(--line);
   border-radius: var(--r-panel);
   padding: var(--s-5);
@@ -119,7 +121,7 @@ a:hover {
   width: 100%;
   overflow-x: auto;
   overflow-y: hidden;
-  background-color: var(--bg-1);
+  background-color: var(--bg-panel);
   border: 1px solid var(--line);
   border-radius: var(--r-panel);
 }

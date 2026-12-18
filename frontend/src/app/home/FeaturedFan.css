@@ -1,0 +1,108 @@
+.ink-fan {
+  background-color: var(--bg);
+  color: var(--ink);
+  border-bottom: var(--border-heavy) solid var(--border);
+  padding: var(--sp-8) var(--sp-5);
+}
+
+.ink-fan__inner {
+  max-width: 80rem;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-7);
+}
+
+.ink-fan__split {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--sp-6);
+  align-items: center;
+}
+
+.ink-fan__hand {
+  position: relative;
+  min-height: 21rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sp-4) 0;
+}
+
+.ink-fan__card {
+  width: clamp(8.5rem, 16vw, 11.5rem);
+  margin-left: -3.2rem;
+  transform: rotate(var(--fan-deg, 0deg));
+  transition: transform var(--dur-med) var(--ease-snap), z-index 0s;
+  cursor: pointer;
+}
+
+.ink-fan__card:first-child {
+  margin-left: 0;
+}
+
+.ink-fan__card:hover {
+  transform: translateY(-22px) rotate(0deg) scale(1.06);
+  z-index: 10;
+}
+
+.ink-fan__desk {
+  background-color: var(--bg-elev);
+  padding: var(--sp-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.ink-fan__desk-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--text-xs);
+}
+
+.ink-fan__desk-title {
+  font-size: var(--text-xl);
+}
+
+.ink-fan__desk-author {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--accent-text);
+  font-weight: 700;
+}
+
+.ink-fan__desk-blurb {
+  margin: 0;
+  color: var(--ink-muted);
+}
+
+.ink-fan__desk-foot {
+  margin-top: var(--sp-2);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.ink-fan__shelf-wrap {
+  border-bottom: 10px solid var(--ink-midnight);
+  padding: var(--sp-4) var(--sp-3) 0;
+  overflow-x: auto;
+}
+
+.ink-fan__shelf {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--sp-2);
+  min-width: max-content;
+}
+
+@media (min-width: 992px) {
+  .ink-fan__split {
+    grid-template-columns: 1.2fr 1fr;
+  }
+}

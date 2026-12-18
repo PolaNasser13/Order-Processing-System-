@@ -5,6 +5,7 @@ import shoppingRoutes from '../shopping/routes.jsx'
 import adminRoutes from '../admin/routes.jsx'
 import { MotionToggle } from '../shared/MotionToggle'
 import { SessionProvider, useSession } from '../shared/Session'
+import { Space } from '../shared/space/Space'
 import { ToastProvider } from '../shared/Toast'
 import { Shell } from './Shell'
 import { NotFound } from './NotFound'
@@ -24,6 +25,7 @@ function HomeRedirect() {
 function AppRoutes() {
   return (
     <>
+      <Space />
       <Routes>
         <Route path="/" element={<HomeRedirect />} />
         {MODULE_ROUTES.filter((r) => r.public).map((r) => (

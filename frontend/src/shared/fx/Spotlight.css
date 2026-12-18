@@ -1,0 +1,27 @@
+.ink-lamp {
+  position: relative;
+  overflow: hidden;
+  --lx: 72%;
+  --ly: 38%;
+}
+
+.ink-lamp__reveal {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  -webkit-mask-image: radial-gradient(circle 250px at var(--lx) var(--ly), #000 0%, rgba(0, 0, 0, 0.55) 48%, transparent 78%);
+  mask-image: radial-gradient(circle 250px at var(--lx) var(--ly), #000 0%, rgba(0, 0, 0, 0.55) 48%, transparent 78%);
+}
+
+.ink-lamp__content {
+  position: relative;
+  z-index: 1;
+}
+
+@media (hover: none) {
+  .ink-lamp__reveal {
+    -webkit-mask-image: radial-gradient(circle 190px at 78% 28%, #000 0%, rgba(0, 0, 0, 0.45) 55%, transparent 82%);
+    mask-image: radial-gradient(circle 190px at 78% 28%, #000 0%, rgba(0, 0, 0, 0.45) 55%, transparent 82%);
+  }
+}

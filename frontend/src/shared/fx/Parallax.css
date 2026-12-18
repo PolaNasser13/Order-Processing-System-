@@ -1,0 +1,24 @@
+.ink-parallax {
+  will-change: transform;
+}
+
+@supports (animation-timeline: view()) {
+  @keyframes ink-parallax-custom {
+    from { transform: translateY(var(--parallax-shift, 24px)); }
+    to { transform: translateY(calc(var(--parallax-shift, 24px) * -1)); }
+  }
+
+  .ink-parallax {
+    animation: ink-parallax-custom linear both;
+    animation-timeline: view();
+    animation-range: entry 0% exit 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ink-parallax {
+    animation: none !important;
+    animation-timeline: none !important;
+    transform: none !important;
+  }
+}

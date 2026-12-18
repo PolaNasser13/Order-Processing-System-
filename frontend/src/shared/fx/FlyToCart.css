@@ -1,0 +1,11 @@
+.ink-flyer {
+  position: fixed;
+  width: 28px;
+  height: 38px;
+  margin-left: -14px;
+  margin-top: -19px;
+  border: var(--border-bold) solid var(--ink-midnight);
+  box-shadow: 3px 3px 0 var(--ink-midnight);
+  z-index: var(--z-curtain);
+  pointer-events: none;
+}

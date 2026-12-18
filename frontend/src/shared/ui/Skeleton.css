@@ -1,0 +1,54 @@
+.ink-skel {
+  position: relative;
+  overflow: hidden;
+  border: var(--border-bold) solid var(--border);
+  background-color: var(--bg-alt);
+}
+
+.ink-skel::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  animation: ink-shimmer 1.5s var(--ease-ink) infinite;
+}
+
+.ink-skel--book {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  padding: var(--sp-4) var(--sp-4) var(--sp-4) var(--sp-6);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: var(--sp-2);
+}
+
+.ink-skel__spine {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 14px;
+  border-right: var(--border-thin) solid var(--rule);
+  background-color: rgba(14, 13, 18, 0.08);
+}
+
+.ink-skel__band {
+  height: 0.75rem;
+  width: 85%;
+  background-color: var(--rule);
+}
+
+.ink-skel__band--short {
+  width: 52%;
+}
+
+.ink-skel--line {
+  height: 1rem;
+  width: 100%;
+}
+
+.ink-skel--spine {
+  width: 2.75rem;
+  height: 14rem;
+}

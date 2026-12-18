@@ -48,4 +48,10 @@ export function withMotionMedia(setup, fallback) {
   return () => mm.revert()
 }
 
+export function triggerFlyToCart(sourceEl, color = 'var(--vermilion)') {
+  if (typeof window === 'undefined') return
+  const rect = sourceEl?.getBoundingClientRect?.()
+  window.dispatchEvent(new CustomEvent('inkwell:fly-to-cart', { detail: { rect, color } }))
+}
+
 export { gsap, ScrollTrigger, SplitText, Flip, useGSAP }

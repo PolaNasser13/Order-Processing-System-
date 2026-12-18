@@ -1,0 +1,49 @@
+.ink-toast {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  border: var(--border-bold) solid var(--border);
+  background-color: var(--bg-elev);
+  color: var(--ink);
+  box-shadow: var(--shadow-brutal);
+}
+
+.ink-toast--success {
+  background-color: var(--acid-lime);
+  color: var(--ink-midnight);
+  border-color: var(--ink-midnight);
+}
+
+.ink-toast--error {
+  background-color: var(--vermilion);
+  color: var(--ink-midnight);
+  border-color: var(--ink-midnight);
+}
+
+.ink-toast__mark {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.ink-toast__check {
+  stroke-dasharray: 28;
+  stroke-dashoffset: 28;
+  animation: ink-draw 420ms var(--ease-out) 80ms forwards;
+}
+
+.ink-toast__msg {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.ink-toast__close {
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-size: 1.25rem;
+  line-height: 1;
+  padding: 0 var(--sp-1);
+  cursor: pointer;
+}

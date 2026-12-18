@@ -1,0 +1,15 @@
+.ink-confetti {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  pointer-events: none;
+  z-index: var(--z-curtain);
+}
+
+.ink-confetti__scrap {
+  position: absolute;
+  width: 10px;
+  height: 15px;
+  border: 1px solid var(--ink-midnight);
+  animation: ink-confetti-fall 920ms var(--ease-out) forwards;
+}

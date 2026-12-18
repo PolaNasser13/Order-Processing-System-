@@ -1,0 +1,29 @@
+.ink-empty {
+  padding: var(--sp-7) var(--sp-5);
+  background-color: var(--bg-elev);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.ink-empty__art {
+  width: 12rem;
+  height: auto;
+  color: var(--ink);
+}
+
+.ink-empty__title {
+  font-size: var(--text-xl);
+}
+
+.ink-empty__desc {
+  margin: 0;
+  max-width: 30ch;
+  color: var(--ink-muted);
+}
+
+.ink-empty__action {
+  margin-top: var(--sp-2);
+}

@@ -1,0 +1,67 @@
+.ink-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: var(--border-bold) solid var(--border);
+  border-radius: var(--radius-none);
+  background-color: var(--bg-elev);
+  color: var(--ink);
+  cursor: pointer;
+  box-shadow: 3px 3px 0 var(--border);
+  transition: transform var(--dur-fast) var(--ease-snap),
+    background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-snap);
+}
+
+.ink-icon-btn--sm {
+  width: 2rem;
+  height: 2rem;
+}
+
+.ink-icon-btn--md {
+  width: 2.75rem;
+  height: 2.75rem;
+}
+
+.ink-icon-btn--lg {
+  width: 3.25rem;
+  height: 3.25rem;
+}
+
+.ink-icon-btn--accent {
+  background-color: var(--accent);
+  color: var(--ink-midnight);
+}
+
+.ink-icon-btn--ghost {
+  background-color: transparent;
+  box-shadow: none;
+}
+
+.ink-icon-btn__glyph {
+  display: inline-flex;
+  transition: transform var(--dur-fast) var(--ease-snap);
+}
+
+.ink-icon-btn:hover:not(:disabled) {
+  background-color: var(--ink);
+  color: var(--bg-elev);
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--border);
+}
+
+.ink-icon-btn:hover:not(:disabled) .ink-icon-btn__glyph {
+  transform: rotate(-8deg) scale(1.08);
+}
+
+.ink-icon-btn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+.ink-icon-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+}

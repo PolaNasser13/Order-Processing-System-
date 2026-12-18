@@ -1,0 +1,152 @@
+.sg-page {
+  display: flex;
+  flex-direction: column;
+}
+
+.sg-hero {
+  background-color: var(--bg);
+  color: var(--ink);
+  padding: var(--sp-7) var(--sp-5);
+  border-bottom: var(--border-heavy) solid var(--paper-bone);
+}
+
+.sg-hero__kicker {
+  color: var(--acid-lime);
+  font-size: var(--text-xs);
+}
+
+.sg-hero__title {
+  margin-top: var(--sp-2);
+  font-size: clamp(2.6rem, 8vw, 6rem);
+}
+
+.sg-band {
+  background-color: var(--bg);
+  color: var(--ink);
+  padding: var(--sp-7) var(--sp-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+  border-bottom: var(--border-heavy) solid var(--border);
+}
+
+.sg-swatches,
+.sg-worlds {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
+  gap: var(--sp-3);
+}
+
+.sg-swatch,
+.sg-world {
+  padding: var(--sp-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.sg-world {
+  background-color: var(--cat-bg);
+  color: var(--cat-ink);
+  border-color: var(--ink-midnight);
+}
+
+.sg-type {
+  padding: var(--sp-5);
+  background-color: var(--bg-elev);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.sg-type__display {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 4vw, 3rem);
+  font-weight: 800;
+}
+
+.sg-type__body {
+  margin: 0;
+}
+
+.sg-type__mono {
+  margin: 0;
+  color: var(--accent-text);
+  font-size: var(--text-sm);
+}
+
+.sg-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.sg-row--between {
+  justify-content: space-between;
+}
+
+.sg-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: var(--sp-4);
+}
+
+.sg-toasts,
+.sg-loaders__col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.sg-loaders {
+  display: grid;
+  grid-template-columns: 7rem 1fr;
+  gap: var(--sp-4);
+  align-items: start;
+}
+
+.sg-box {
+  padding: var(--sp-4);
+  background-color: var(--bg-elev);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.sg-confetti-box {
+  position: relative;
+  overflow: visible;
+}
+
+.sg-lamp {
+  background-color: var(--ink-midnight);
+  color: var(--paper-bone);
+  padding: var(--sp-6);
+}
+
+.sg-lamp__bg {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 6vw, 4rem);
+  font-weight: 800;
+  color: var(--acid-lime);
+}
+
+.sg-books {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
+  gap: var(--sp-4);
+  align-items: end;
+}
+
+.sg-spines {
+  display: flex;
+  gap: var(--sp-2);
+  overflow-x: auto;
+  padding-top: var(--sp-4);
+}

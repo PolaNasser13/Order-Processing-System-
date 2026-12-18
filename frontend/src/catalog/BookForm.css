@@ -1,0 +1,18 @@
+.obs-book-form {
+  max-width: 820px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+}
+
+.obs-authors-block {
+  padding-top: var(--s-2);
+  border-top: 1px solid var(--line);
+}
+
+.obs-author-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--s-2);
+  align-items: end;
+}

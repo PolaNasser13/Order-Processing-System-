@@ -4,10 +4,48 @@
   gap: var(--s-2);
 }
 
+.obs-field:focus-within .obs-field__label {
+  color: var(--cyan);
+}
+
 .obs-field__label {
   font-size: 14px;
   font-weight: 500;
   color: var(--text-1);
+  transition: color var(--fast) var(--ease);
+}
+
+.obs-field__wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.obs-field__icon {
+  position: absolute;
+  left: 13px;
+  color: var(--text-3);
+  pointer-events: none;
+  display: inline-flex;
+  transition: color var(--fast) var(--ease);
+}
+
+.obs-field:focus-within .obs-field__icon {
+  color: var(--cyan);
+}
+
+.obs-field__end {
+  position: absolute;
+  right: 6px;
+  display: inline-flex;
+}
+
+.obs-field__control.has-icon {
+  padding-left: 40px;
+}
+
+.obs-field__control.has-end {
+  padding-right: 44px;
 }
 
 .obs-field__control {

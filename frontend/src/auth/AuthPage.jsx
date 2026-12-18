@@ -3,7 +3,6 @@ import { Navigate, useNavigate } from 'react-router-dom'
 import { siteName } from '../shared/format'
 import { useSession } from '../shared/Session'
 import { AdminRequestStatus } from './AdminRequestStatus'
-import { Orrery } from './Orrery'
 import { SignInForm } from './SignInForm'
 import { SignUpForm } from './SignUpForm'
 import './AuthPage.css'
@@ -44,9 +43,7 @@ export function AuthPage() {
 
   return (
     <div className="obs-auth">
-      <div className="obs-auth__orrery">
-        <Orrery />
-      </div>
+      <div className="obs-auth__orrery" />
 
       <div className="obs-auth__panel-wrap">
         <section className={`obs-auth__card ${leaving ? 'is-leaving' : ''}`} aria-label={heading}>

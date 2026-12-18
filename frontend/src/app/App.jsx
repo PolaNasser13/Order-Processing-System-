@@ -1,11 +1,11 @@
-import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { Navigate, Route, Routes } from 'react-router-dom'
 import authRoutes from '../auth/routes.jsx'
 import catalogRoutes from '../catalog/routes.jsx'
 import shoppingRoutes from '../shopping/routes.jsx'
 import adminRoutes from '../admin/routes.jsx'
 import { MotionToggle } from '../shared/MotionToggle'
 import { SessionProvider, useSession } from '../shared/Session'
-import { SkyBackground } from '../shared/SkyBackground'
+import { Space } from '../shared/space/Space'
 import { ToastProvider } from '../shared/Toast'
 import { Shell } from './Shell'
 import { NotFound } from './NotFound'
@@ -23,12 +23,9 @@ function HomeRedirect() {
 }
 
 function AppRoutes() {
-  const { pathname } = useLocation()
-  const isAuth = pathname.startsWith('/auth')
-
   return (
     <>
-      <SkyBackground intensity={isAuth ? 'full' : 'calm'} />
+      <Space />
       <Routes>
         <Route path="/" element={<HomeRedirect />} />
         {MODULE_ROUTES.filter((r) => r.public).map((r) => (

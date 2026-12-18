@@ -118,6 +118,7 @@ a:hover {
 .obs-table-wrap {
   width: 100%;
   overflow-x: auto;
+  overflow-y: hidden;
   background-color: var(--bg-1);
   border: 1px solid var(--line);
   border-radius: var(--r-panel);

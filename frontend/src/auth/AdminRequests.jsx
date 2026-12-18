@@ -18,23 +18,16 @@ export function AdminRequests() {
   const [note, setNote] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [dialogError, setDialogError] = useState('')
-
-  const load = async () => {
-    setLoading(true)
-    setError('')
-    try {
-      const list = await listAdminRequests()
-      setRows(list)
-    } catch (err) {
-      setError(err.message)
-    } finally {
-      setLoading(false)
-    }
-  }
+  const [reloadTick, setReloadTick] = useState(0)
 
   useEffect(() => {
-    load()
-  }, [])
+    let active = true
+    listAdminRequests()
+      .then((list) => { if (active) { setRows(list); setError('') } })
+      .catch((err) => { if (active) setError(err.message) })
+      .finally(() => { if (active) setLoading(false) })
+    return () => { active = false }
+  }, [reloadTick])
 
   const openDecision = (row, decision) => {
     setReviewing({ row, decision })
@@ -70,7 +63,7 @@ export function AdminRequests() {
         error={error}
         empty={rows.length === 0}
         emptyTitle="No pending Admin requests."
-        onRetry={load}
+        onRetry={() => { setLoading(true); setReloadTick((t) => t + 1) }}
       >
         <div className="obs-table-wrap">
           <table className="obs-table">

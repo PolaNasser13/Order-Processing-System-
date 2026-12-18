@@ -1,0 +1,38 @@
+.obs-motion-toggle {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 40;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--line-control);
+  background-color: rgba(15, 21, 39, 0.88);
+  color: var(--text-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color var(--fast) var(--ease), color var(--fast) var(--ease), border-color var(--fast) var(--ease), transform var(--fast) var(--ease);
+}
+
+.obs-motion-toggle:hover {
+  background-color: var(--bg-3);
+  color: var(--text-1);
+  border-color: var(--cyan);
+  transform: scale(1.06);
+}
+
+.obs-motion-toggle:active {
+  transform: scale(0.95);
+}
+
+.obs-motion-toggle.is-on {
+  color: var(--cyan);
+  border-color: rgba(92, 214, 230, 0.55);
+}
+
+.obs-motion-toggle__orbit {
+  transform-origin: 12px 12px;
+  animation: obs-orbit-spin 6s linear infinite;
+}

@@ -3,6 +3,7 @@ import authRoutes from '../auth/routes.jsx'
 import catalogRoutes from '../catalog/routes.jsx'
 import shoppingRoutes from '../shopping/routes.jsx'
 import adminRoutes from '../admin/routes.jsx'
+import { MotionToggle } from '../shared/MotionToggle'
 import { SessionProvider, useSession } from '../shared/Session'
 import { SkyBackground } from '../shared/SkyBackground'
 import { ToastProvider } from '../shared/Toast'
@@ -38,6 +39,7 @@ function AppRoutes() {
         ))}
         <Route path="*" element={<NotFound />} />
       </Routes>
+      <MotionToggle />
     </>
   )
 }

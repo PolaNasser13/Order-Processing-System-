@@ -1,4 +1,4 @@
-import { mockProfiles } from '../auth/mocks'
+import { readMockClientProfile } from '../auth/mocks'
 import { mockBooks, mockPublisherOrders } from '../catalog/mocks'
 
 export function delay(ms = 300) {
@@ -90,11 +90,12 @@ export function runMockCheckout(cardNumber, expiry) {
     return { isbn: book.isbn, title: book.title, quantity: item.quantity, unitPrice: book.price, lineTotal: Number((book.price * item.quantity).toFixed(2)) }
   })
   const totalAmount = Number(orderItems.reduce((s, i) => s + i.lineTotal, 0).toFixed(2))
+  const client = readMockClientProfile()
   const created = {
     orderId: 1005 + mockOrders.length,
-    customerId: mockProfiles.Client.userId,
+    customerId: client.userId,
     orderDate: new Date().toISOString().slice(0, 19).replace('T', ' '),
-    shippingAddress: mockProfiles.Client.shippingAddress || 'Address on file',
+    shippingAddress: client.shippingAddress || 'Address on file',
     totalAmount,
     items: orderItems,
   }

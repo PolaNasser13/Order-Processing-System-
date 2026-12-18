@@ -4,7 +4,7 @@ import { BookSearch } from './BookSearch'
 import { PublisherOrders } from './PublisherOrders'
 import { Publishers } from './Publishers'
 
-export default [
+const routes = [
   {
     path: '/books',
     element: (
@@ -46,3 +46,5 @@ export default [
     ),
   },
 ]
+
+export default routes

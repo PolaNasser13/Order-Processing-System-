@@ -17,18 +17,23 @@ function notifyCart(count) {
   window.dispatchEvent(new CustomEvent('cart-changed', { detail: { count } }))
 }
 
+function buildMockCartSnapshot() {
+  const items = readMockCart().map((it) => {
+    const live = mockBooks.find((b) => b.isbn === it.isbn)
+    const stockQuantity = live ? live.stockQuantity : it.stockQuantity
+    const unitPrice = live ? live.price : it.unitPrice
+    return { ...it, unitPrice, stockQuantity, lineTotal: Number((unitPrice * it.quantity).toFixed(2)) }
+  })
+  const totalAmount = Number(items.reduce((s, i) => s + i.lineTotal, 0).toFixed(2))
+  return { items, totalAmount }
+}
+
 export async function viewCart() {
   if (useMocks) {
     await delay()
-    const items = readMockCart().map((it) => {
-      const live = mockBooks.find((b) => b.isbn === it.isbn)
-      const stockQuantity = live ? live.stockQuantity : it.stockQuantity
-      const unitPrice = live ? live.price : it.unitPrice
-      return { ...it, unitPrice, stockQuantity, lineTotal: Number((unitPrice * it.quantity).toFixed(2)) }
-    })
-    const totalAmount = Number(items.reduce((s, i) => s + i.lineTotal, 0).toFixed(2))
-    notifyCart(items.length)
-    return { items, totalAmount }
+    const snapshot = buildMockCartSnapshot()
+    notifyCart(snapshot.items.length)
+    return snapshot
   }
   const data = await api(ENDPOINTS.viewCart)
   notifyCart(data.items?.length || 0)
@@ -62,7 +67,7 @@ export async function addToCart({ isbn, quantity }) {
 
 export async function updateCartItem({ isbn, quantity }) {
   if (useMocks) {
-    await delay()
+    await delay(150)
     const items = readMockCart()
     const target = items.find((i) => i.isbn === isbn)
     const live = mockBooks.find((b) => b.isbn === isbn)
@@ -71,8 +76,9 @@ export async function updateCartItem({ isbn, quantity }) {
     target.quantity = quantity
     target.lineTotal = Number((quantity * live.price).toFixed(2))
     writeMockCart(items)
-    notifyCart(items.length)
-    return viewCart()
+    const snapshot = buildMockCartSnapshot()
+    notifyCart(snapshot.items.length)
+    return snapshot
   }
   await api(ENDPOINTS.updateCart, { isbn, quantity })
   return viewCart()
@@ -80,11 +86,12 @@ export async function updateCartItem({ isbn, quantity }) {
 
 export async function removeCartItem({ isbn }) {
   if (useMocks) {
-    await delay()
+    await delay(100)
     const items = readMockCart().filter((i) => i.isbn !== isbn)
     writeMockCart(items)
-    notifyCart(items.length)
-    return viewCart()
+    const snapshot = buildMockCartSnapshot()
+    notifyCart(snapshot.items.length)
+    return snapshot
   }
   await api(ENDPOINTS.removeCart, { isbn })
   return viewCart()

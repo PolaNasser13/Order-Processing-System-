@@ -7,6 +7,11 @@ const FOCUS_SELECTOR = 'button:not([disabled]), [href], input:not([disabled]), s
 export function Drawer({ open, onClose, title, children, footer = null }) {
   const panelRef = useRef(null)
   const triggerRef = useRef(null)
+  const onCloseRef = useRef(onClose)
+
+  useEffect(() => {
+    onCloseRef.current = onClose
+  })
 
   useEffect(() => {
     if (!open) return
@@ -16,7 +21,7 @@ export function Drawer({ open, onClose, title, children, footer = null }) {
 
     const onKey = (e) => {
       if (e.key === 'Escape') {
-        onClose?.()
+        onCloseRef.current?.()
         return
       }
       if (e.key !== 'Tab' || !panelRef.current) return
@@ -38,7 +43,7 @@ export function Drawer({ open, onClose, title, children, footer = null }) {
       window.removeEventListener('keydown', onKey)
       triggerRef.current?.focus?.()
     }
-  }, [open, onClose])
+  }, [open])
 
   if (!open) return null
 

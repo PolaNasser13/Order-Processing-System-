@@ -149,14 +149,19 @@
   animation-play-state: paused !important;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    transition-property: opacity !important;
-    scroll-behavior: auto !important;
-  }
+html[data-motion='off'] *:not(.space):not(.space *),
+html[data-motion='off'] *:not(.space):not(.space *)::before,
+html[data-motion='off'] *:not(.space):not(.space *)::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+html[data-motion='off'] .space,
+html[data-motion='off'] .space *,
+html[data-motion='off'] .space *::before,
+html[data-motion='off'] .space *::after {
+  animation-play-state: paused !important;
+  transition-duration: 0.001ms !important;
 }

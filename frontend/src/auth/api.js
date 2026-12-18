@@ -1,5 +1,5 @@
 import { api } from '../shared/api'
-import { delay, mockAdminRequests, mockProfiles } from './mocks'
+import { delay, mockAdminRequests, mockProfiles, readMockClientProfile, writeMockClientProfile } from './mocks'
 
 const useMocks = true
 
@@ -21,10 +21,23 @@ export async function signInUser({ accountType, username, password }) {
       throw new Error('Enter your username and password.')
     }
     // temporary mock sign-in accepting any credentials until Person 1 connects PHP
-    const base = mockProfiles[accountType] || mockProfiles.Client
-    return { ...base }
+    if (accountType === 'Client') {
+      writeMockClientProfile(null)
+      return { ...mockProfiles.Client }
+    }
+    return { ...mockProfiles.Admin }
   }
   return api(ENDPOINTS.signIn, { accountType, username, password })
+}
+
+export async function logoutUser() {
+  if (useMocks) {
+    await delay(100)
+    window.sessionStorage.removeItem('alexandria_mock_cart')
+    writeMockClientProfile(null)
+    return {}
+  }
+  return api(ENDPOINTS.logout, {})
 }
 
 export async function signUpUser(payload) {
@@ -58,7 +71,7 @@ export async function signUpUser(payload) {
       shippingAddress: payload.shippingAddress,
       profileImage: '',
     }
-    mockProfiles.Client = created
+    writeMockClientProfile(created)
     return { user: created, message: 'Client account created.' }
   }
   return api(ENDPOINTS.signUp, payload)
@@ -67,7 +80,8 @@ export async function signUpUser(payload) {
 export async function getProfile(role = 'Client') {
   if (useMocks) {
     await delay()
-    return { ...(mockProfiles[role] || mockProfiles.Client) }
+    if (role === 'Client') return readMockClientProfile()
+    return { ...mockProfiles.Admin }
   }
   return api(ENDPOINTS.profileView)
 }
@@ -77,7 +91,7 @@ export async function updateProfile(payload, role = 'Client') {
     await delay()
     const isForm = payload instanceof FormData
     const getVal = (k) => (isForm ? payload.get(k) : payload[k])
-    const current = mockProfiles[role] || mockProfiles.Client
+    const current = role === 'Client' ? readMockClientProfile() : { ...mockProfiles.Admin }
     const updated = {
       ...current,
       firstName: getVal('firstName') ?? current.firstName,
@@ -86,7 +100,11 @@ export async function updateProfile(payload, role = 'Client') {
       phone: getVal('phone') ?? current.phone,
       shippingAddress: role === 'Client' ? (getVal('shippingAddress') ?? current.shippingAddress) : null,
     }
-    mockProfiles[role] = updated
+    if (role === 'Client') {
+      writeMockClientProfile(updated)
+    } else {
+      mockProfiles.Admin = updated
+    }
     return { ...updated }
   }
   return api(ENDPOINTS.profileUpdate, payload)

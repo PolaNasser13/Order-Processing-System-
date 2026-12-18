@@ -9,6 +9,7 @@ import { formatPrice } from '../shared/format'
 import { Icon } from '../shared/Icon'
 import { PageHeader } from '../shared/PageHeader'
 import { useSession } from '../shared/Session'
+import { addToCart } from '../shopping/api'
 import { BookDrawer } from './BookDrawer'
 import { searchBooks } from './api'
 import { CATEGORIES } from './mocks'
@@ -50,21 +51,7 @@ export function BookSearch() {
     setSubmitted(EMPTY_FILTERS)
   }
 
-  const addItemPlaceholder = async (book, qty) => {
-    const key = 'alexandria_mock_cart'
-    const current = JSON.parse(window.sessionStorage.getItem(key) || '[]')
-    const found = current.find((item) => item.isbn === book.isbn)
-    const nextQty = (found ? found.quantity : 0) + qty
-    if (nextQty > book.stockQuantity) throw new Error('Requested quantity exceeds available stock.')
-    if (found) {
-      found.quantity = nextQty
-      found.lineTotal = nextQty * book.price
-    } else {
-      current.push({ isbn: book.isbn, title: book.title, category: book.category, unitPrice: book.price, quantity: qty, stockQuantity: book.stockQuantity, lineTotal: qty * book.price })
-    }
-    window.sessionStorage.setItem(key, JSON.stringify(current))
-    window.dispatchEvent(new CustomEvent('cart-changed', { detail: { count: current.length } }))
-  }
+  const handleAddItem = (book, qty) => addToCart({ isbn: book.isbn, quantity: qty })
 
   return (
     <div>
@@ -129,7 +116,7 @@ export function BookSearch() {
         </div>
       </DataState>
 
-      <BookDrawer key={selected?.isbn || 'none'} book={selected} onClose={() => setSelected(null)} onAddItem={addItemPlaceholder} />
+      <BookDrawer key={selected?.isbn || 'none'} book={selected} onClose={() => setSelected(null)} onAddItem={handleAddItem} />
     </div>
   )
 }

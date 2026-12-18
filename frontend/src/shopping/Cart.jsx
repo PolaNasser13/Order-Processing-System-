@@ -66,21 +66,25 @@ export function Cart() {
         <div className="d-flex flex-column gap-4">
           <div className="obs-cart-list">
             {cart.items.map((item) => (
-              <div key={item.isbn} className={`obs-cart-row ${removingIsbn === item.isbn ? 'is-removing' : ''}`}>
-                <BookCover title={item.title} category={item.category || 'Science'} size="sm" />
-                <div className="obs-cart-row__info">
-                  <div className="obs-cart-row__title font-display">{item.title}</div>
-                  <div className="obs-cart-row__unit font-mono-data">Unit: {formatPrice(item.unitPrice)}</div>
+              <div key={item.isbn} className={`obs-cart-item ${removingIsbn === item.isbn ? 'is-removing' : ''}`}>
+                <div className="obs-cart-item__inner">
+                  <div className="obs-cart-row">
+                    <BookCover title={item.title} category={item.category || 'Science'} size="sm" />
+                    <div className="obs-cart-row__info">
+                      <div className="obs-cart-row__title font-display">{item.title}</div>
+                      <div className="obs-cart-row__unit font-mono-data">Unit: {formatPrice(item.unitPrice)}</div>
+                    </div>
+                    <div className="d-inline-flex align-items-center gap-2">
+                      <Button size="sm" variant="secondary" aria-label="Decrease quantity" disabled={item.quantity <= 1} onClick={() => changeQty(item.isbn, item.quantity - 1)}>-</Button>
+                      <span className="tabular px-2" style={{ minWidth: '28px', textAlign: 'center' }}>{item.quantity}</span>
+                      <Button size="sm" variant="secondary" aria-label="Increase quantity" disabled={item.quantity >= item.stockQuantity} onClick={() => changeQty(item.isbn, item.quantity + 1)}>+</Button>
+                    </div>
+                    <div className="obs-cart-row__total font-mono-data">{formatPrice(item.lineTotal)}</div>
+                    <Button size="sm" variant="quiet" aria-label={`Remove ${item.title}`} onClick={() => removeItem(item.isbn)}>
+                      <Icon name="trash" size={16} />
+                    </Button>
+                  </div>
                 </div>
-                <div className="d-inline-flex align-items-center gap-2">
-                  <Button size="sm" variant="secondary" aria-label="Decrease quantity" disabled={item.quantity <= 1} onClick={() => changeQty(item.isbn, item.quantity - 1)}>-</Button>
-                  <span className="tabular px-2" style={{ minWidth: '28px', textAlign: 'center' }}>{item.quantity}</span>
-                  <Button size="sm" variant="secondary" aria-label="Increase quantity" disabled={item.quantity >= item.stockQuantity} onClick={() => changeQty(item.isbn, item.quantity + 1)}>+</Button>
-                </div>
-                <div className="obs-cart-row__total font-mono-data">{formatPrice(item.lineTotal)}</div>
-                <Button size="sm" variant="quiet" aria-label={`Remove ${item.title}`} onClick={() => removeItem(item.isbn)}>
-                  <Icon name="trash" size={16} />
-                </Button>
               </div>
             ))}
           </div>

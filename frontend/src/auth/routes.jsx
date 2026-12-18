@@ -3,7 +3,7 @@ import { AdminRequests } from './AdminRequests'
 import { AuthPage } from './AuthPage'
 import { Profile } from './Profile'
 
-export default [
+const routes = [
   { path: '/auth', public: true, element: <AuthPage /> },
   {
     path: '/profile',
@@ -22,3 +22,5 @@ export default [
     ),
   },
 ]
+
+export default routes

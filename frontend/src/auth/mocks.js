@@ -2,6 +2,8 @@ export function delay(ms = 300) {
   return new Promise((resolve) => setTimeout(resolve, ms))
 }
 
+const CLIENT_PROFILE_KEY = 'alexandria_mock_client_profile'
+
 export const mockProfiles = {
   Client: {
     userId: 15,
@@ -23,6 +25,26 @@ export const mockProfiles = {
     shippingAddress: null,
     profileImage: '',
   },
+}
+
+export function readMockClientProfile() {
+  if (typeof window === 'undefined') return { ...mockProfiles.Client }
+  try {
+    const raw = window.sessionStorage.getItem(CLIENT_PROFILE_KEY)
+    if (!raw) return { ...mockProfiles.Client }
+    return { ...mockProfiles.Client, ...JSON.parse(raw) }
+  } catch {
+    return { ...mockProfiles.Client }
+  }
+}
+
+export function writeMockClientProfile(profile) {
+  if (typeof window === 'undefined') return
+  if (!profile) {
+    window.sessionStorage.removeItem(CLIENT_PROFILE_KEY)
+    return
+  }
+  window.sessionStorage.setItem(CLIENT_PROFILE_KEY, JSON.stringify(profile))
 }
 
 export const mockAdminRequests = [

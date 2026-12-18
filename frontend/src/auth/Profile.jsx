@@ -19,31 +19,28 @@ export function Profile() {
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [submitError, setSubmitError] = useState('')
-
-  const load = async () => {
-    setLoading(true)
-    setError('')
-    try {
-      const data = await getProfile(user?.role)
-      setForm({
-        firstName: data.firstName || '',
-        lastName: data.lastName || '',
-        email: data.email || '',
-        phone: data.phone || '',
-        shippingAddress: data.shippingAddress || '',
-        password: '',
-      })
-      setPreviewUrl(data.profileImage ? `/uploads/${data.profileImage}` : '')
-    } catch (err) {
-      setError(err.message)
-    } finally {
-      setLoading(false)
-    }
-  }
+  const [reloadTick, setReloadTick] = useState(0)
 
   useEffect(() => {
-    load()
-  }, [])
+    let active = true
+    getProfile(user?.role)
+      .then((data) => {
+        if (!active) return
+        setForm({
+          firstName: data.firstName || '',
+          lastName: data.lastName || '',
+          email: data.email || '',
+          phone: data.phone || '',
+          shippingAddress: data.shippingAddress || '',
+          password: '',
+        })
+        setPreviewUrl(data.profileImage ? `/uploads/${data.profileImage}` : '')
+        setError('')
+      })
+      .catch((err) => { if (active) setError(err.message) })
+      .finally(() => { if (active) setLoading(false) })
+    return () => { active = false }
+  }, [user?.role, reloadTick])
 
   const onFileChange = (e) => {
     const file = e.target.files?.[0]
@@ -92,7 +89,7 @@ export function Profile() {
   return (
     <div>
       <PageHeader title="Profile" subtitle={`Signed in as ${user?.role || ''}`} motif="scroll" />
-      <DataState loading={loading} error={error} onRetry={load}>
+      <DataState loading={loading} error={error} onRetry={() => { setLoading(true); setReloadTick((t) => t + 1) }}>
         <form onSubmit={handleSubmit} className="obs-panel obs-profile" noValidate>
           <div className="obs-profile__avatar-row">
             {previewUrl ? (

@@ -61,24 +61,24 @@ export function SignUpForm({ accountType, onSuccess, onAdminPending }) {
     <form onSubmit={handleSubmit} className="d-flex flex-column gap-3" noValidate>
       <div className="row g-3">
         <div className="col-sm-6">
-          <Field label="First name" required value={form.firstName} onChange={setField('firstName')} />
+          <Field label="First name" name="firstName" autoComplete="given-name" required value={form.firstName} onChange={setField('firstName')} />
         </div>
         <div className="col-sm-6">
-          <Field label="Last name" required value={form.lastName} onChange={setField('lastName')} />
+          <Field label="Last name" name="lastName" autoComplete="family-name" required value={form.lastName} onChange={setField('lastName')} />
         </div>
       </div>
-      <Field label="Username" required value={form.username} onChange={setField('username')} />
+      <Field label="Username" name="username" autoComplete="username" required value={form.username} onChange={setField('username')} />
       <div className="row g-3">
         <div className="col-sm-6">
-          <Field label="E-mail" type="email" required value={form.email} onChange={setField('email')} />
+          <Field label="E-mail" name="email" type="email" autoComplete="email" required value={form.email} onChange={setField('email')} />
         </div>
         <div className="col-sm-6">
-          <Field label="Phone" type="tel" required value={form.phone} onChange={setField('phone')} />
+          <Field label="Phone" name="phone" type="tel" autoComplete="tel" required value={form.phone} onChange={setField('phone')} />
         </div>
       </div>
-      <Field label="Password" type="password" required value={form.password} onChange={setField('password')} />
+      <Field label="Password" name="password" type="password" autoComplete="new-password" required value={form.password} onChange={setField('password')} />
       {accountType === 'Client' ? (
-        <Field label="Shipping address" required value={form.shippingAddress} onChange={setField('shippingAddress')} />
+        <Field label="Shipping address" name="shippingAddress" autoComplete="street-address" required value={form.shippingAddress} onChange={setField('shippingAddress')} />
       ) : (
         <p style={{ margin: 0, fontSize: '14px', color: 'var(--text-2)' }}>
           Admin accounts may need approval by an existing Admin.

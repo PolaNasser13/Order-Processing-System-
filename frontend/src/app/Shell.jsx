@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
-import { api } from '../shared/api'
+import { logoutUser } from '../auth/api'
 import { initialsOf, siteName } from '../shared/format'
 import { Icon } from '../shared/Icon'
 import { useSession } from '../shared/Session'
+import { viewCart } from '../shopping/api'
 import './Shell.css'
 
 const CLIENT_LINKS = [
@@ -31,16 +32,20 @@ export function Shell({ children }) {
   const [cartCount, setCartCount] = useState(0)
   const [bumping, setBumping] = useState(false)
   const [loadingBar, setLoadingBar] = useState(false)
+  const drawerRef = useRef(null)
   const menuBtnRef = useRef(null)
   const navOpen = menuPath === pathname
-
   const links = user?.role === 'Admin' ? ADMIN_LINKS : CLIENT_LINKS
 
   useEffect(() => {
+    if (user?.role === 'Client') {
+      viewCart().then((d) => setCartCount(d.items?.length || 0)).catch(() => {})
+    }
+  }, [user?.role])
+
+  useEffect(() => {
     const onCart = (e) => {
-      if (typeof e.detail?.count === 'number') {
-        setCartCount(e.detail.count)
-      }
+      if (typeof e.detail?.count === 'number') setCartCount(e.detail.count)
       setBumping(true)
       setTimeout(() => setBumping(false), 300)
     }
@@ -55,58 +60,63 @@ export function Shell({ children }) {
 
   useEffect(() => {
     if (!navOpen) return
+    const drawer = drawerRef.current
+    const selector = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+    drawer?.querySelectorAll(selector)?.[0]?.focus()
+
     const onKey = (e) => {
       if (e.key === 'Escape') {
         setMenuPath(null)
         menuBtnRef.current?.focus()
+        return
+      }
+      if (e.key !== 'Tab' || !drawer) return
+      const items = Array.from(drawer.querySelectorAll(selector))
+      if (items.length === 0) return
+      const first = items[0]
+      const last = items[items.length - 1]
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault()
+        last.focus()
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault()
+        first.focus()
       }
     }
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      menuBtnRef.current?.focus()
+    }
   }, [navOpen])
 
   const handleSignOut = async () => {
-    await api('/api/auth/logout.php', {}).catch(() => {})
+    await logoutUser().catch(() => {})
     signOut()
     navigate('/auth', { replace: true })
   }
 
-  const sidebarBody = (
+  const sidebar = (
     <div className="obs-sidebar__inner">
       <div className="obs-brand">
         <span className="obs-brand__mark" aria-hidden="true" />
         <span className="obs-brand__name font-display">{siteName}</span>
       </div>
-
       <nav className="obs-nav" aria-label="Primary">
         {links.map((item) => (
-          <NavLink
-            key={item.to}
-            to={item.to}
-            className={({ isActive }) => `obs-nav__item ${isActive ? 'is-active' : ''}`}
-          >
-            <span className="obs-nav__left">
-              <Icon name={item.icon} size={18} />
-              <span>{item.label}</span>
-            </span>
-            {item.badge && (
-              <span className={`obs-nav__badge tabular ${bumping ? 'is-bumping' : ''}`}>
-                {cartCount}
-              </span>
-            )}
+          <NavLink key={item.to} to={item.to} className={({ isActive }) => `obs-nav__item ${isActive ? 'is-active' : ''}`}>
+            <span className="obs-nav__left"><Icon name={item.icon} size={18} /><span>{item.label}</span></span>
+            {item.badge && <span className={`obs-nav__badge tabular ${bumping ? 'is-bumping' : ''}`}>{cartCount}</span>}
           </NavLink>
         ))}
       </nav>
-
       <div className="obs-sidebar__foot">
         {user && (
           <div className="obs-user">
             {user.profileImage ? (
               <img src={`/uploads/${user.profileImage}`} alt="" className="obs-user__avatar" />
             ) : (
-              <span className="obs-user__initials" aria-hidden="true">
-                {initialsOf(user.firstName, user.lastName)}
-              </span>
+              <span className="obs-user__initials" aria-hidden="true">{initialsOf(user.firstName, user.lastName)}</span>
             )}
             <div className="obs-user__meta">
               <div className="obs-user__name">{user.firstName} {user.lastName}</div>
@@ -115,8 +125,7 @@ export function Shell({ children }) {
           </div>
         )}
         <button type="button" className="obs-signout" onClick={handleSignOut}>
-          <Icon name="logout" size={16} />
-          <span>Sign out</span>
+          <Icon name="logout" size={16} /><span>Sign out</span>
         </button>
       </div>
     </div>
@@ -124,41 +133,29 @@ export function Shell({ children }) {
 
   return (
     <div className="obs-shell">
-      <aside className="obs-sidebar">{sidebarBody}</aside>
-
+      <aside className="obs-sidebar">{sidebar}</aside>
       <header className="obs-topbar">
         <span className="obs-brand__name font-display">{siteName}</span>
-        <button
-          ref={menuBtnRef}
-          type="button"
-          className="obs-topbar__menu"
-          aria-label="Open navigation menu"
-          aria-expanded={navOpen}
-          onClick={() => setMenuPath(pathname)}
-        >
+        <button ref={menuBtnRef} type="button" className="obs-topbar__menu" aria-label="Open navigation menu" aria-expanded={navOpen} onClick={() => setMenuPath(pathname)}>
           <Icon name="menu" size={18} />
         </button>
       </header>
-
       {navOpen && (
         <div className="obs-nav-backdrop" role="presentation" onClick={() => setMenuPath(null)}>
-          <div className="obs-nav-drawer" role="dialog" aria-modal="true" aria-label="Navigation" onClick={(e) => e.stopPropagation()}>
+          <div ref={drawerRef} className="obs-nav-drawer" role="dialog" aria-modal="true" aria-label="Navigation" onClick={(e) => e.stopPropagation()}>
             <div className="obs-nav-drawer__head">
               <span className="font-display">{siteName}</span>
               <button type="button" className="obs-topbar__menu" aria-label="Close navigation menu" onClick={() => setMenuPath(null)}>
                 <Icon name="x" size={18} />
               </button>
             </div>
-            {sidebarBody}
+            {sidebar}
           </div>
         </div>
       )}
-
       <div className="obs-stage">
         {loadingBar && <div className="obs-loading-bar" aria-hidden="true" />}
-        <main key={pathname} className="obs-main route-enter">
-          {children}
-        </main>
+        <main key={pathname} className="obs-main route-enter">{children}</main>
       </div>
     </div>
   )

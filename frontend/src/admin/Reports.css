@@ -1,0 +1,35 @@
+.obs-report-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  border-bottom: 1px solid var(--line);
+  padding-bottom: var(--s-3);
+}
+
+.obs-report-tab {
+  min-height: 44px;
+  padding: 0 var(--s-4);
+  border-radius: var(--r-control);
+  border: 1px solid var(--line);
+  background-color: var(--bg-1);
+  color: var(--text-2);
+  font-size: 15px;
+  cursor: pointer;
+  transition: background-color var(--fast) var(--ease), color var(--fast) var(--ease), border-color var(--fast) var(--ease);
+}
+
+.obs-report-tab:hover {
+  background-color: var(--bg-2);
+  color: var(--text-1);
+}
+
+.obs-report-tab.is-active {
+  background-color: var(--bg-3);
+  color: var(--text-1);
+  border-color: var(--blue);
+  font-weight: 500;
+}
+
+.obs-report-fade {
+  animation: obs-fade-in var(--base) var(--ease) both;
+}

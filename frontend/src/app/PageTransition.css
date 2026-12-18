@@ -1,0 +1,16 @@
+.ink-transition {
+  position: relative;
+  min-height: 70vh;
+}
+
+.ink-transition__curtain {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-curtain);
+  transform: scaleX(0);
+  pointer-events: none;
+}
+
+.ink-transition__body {
+  position: relative;
+}

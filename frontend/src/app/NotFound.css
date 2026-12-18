@@ -1,0 +1,41 @@
+.ink-404 {
+  min-height: 75vh;
+  background-color: var(--bg);
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sp-7) var(--sp-4);
+}
+
+.ink-404__card {
+  width: min(38rem, 100%);
+  padding: var(--sp-6);
+  background-color: var(--bg-elev);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-4);
+}
+
+.ink-404__code {
+  font-size: clamp(4.5rem, 16vw, 9rem);
+  line-height: 0.9;
+}
+
+.ink-404__art {
+  width: 14rem;
+  height: auto;
+}
+
+.ink-404__copy {
+  margin: 0;
+  color: var(--ink-muted);
+  max-width: 38ch;
+}
+
+.ink-404__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+}

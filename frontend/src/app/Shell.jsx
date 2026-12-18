@@ -1,0 +1,160 @@
+import { useEffect, useRef, useState } from 'react'
+import { NavLink, useLocation, useNavigate } from 'react-router-dom'
+import { api } from '../shared/api'
+import { initialsOf, siteName } from '../shared/format'
+import { useSession } from '../shared/Session'
+import './Shell.css'
+
+const CLIENT_LINKS = [
+  { to: '/books', label: 'Books' },
+  { to: '/cart', label: 'Cart', badge: true },
+  { to: '/orders', label: 'My orders' },
+  { to: '/profile', label: 'Profile' },
+]
+
+const ADMIN_LINKS = [
+  { to: '/books', label: 'Books' },
+  { to: '/admin/publishers', label: 'Publishers' },
+  { to: '/admin/publisher-orders', label: 'Publisher orders' },
+  { to: '/admin/customers', label: 'Customers' },
+  { to: '/admin/reports', label: 'Reports' },
+  { to: '/admin/requests', label: 'Admin requests' },
+  { to: '/profile', label: 'Profile' },
+]
+
+export function Shell({ children }) {
+  const { user, signOut } = useSession()
+  const { pathname } = useLocation()
+  const navigate = useNavigate()
+  const [menuPath, setMenuPath] = useState(null)
+  const [cartCount, setCartCount] = useState(0)
+  const [bumping, setBumping] = useState(false)
+  const [loadingBar, setLoadingBar] = useState(false)
+  const menuBtnRef = useRef(null)
+  const navOpen = menuPath === pathname
+
+  const links = user?.role === 'Admin' ? ADMIN_LINKS : CLIENT_LINKS
+
+  useEffect(() => {
+    const onCart = (e) => {
+      if (typeof e.detail?.count === 'number') {
+        setCartCount(e.detail.count)
+      }
+      setBumping(true)
+      setTimeout(() => setBumping(false), 300)
+    }
+    const onLoading = (e) => setLoadingBar(Boolean(e.detail?.active))
+    window.addEventListener('cart-changed', onCart)
+    window.addEventListener('api-loading', onLoading)
+    return () => {
+      window.removeEventListener('cart-changed', onCart)
+      window.removeEventListener('api-loading', onLoading)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!navOpen) return
+    const onKey = (e) => {
+      if (e.key === 'Escape') {
+        setMenuPath(null)
+        menuBtnRef.current?.focus()
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [navOpen])
+
+  const handleSignOut = async () => {
+    await api('/api/auth/logout.php', {}).catch(() => {})
+    signOut()
+    navigate('/auth', { replace: true })
+  }
+
+  const sidebarBody = (
+    <div className="obs-sidebar__inner">
+      <div className="obs-brand">
+        <span className="obs-brand__mark" aria-hidden="true" />
+        <span className="obs-brand__name font-display">{siteName}</span>
+      </div>
+
+      <nav className="obs-nav" aria-label="Primary">
+        {links.map((item) => (
+          <NavLink
+            key={item.to}
+            to={item.to}
+            className={({ isActive }) => `obs-nav__item ${isActive ? 'is-active' : ''}`}
+          >
+            <span>{item.label}</span>
+            {item.badge && (
+              <span className={`obs-nav__badge tabular ${bumping ? 'is-bumping' : ''}`}>
+                {cartCount}
+              </span>
+            )}
+          </NavLink>
+        ))}
+      </nav>
+
+      <div className="obs-sidebar__foot">
+        {user && (
+          <div className="obs-user">
+            {user.profileImage ? (
+              <img src={`/uploads/${user.profileImage}`} alt="" className="obs-user__avatar" />
+            ) : (
+              <span className="obs-user__initials" aria-hidden="true">
+                {initialsOf(user.firstName, user.lastName)}
+              </span>
+            )}
+            <div className="obs-user__meta">
+              <div className="obs-user__name">{user.firstName} {user.lastName}</div>
+              <div className="obs-user__role">{user.role}</div>
+            </div>
+          </div>
+        )}
+        <button type="button" className="obs-signout" onClick={handleSignOut}>
+          Sign out
+        </button>
+      </div>
+    </div>
+  )
+
+  return (
+    <div className="obs-shell">
+      <aside className="obs-sidebar">{sidebarBody}</aside>
+
+      <header className="obs-topbar">
+        <span className="obs-brand__name font-display">{siteName}</span>
+        <button
+          ref={menuBtnRef}
+          type="button"
+          className="obs-topbar__menu"
+          aria-label="Open navigation menu"
+          aria-expanded={navOpen}
+          onClick={() => setMenuPath(pathname)}
+        >
+          Menu
+        </button>
+      </header>
+
+      {navOpen && (
+        <div className="obs-nav-backdrop" role="presentation" onClick={() => setMenuPath(null)}>
+          <div className="obs-nav-drawer" role="dialog" aria-modal="true" aria-label="Navigation" onClick={(e) => e.stopPropagation()}>
+            <div className="obs-nav-drawer__head">
+              <span className="font-display">{siteName}</span>
+              <button type="button" className="obs-topbar__menu" aria-label="Close navigation menu" onClick={() => setMenuPath(null)}>
+                Close
+              </button>
+            </div>
+            {sidebarBody}
+          </div>
+        </div>
+      )}
+
+      <div className="obs-stage">
+        {loadingBar && <div className="obs-loading-bar" aria-hidden="true" />}
+        <main key={pathname} className="obs-main route-enter">
+          {children}
+        </main>
+      </div>
+    </div>
+  )
+}

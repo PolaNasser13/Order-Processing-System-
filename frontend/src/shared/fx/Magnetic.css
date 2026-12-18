@@ -1,4 +1,0 @@
-.ink-magnetic {
-  display: inline-block;
-  transition: transform var(--dur-fast) var(--ease-snap);
-}

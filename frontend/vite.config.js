@@ -11,6 +11,11 @@ export default defineConfig({
         changeOrigin: true,
         rewrite: (path) => '/OrderProcessingSystem/backend' + path,
       },
+      '/uploads': {
+        target: 'http://localhost',
+        changeOrigin: true,
+        rewrite: (path) => '/OrderProcessingSystem' + path,
+      },
     },
   },
 })

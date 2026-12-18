@@ -1,21 +1,12 @@
-import { useState } from 'react'
-import { Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import authRoutes from '../auth/routes.jsx'
 import catalogRoutes from '../catalog/routes.jsx'
 import shoppingRoutes from '../shopping/routes.jsx'
 import adminRoutes from '../admin/routes.jsx'
-import { Cursor } from '../shared/fx/Cursor'
-import { FlyToCart } from '../shared/fx/FlyToCart'
-import { Grain } from '../shared/fx/Grain'
-import { Navbar } from './Navbar'
-import { Footer } from './Footer'
-import { Preloader } from './Preloader'
-import { PageTransition } from './PageTransition'
-import { ScrollProgress } from './ScrollProgress'
-import { Home } from './Home'
-import { StyleGuide } from './StyleGuide'
+import { SessionProvider, useSession } from '../shared/Session'
+import { SkyBackground } from '../shared/SkyBackground'
+import { Shell } from './Shell'
 import { NotFound } from './NotFound'
-import './App.css'
 
 const MODULE_ROUTES = [
   ...authRoutes,
@@ -24,32 +15,36 @@ const MODULE_ROUTES = [
   ...adminRoutes,
 ]
 
-export default function App() {
-  const [cartCount, setCartCount] = useState(0)
+function HomeRedirect() {
+  const { user } = useSession()
+  return <Navigate to={user ? '/books' : '/auth'} replace />
+}
 
-  const addToCart = (qty = 1) => {
-    setCartCount((c) => c + qty)
-  }
+function AppRoutes() {
+  const { pathname } = useLocation()
+  const isAuth = pathname.startsWith('/auth')
 
   return (
-    <div className="ink-shell">
-      <Grain />
-      <Cursor />
-      <FlyToCart />
-      <Preloader />
-      <ScrollProgress />
-      <Navbar cartCount={cartCount} />
-      <PageTransition>
-        <Routes>
-          <Route path="/" element={<Home onAddToCart={addToCart} />} />
-          <Route path="/design" element={<StyleGuide onAddToCart={addToCart} />} />
-          {MODULE_ROUTES.map((route) => (
-            <Route key={route.path} path={route.path} element={route.element} />
-          ))}
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </PageTransition>
-      <Footer />
-    </div>
+    <>
+      <SkyBackground intensity={isAuth ? 'full' : 'calm'} />
+      <Routes>
+        <Route path="/" element={<HomeRedirect />} />
+        {MODULE_ROUTES.filter((r) => r.public).map((r) => (
+          <Route key={r.path} path={r.path} element={r.element} />
+        ))}
+        {MODULE_ROUTES.filter((r) => !r.public).map((r) => (
+          <Route key={r.path} path={r.path} element={<Shell>{r.element}</Shell>} />
+        ))}
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </>
+  )
+}
+
+export default function App() {
+  return (
+    <SessionProvider>
+      <AppRoutes />
+    </SessionProvider>
   )
 }

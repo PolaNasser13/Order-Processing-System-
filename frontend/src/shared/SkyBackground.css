@@ -1,0 +1,52 @@
+.obs-sky {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  transition: opacity var(--slow) var(--ease);
+}
+
+.obs-sky--calm {
+  opacity: 0.4;
+}
+
+.obs-sky__canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.obs-sky__nebula {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: 0.1;
+  animation: obs-nebula-drift 90s var(--ease) infinite;
+}
+
+.obs-sky__nebula--cyan {
+  width: 42vw;
+  height: 42vw;
+  top: -12vw;
+  left: -8vw;
+  background: var(--cyan);
+}
+
+.obs-sky__nebula--violet {
+  width: 38vw;
+  height: 38vw;
+  bottom: -10vw;
+  right: 12vw;
+  background: var(--violet);
+  animation-delay: -30s;
+}
+
+.obs-sky__nebula--magenta {
+  width: 30vw;
+  height: 30vw;
+  top: 28vh;
+  right: -8vw;
+  background: var(--magenta);
+  animation-delay: -60s;
+}

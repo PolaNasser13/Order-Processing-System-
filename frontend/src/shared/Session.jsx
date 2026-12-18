@@ -1,0 +1,83 @@
+import { createContext, useContext, useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+
+const STORAGE_KEY = 'alexandria_user'
+const SessionContext = createContext(null)
+
+function readStoredUser() {
+  try {
+    const raw = window.sessionStorage.getItem(STORAGE_KEY)
+    if (!raw) return null
+    const parsed = JSON.parse(raw)
+    if (!parsed || !parsed.userId || !parsed.role) return null
+    return parsed
+  } catch {
+    return null
+  }
+}
+
+function writeStoredUser(user) {
+  if (!user) {
+    window.sessionStorage.removeItem(STORAGE_KEY)
+    return
+  }
+  const minimal = {
+    userId: user.userId,
+    role: user.role,
+    firstName: user.firstName,
+    lastName: user.lastName,
+  }
+  window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(minimal))
+}
+
+export function SessionProvider({ children }) {
+  const [user, setUser] = useState(readStoredUser)
+  const navigate = useNavigate()
+
+  const signIn = (nextUser) => {
+    writeStoredUser(nextUser)
+    setUser({
+      userId: nextUser.userId,
+      role: nextUser.role,
+      firstName: nextUser.firstName,
+      lastName: nextUser.lastName,
+      profileImage: nextUser.profileImage || '',
+    })
+  }
+
+  const updateUser = (patch) => {
+    setUser((prev) => {
+      if (!prev) return prev
+      const next = { ...prev, ...patch }
+      writeStoredUser(next)
+      return next
+    })
+  }
+
+  const signOut = () => {
+    writeStoredUser(null)
+    setUser(null)
+    window.dispatchEvent(new CustomEvent('user-signed-out'))
+    window.dispatchEvent(new CustomEvent('cart-changed', { detail: { count: 0 } }))
+  }
+
+  useEffect(() => {
+    const onExpired = () => {
+      writeStoredUser(null)
+      setUser(null)
+      navigate('/auth', { replace: true })
+    }
+    window.addEventListener('session-expired', onExpired)
+    return () => window.removeEventListener('session-expired', onExpired)
+  }, [navigate])
+
+  return (
+    <SessionContext.Provider value={{ user, signIn, updateUser, signOut }}>
+      {children}
+    </SessionContext.Provider>
+  )
+}
+
+export function useSession() {
+  return useContext(SessionContext)
+}

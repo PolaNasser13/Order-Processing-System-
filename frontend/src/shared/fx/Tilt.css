@@ -1,5 +1,0 @@
-.ink-tilt {
-  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-  transition: transform var(--dur-fast) var(--ease-out);
-  transform-style: preserve-3d;
-}

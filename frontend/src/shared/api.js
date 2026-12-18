@@ -1,18 +1,37 @@
+let pendingCount = 0
+
+function setLoadingDelta(delta) {
+  pendingCount = Math.max(0, pendingCount + delta)
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('api-loading', { detail: { active: pendingCount > 0 } }))
+  }
+}
+
 export async function api(url, body) {
-  const options = body === undefined
-    ? { method: 'GET' }
-    : {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
-      }
+  const options = { method: 'GET' }
 
-  const res = await fetch(url, options)
-  const payload = await res.json()
-
-  if (!payload || payload.success === false) {
-    throw new Error(payload?.message || 'Request failed')
+  if (body !== undefined) {
+    options.method = 'POST'
+    if (body instanceof FormData) {
+      options.body = body
+    } else {
+      options.headers = { 'Content-Type': 'application/json' }
+      options.body = JSON.stringify(body)
+    }
   }
 
-  return payload.data
+  setLoadingDelta(1)
+  try {
+    const res = await fetch(url, options)
+    if (res.status === 401 && typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('session-expired'))
+    }
+    const payload = await res.json().catch(() => null)
+    if (!res.ok || !payload || payload.success === false) {
+      throw new Error(payload?.message || 'Unable to complete the request.')
+    }
+    return payload.data
+  } finally {
+    setLoadingDelta(-1)
+  }
 }

@@ -2,24 +2,25 @@ import { useEffect, useRef, useState } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { api } from '../shared/api'
 import { initialsOf, siteName } from '../shared/format'
+import { Icon } from '../shared/Icon'
 import { useSession } from '../shared/Session'
 import './Shell.css'
 
 const CLIENT_LINKS = [
-  { to: '/books', label: 'Books' },
-  { to: '/cart', label: 'Cart', badge: true },
-  { to: '/orders', label: 'My orders' },
-  { to: '/profile', label: 'Profile' },
+  { to: '/books', label: 'Books', icon: 'book' },
+  { to: '/cart', label: 'Cart', icon: 'cart', badge: true },
+  { to: '/orders', label: 'My orders', icon: 'orders' },
+  { to: '/profile', label: 'Profile', icon: 'user' },
 ]
 
 const ADMIN_LINKS = [
-  { to: '/books', label: 'Books' },
-  { to: '/admin/publishers', label: 'Publishers' },
-  { to: '/admin/publisher-orders', label: 'Publisher orders' },
-  { to: '/admin/customers', label: 'Customers' },
-  { to: '/admin/reports', label: 'Reports' },
-  { to: '/admin/requests', label: 'Admin requests' },
-  { to: '/profile', label: 'Profile' },
+  { to: '/books', label: 'Books', icon: 'book' },
+  { to: '/admin/publishers', label: 'Publishers', icon: 'publisher' },
+  { to: '/admin/publisher-orders', label: 'Publisher orders', icon: 'orders' },
+  { to: '/admin/customers', label: 'Customers', icon: 'customers' },
+  { to: '/admin/reports', label: 'Reports', icon: 'reports' },
+  { to: '/admin/requests', label: 'Admin requests', icon: 'requests' },
+  { to: '/profile', label: 'Profile', icon: 'user' },
 ]
 
 export function Shell({ children }) {
@@ -84,7 +85,10 @@ export function Shell({ children }) {
             to={item.to}
             className={({ isActive }) => `obs-nav__item ${isActive ? 'is-active' : ''}`}
           >
-            <span>{item.label}</span>
+            <span className="obs-nav__left">
+              <Icon name={item.icon} size={18} />
+              <span>{item.label}</span>
+            </span>
             {item.badge && (
               <span className={`obs-nav__badge tabular ${bumping ? 'is-bumping' : ''}`}>
                 {cartCount}
@@ -111,7 +115,8 @@ export function Shell({ children }) {
           </div>
         )}
         <button type="button" className="obs-signout" onClick={handleSignOut}>
-          Sign out
+          <Icon name="logout" size={16} />
+          <span>Sign out</span>
         </button>
       </div>
     </div>
@@ -131,7 +136,7 @@ export function Shell({ children }) {
           aria-expanded={navOpen}
           onClick={() => setMenuPath(pathname)}
         >
-          Menu
+          <Icon name="menu" size={18} />
         </button>
       </header>
 
@@ -141,7 +146,7 @@ export function Shell({ children }) {
             <div className="obs-nav-drawer__head">
               <span className="font-display">{siteName}</span>
               <button type="button" className="obs-topbar__menu" aria-label="Close navigation menu" onClick={() => setMenuPath(null)}>
-                Close
+                <Icon name="x" size={18} />
               </button>
             </div>
             {sidebarBody}

@@ -5,6 +5,7 @@ import shoppingRoutes from '../shopping/routes.jsx'
 import adminRoutes from '../admin/routes.jsx'
 import { SessionProvider, useSession } from '../shared/Session'
 import { SkyBackground } from '../shared/SkyBackground'
+import { ToastProvider } from '../shared/Toast'
 import { Shell } from './Shell'
 import { NotFound } from './NotFound'
 
@@ -44,7 +45,9 @@ function AppRoutes() {
 export default function App() {
   return (
     <SessionProvider>
-      <AppRoutes />
+      <ToastProvider>
+        <AppRoutes />
+      </ToastProvider>
     </SessionProvider>
   )
 }

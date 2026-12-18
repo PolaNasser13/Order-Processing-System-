@@ -66,6 +66,12 @@
   transition: background-color var(--fast) var(--ease), color var(--fast) var(--ease);
 }
 
+.obs-nav__left {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+
 .obs-nav__item:hover {
   background-color: var(--bg-2);
   color: var(--text-1);
@@ -162,6 +168,10 @@
 
 .obs-signout {
   min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
   border: 1px solid var(--line-control);
   border-radius: var(--r-control);
   background-color: transparent;

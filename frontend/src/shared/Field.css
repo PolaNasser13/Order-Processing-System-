@@ -1,0 +1,61 @@
+.obs-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+.obs-field__label {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-1);
+}
+
+.obs-field__control {
+  width: 100%;
+  min-height: 44px;
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--r-control);
+  border: 1px solid var(--line-control);
+  background-color: var(--bg-2);
+  color: var(--text-1);
+  font-family: var(--font-body);
+  font-size: 15px;
+  transition: border-color var(--fast) var(--ease), box-shadow var(--fast) var(--ease);
+}
+
+.obs-field__control::placeholder {
+  color: var(--text-3);
+}
+
+.obs-field__control:focus {
+  outline: none;
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(124, 155, 255, 0.35);
+}
+
+.obs-field__control:read-only,
+.obs-field__control:disabled {
+  opacity: 0.72;
+  cursor: default;
+}
+
+.obs-field__textarea {
+  min-height: 92px;
+  resize: vertical;
+  padding-top: var(--s-3);
+}
+
+.obs-field.is-invalid .obs-field__control {
+  border-color: var(--danger);
+  animation: obs-nudge var(--base) var(--ease) 1;
+}
+
+.obs-field__error {
+  font-size: 14px;
+  color: var(--danger);
+}
+
+.obs-field__hint {
+  font-size: 14px;
+  color: var(--text-3);
+}

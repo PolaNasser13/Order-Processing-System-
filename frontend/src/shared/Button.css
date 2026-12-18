@@ -1,0 +1,87 @@
+.obs-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  min-height: 44px;
+  padding: 0 var(--s-4);
+  border-radius: var(--r-control);
+  border: 1px solid transparent;
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: transform var(--fast) var(--ease),
+    background-color var(--fast) var(--ease),
+    border-color var(--fast) var(--ease),
+    color var(--fast) var(--ease);
+}
+
+.obs-btn--sm {
+  min-height: 36px;
+  padding: 0 var(--s-3);
+  font-size: 14px;
+}
+
+.obs-btn--primary {
+  background-color: var(--blue);
+  color: var(--blue-ink);
+}
+
+.obs-btn--primary:hover:not(:disabled) {
+  background-color: #93ADFF;
+  transform: translateY(-1px);
+}
+
+.obs-btn--secondary {
+  background-color: var(--bg-2);
+  color: var(--text-1);
+  border-color: var(--line-control);
+}
+
+.obs-btn--secondary:hover:not(:disabled) {
+  background-color: var(--bg-3);
+  transform: translateY(-1px);
+}
+
+.obs-btn--quiet {
+  background-color: transparent;
+  color: var(--text-2);
+}
+
+.obs-btn--quiet:hover:not(:disabled) {
+  background-color: var(--bg-2);
+  color: var(--text-1);
+  transform: translateY(-1px);
+}
+
+.obs-btn--danger {
+  background-color: rgba(255, 122, 138, 0.14);
+  color: var(--danger);
+  border-color: rgba(255, 122, 138, 0.45);
+}
+
+.obs-btn--danger:hover:not(:disabled) {
+  background-color: rgba(255, 122, 138, 0.22);
+  transform: translateY(-1px);
+}
+
+.obs-btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.obs-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.obs-orbit {
+  animation: obs-orbit-spin 850ms linear infinite;
+  flex-shrink: 0;
+}
+
+@media (pointer: coarse) {
+  .obs-btn--sm {
+    min-height: 44px;
+  }
+}

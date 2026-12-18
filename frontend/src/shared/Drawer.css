@@ -1,0 +1,64 @@
+.obs-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background-color: rgba(4, 7, 16, 0.72);
+  display: flex;
+  justify-content: flex-end;
+  animation: obs-fade-in 200ms var(--ease) both;
+}
+
+.obs-drawer {
+  width: min(440px, 100vw);
+  height: 100%;
+  background-color: var(--bg-1);
+  border-left: 1px solid var(--line-strong);
+  box-shadow: var(--shadow-overlay);
+  display: flex;
+  flex-direction: column;
+  animation: obs-drawer-in 300ms var(--ease) both;
+}
+
+.obs-drawer__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding: var(--s-4) var(--s-5);
+  border-bottom: 1px solid var(--line);
+}
+
+.obs-drawer__title {
+  font-size: 1.45rem;
+  font-weight: 500;
+}
+
+.obs-drawer__close {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--r-control);
+  border: 1px solid var(--line-control);
+  background-color: var(--bg-2);
+  color: var(--text-1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.obs-drawer__close:hover {
+  background-color: var(--bg-3);
+}
+
+.obs-drawer__body {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--s-5);
+}
+
+.obs-drawer__foot {
+  padding: var(--s-4) var(--s-5);
+  border-top: 1px solid var(--line);
+  background-color: var(--bg-1);
+}

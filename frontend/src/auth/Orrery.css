@@ -1,0 +1,58 @@
+.obs-orrery {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--s-5);
+}
+
+.obs-orrery__frame {
+  position: relative;
+  width: min(520px, 100%);
+  aspect-ratio: 1;
+}
+
+.obs-orrery__svg {
+  width: 100%;
+  height: 100%;
+}
+
+.obs-orrery__spin {
+  transform-origin: 260px 260px;
+  animation: obs-orrery-rotate 90s linear infinite;
+}
+
+.obs-orrery__label {
+  fill: var(--text-2);
+  font-family: var(--font-body);
+  font-size: 14px;
+}
+
+.obs-orrery__eq {
+  position: absolute;
+  color: var(--text-1);
+  opacity: 0;
+  font-size: 1.05rem;
+  font-style: italic;
+  animation: obs-orrery-eq-in 700ms var(--ease) forwards;
+}
+
+@keyframes obs-orrery-eq-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 0.35; transform: translateY(0); }
+}
+
+.obs-orrery__eq--1 { top: 8%; left: 10%; animation-delay: 120ms; }
+.obs-orrery__eq--2 { top: 18%; right: 6%; animation-delay: 280ms; }
+.obs-orrery__eq--3 { bottom: 16%; left: 8%; animation-delay: 440ms; }
+.obs-orrery__eq--4 { bottom: 10%; right: 14%; animation-delay: 600ms; }
+
+@media (max-width: 991px) {
+  .obs-orrery {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.28;
+    z-index: 0;
+  }
+}

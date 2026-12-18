@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { NavLink, useLocation, useNavigate } from 'react-router-dom'
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { logoutUser } from '../auth/api'
 import { initialsOf, siteName } from '../shared/format'
 import { BrandMark, Icon } from '../shared/Icon'
@@ -34,6 +34,7 @@ export function Shell({ children }) {
   const [loadingBar, setLoadingBar] = useState(false)
   const drawerRef = useRef(null)
   const menuBtnRef = useRef(null)
+  const bumpTimerRef = useRef(0)
   const navOpen = menuPath === pathname
   const links = user?.role === 'Admin' ? ADMIN_LINKS : CLIENT_LINKS
 
@@ -47,12 +48,14 @@ export function Shell({ children }) {
     const onCart = (e) => {
       if (typeof e.detail?.count === 'number') setCartCount(e.detail.count)
       setBumping(true)
-      setTimeout(() => setBumping(false), 300)
+      window.clearTimeout(bumpTimerRef.current)
+      bumpTimerRef.current = window.setTimeout(() => setBumping(false), 200)
     }
     const onLoading = (e) => setLoadingBar(Boolean(e.detail?.active))
     window.addEventListener('cart-changed', onCart)
     window.addEventListener('api-loading', onLoading)
     return () => {
+      window.clearTimeout(bumpTimerRef.current)
       window.removeEventListener('cart-changed', onCart)
       window.removeEventListener('api-loading', onLoading)
     }
@@ -87,7 +90,7 @@ export function Shell({ children }) {
     window.addEventListener('keydown', onKey)
     return () => {
       window.removeEventListener('keydown', onKey)
-      menuBtn?.focus()
+      if (menuBtn?.isConnected) menuBtn.focus()
     }
   }, [navOpen])
 
@@ -161,7 +164,7 @@ export function Shell({ children }) {
       )}
       <div className="obs-stage">
         {loadingBar && <div className="obs-loading-bar" aria-hidden="true" />}
-        <main key={pathname} className="obs-main route-enter">{children}</main>
+        <main key={pathname} className="obs-main route-enter">{children || <Outlet />}</main>
       </div>
     </div>
   )

@@ -92,7 +92,7 @@ export function BookSearch() {
         emptyAction={<Button variant="secondary" onClick={handleReset}>Show all books</Button>}
         onRetry={() => { setLoading(true); setReloadTick((t) => t + 1) }}
       >
-        <div className="obs-book-list stagger-rows">
+        <div className="obs-book-list">
           {books.map((book) => {
             const out = book.stockQuantity <= 0
             return (
@@ -115,7 +115,7 @@ export function BookSearch() {
         </div>
       </DataState>
 
-      <BookDrawer key={selected?.isbn || 'none'} book={selected} onClose={() => setSelected(null)} onAddItem={handleAddItem} />
+      <BookDrawer book={selected} onClose={() => setSelected(null)} onAddItem={handleAddItem} />
     </div>
   )
 }

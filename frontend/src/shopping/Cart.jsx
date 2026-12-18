@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { BookCover } from '../shared/BookCover'
 import { Button } from '../shared/Button'
@@ -18,6 +18,9 @@ export function Cart() {
   const [error, setError] = useState('')
   const [removingIsbn, setRemovingIsbn] = useState('')
   const [reloadTick, setReloadTick] = useState(0)
+  const removeTimerRef = useRef(0)
+
+  useEffect(() => () => window.clearTimeout(removeTimerRef.current), [])
 
   useEffect(() => {
     let active = true
@@ -37,9 +40,10 @@ export function Cart() {
     }
   }
 
-  const removeItem = async (isbn) => {
+  const removeItem = (isbn) => {
     setRemovingIsbn(isbn)
-    setTimeout(async () => {
+    const off = document.documentElement.dataset.motion === 'off'
+    const run = async () => {
       try {
         const next = await removeCartItem({ isbn })
         setCart(next)
@@ -49,7 +53,13 @@ export function Cart() {
       } finally {
         setRemovingIsbn('')
       }
-    }, 240)
+    }
+    window.clearTimeout(removeTimerRef.current)
+    if (off) {
+      run()
+      return
+    }
+    removeTimerRef.current = window.setTimeout(run, 200)
   }
 
   return (

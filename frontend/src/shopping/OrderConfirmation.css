@@ -29,13 +29,13 @@
   stroke-dashoffset: 227;
   transform-origin: center;
   transform: rotate(-90deg);
-  animation: obs-draw-stroke 900ms var(--ease) 0ms forwards;
+  animation: obs-draw-stroke var(--dur-glide) var(--ease-out) 0ms forwards;
 }
 
 .obs-confirm__check {
   stroke-dasharray: 44;
   stroke-dashoffset: 44;
-  animation: obs-draw-stroke 300ms var(--ease) 900ms forwards;
+  animation: obs-draw-stroke var(--dur-slow) var(--ease-out) 520ms forwards;
 }
 
 .obs-confirm__meta {

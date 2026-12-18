@@ -1,6 +1,4 @@
 .obs-btn {
-  position: relative;
-  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -13,26 +11,10 @@
   font-size: 15px;
   font-weight: 500;
   cursor: pointer;
-  transition: transform var(--fast) var(--ease),
-    background-color var(--fast) var(--ease),
-    border-color var(--fast) var(--ease),
-    color var(--fast) var(--ease),
-    box-shadow var(--fast) var(--ease);
-}
-
-.obs-btn::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  width: 60%;
-  background: linear-gradient(105deg, transparent, rgba(255, 255, 255, 0.24), transparent);
-  transform: translateX(-160%);
-  pointer-events: none;
-}
-
-.obs-btn--primary:hover:not(:disabled)::after {
-  transform: translateX(260%);
-  transition: transform 520ms var(--ease);
+  transition: transform var(--dur-fast) var(--ease-in-out),
+    background-color var(--dur-fast) var(--ease-in-out),
+    border-color var(--dur-fast) var(--ease-in-out),
+    color var(--dur-fast) var(--ease-in-out);
 }
 
 .obs-btn--sm {
@@ -48,7 +30,6 @@
 
 .obs-btn--primary:hover:not(:disabled) {
   background-color: #93ADFF;
-  transform: translateY(-1px);
 }
 
 .obs-btn--secondary {
@@ -59,7 +40,6 @@
 
 .obs-btn--secondary:hover:not(:disabled) {
   background-color: var(--bg-3);
-  transform: translateY(-1px);
 }
 
 .obs-btn--quiet {
@@ -70,7 +50,6 @@
 .obs-btn--quiet:hover:not(:disabled) {
   background-color: var(--bg-2);
   color: var(--text-1);
-  transform: translateY(-1px);
 }
 
 .obs-btn--danger {
@@ -80,8 +59,7 @@
 }
 
 .obs-btn--danger:hover:not(:disabled) {
-  background-color: rgba(255, 122, 138, 0.22);
-  transform: translateY(-1px);
+  background-color: rgba(255, 122, 138, 0.24);
 }
 
 .obs-btn:active:not(:disabled) {

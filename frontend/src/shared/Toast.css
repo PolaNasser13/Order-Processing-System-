@@ -6,7 +6,8 @@
   display: flex;
   flex-direction: column;
   gap: var(--s-2);
-  max-width: min(360px, calc(100vw - 32px));
+  width: min(360px, calc(100vw - 32px));
+  pointer-events: none;
 }
 
 .obs-toast {
@@ -20,7 +21,13 @@
   box-shadow: var(--shadow-overlay);
   color: var(--text-1);
   font-size: 14px;
-  animation: obs-toast-in 200ms var(--ease) both;
+  pointer-events: auto;
+  animation: obs-toast-in var(--dur-base) var(--ease-out) both;
+}
+
+.obs-toast.is-leaving {
+  animation: obs-toast-out var(--dur-base) var(--ease-in-out) both;
+  pointer-events: none;
 }
 
 .obs-toast--success {
@@ -29,6 +36,7 @@
 
 .obs-toast--success svg:first-child {
   color: var(--success);
+  flex-shrink: 0;
 }
 
 .obs-toast--error {
@@ -37,6 +45,7 @@
 
 .obs-toast--error svg:first-child {
   color: var(--danger);
+  flex-shrink: 0;
 }
 
 .obs-toast__msg {
@@ -53,8 +62,18 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  transition: color var(--dur-fast) var(--ease-in-out);
 }
 
 .obs-toast__close:hover {
   color: var(--text-1);
+}
+
+@media (max-width: 767px) {
+  .obs-toast-stack {
+    right: auto;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 72px;
+  }
 }

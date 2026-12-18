@@ -36,7 +36,7 @@ export function PendingOrdersReport() {
               <th scope="col">Order date</th>
             </tr>
           </thead>
-          <tbody className="stagger-rows">
+          <tbody>
             {rows.map((o) => (
               <tr key={o.publisherOrderId}>
                 <td className="font-mono-data">#{o.publisherOrderId}</td>

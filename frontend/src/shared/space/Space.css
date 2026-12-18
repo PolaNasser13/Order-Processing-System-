@@ -29,8 +29,8 @@
   height: 260px;
   transform-origin: 0 0;
   will-change: transform, opacity;
-  transition: transform var(--dur-glide, 600ms) var(--ease-in-out, cubic-bezier(0.4, 0, 0.2, 1)),
-    opacity var(--dur-glide, 600ms) var(--ease-in-out, cubic-bezier(0.4, 0, 0.2, 1));
+  transition: transform var(--dur-glide) var(--ease-in-out),
+    opacity var(--dur-glide) var(--ease-in-out);
 }
 
 .space-galaxy--auth {

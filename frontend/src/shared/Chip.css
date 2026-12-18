@@ -7,7 +7,7 @@
   font-size: 14px;
   line-height: 1.5;
   white-space: nowrap;
-  animation: obs-fade-in var(--base) var(--ease);
+  animation: obs-fade-in var(--dur-base) var(--ease-out);
 }
 
 .obs-chip--category {

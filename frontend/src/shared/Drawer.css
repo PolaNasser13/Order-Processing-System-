@@ -2,12 +2,17 @@
   position: fixed;
   inset: 0;
   z-index: 60;
-  background-color: rgba(4, 7, 16, 0.68);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background-color: rgba(4, 7, 16, 0.7);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
   display: flex;
   justify-content: flex-end;
-  animation: obs-fade-in 200ms var(--ease) both;
+  animation: obs-fade-in var(--dur-base) var(--ease-out) both;
+}
+
+.obs-drawer-backdrop.is-closing {
+  animation: obs-fade-out var(--dur-slow) var(--ease-in-out) both;
+  pointer-events: none;
 }
 
 .obs-drawer {
@@ -18,7 +23,11 @@
   box-shadow: var(--shadow-overlay);
   display: flex;
   flex-direction: column;
-  animation: obs-drawer-in 300ms var(--ease) both;
+  animation: obs-drawer-in var(--dur-slow) var(--ease-out) both;
+}
+
+.obs-drawer.is-closing {
+  animation: obs-drawer-out var(--dur-slow) var(--ease-in-out) both;
 }
 
 .obs-drawer__head {
@@ -33,6 +42,7 @@
 .obs-drawer__title {
   font-size: 1.45rem;
   font-weight: 500;
+  margin: 0;
 }
 
 .obs-drawer__close {
@@ -47,6 +57,7 @@
   justify-content: center;
   cursor: pointer;
   flex-shrink: 0;
+  transition: background-color var(--dur-fast) var(--ease-in-out);
 }
 
 .obs-drawer__close:hover {

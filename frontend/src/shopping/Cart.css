@@ -9,7 +9,7 @@
   display: grid;
   grid-template-rows: 1fr;
   border-bottom: 1px solid var(--line);
-  transition: grid-template-rows var(--base) var(--ease), opacity var(--base) var(--ease), border-color var(--base) var(--ease);
+  transition: grid-template-rows var(--dur-base) var(--ease-in-out), opacity var(--dur-base) var(--ease-in-out);
 }
 
 .obs-cart-item:last-child {
@@ -32,7 +32,7 @@
   align-items: center;
   gap: var(--s-4);
   padding: var(--s-3) var(--s-4);
-  transition: transform var(--base) var(--ease);
+  transition: transform var(--dur-base) var(--ease-in-out);
 }
 
 .obs-cart-item.is-removing .obs-cart-row {

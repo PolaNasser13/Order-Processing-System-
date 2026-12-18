@@ -16,7 +16,7 @@
   color: var(--text-2);
   font-size: 15px;
   cursor: pointer;
-  transition: background-color var(--fast) var(--ease), color var(--fast) var(--ease), border-color var(--fast) var(--ease);
+  transition: background-color var(--dur-fast) var(--ease-in-out), color var(--dur-fast) var(--ease-in-out), border-color var(--dur-fast) var(--ease-in-out);
 }
 
 .obs-report-tab:hover {
@@ -39,10 +39,10 @@
   height: 2px;
   background-color: var(--blue);
   transform-origin: left center;
-  transition: transform var(--base) var(--ease);
+  transition: transform var(--dur-base) var(--ease-in-out);
   pointer-events: none;
 }
 
 .obs-report-fade {
-  animation: obs-fade-in var(--base) var(--ease) both;
+  animation: obs-fade-in var(--dur-base) var(--ease-out) both;
 }

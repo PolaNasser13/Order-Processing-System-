@@ -2,14 +2,19 @@
   position: fixed;
   inset: 0;
   z-index: 70;
-  background-color: rgba(4, 7, 16, 0.68);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background-color: rgba(4, 7, 16, 0.7);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: var(--s-4);
-  animation: obs-fade-in 200ms var(--ease) both;
+  animation: obs-fade-in var(--dur-base) var(--ease-out) both;
+}
+
+.obs-dialog-backdrop.is-closing {
+  animation: obs-fade-out var(--dur-base) var(--ease-in-out) both;
+  pointer-events: none;
 }
 
 .obs-dialog {
@@ -20,7 +25,11 @@
   border: 1px solid var(--line-strong);
   border-radius: var(--r-panel);
   box-shadow: var(--shadow-overlay);
-  animation: obs-dialog-in 200ms var(--ease) both;
+  animation: obs-dialog-in var(--dur-base) var(--ease-out) both;
+}
+
+.obs-dialog.is-closing {
+  animation: obs-dialog-out var(--dur-base) var(--ease-in-out) both;
 }
 
 .obs-dialog__head {
@@ -35,6 +44,7 @@
 .obs-dialog__title {
   font-size: 1.4rem;
   font-weight: 500;
+  margin: 0;
 }
 
 .obs-dialog__close {
@@ -48,6 +58,7 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-in-out);
 }
 
 .obs-dialog__close:hover {

@@ -12,7 +12,7 @@
   font-size: 14px;
   font-weight: 500;
   color: var(--text-1);
-  transition: color var(--fast) var(--ease);
+  transition: color var(--dur-fast) var(--ease-in-out);
 }
 
 .obs-field__wrap {
@@ -27,7 +27,7 @@
   color: var(--text-3);
   pointer-events: none;
   display: inline-flex;
-  transition: color var(--fast) var(--ease);
+  transition: color var(--dur-fast) var(--ease-in-out);
 }
 
 .obs-field:focus-within .obs-field__icon {
@@ -58,7 +58,7 @@
   color: var(--text-1);
   font-family: var(--font-body);
   font-size: 15px;
-  transition: border-color var(--fast) var(--ease), box-shadow var(--fast) var(--ease);
+  transition: border-color var(--dur-fast) var(--ease-in-out), box-shadow var(--dur-fast) var(--ease-in-out);
 }
 
 .obs-field__control::placeholder {
@@ -85,7 +85,7 @@
 
 .obs-field.is-invalid .obs-field__control {
   border-color: var(--danger);
-  animation: obs-nudge var(--base) var(--ease) 1;
+  animation: obs-nudge var(--dur-base) var(--ease-in-out) 1;
 }
 
 .obs-field__error {

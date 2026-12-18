@@ -1,20 +1,37 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Icon } from './Icon'
 import './Dialog.css'
 
 const FOCUS_SELECTOR = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+const EXIT_MS = 200
 
 export function Dialog({ open, onClose, title, children, footer = null }) {
+  const [rendered, setRendered] = useState(open)
+  const [prevOpen, setPrevOpen] = useState(open)
   const panelRef = useRef(null)
   const triggerRef = useRef(null)
   const onCloseRef = useRef(onClose)
+
+  if (open !== prevOpen) {
+    setPrevOpen(open)
+    if (open) setRendered(true)
+  }
+
+  const closing = !open && rendered
 
   useEffect(() => {
     onCloseRef.current = onClose
   })
 
   useEffect(() => {
-    if (!open) return
+    if (open || !rendered) return undefined
+    const off = document.documentElement.dataset.motion === 'off'
+    const id = window.setTimeout(() => setRendered(false), off ? 0 : EXIT_MS)
+    return () => window.clearTimeout(id)
+  }, [open, rendered])
+
+  useEffect(() => {
+    if (!open || !rendered) return undefined
     triggerRef.current = document.activeElement
     const focusables = panelRef.current?.querySelectorAll(FOCUS_SELECTOR)
     focusables?.[0]?.focus()
@@ -45,18 +62,18 @@ export function Dialog({ open, onClose, title, children, footer = null }) {
         triggerRef.current.focus()
       }
     }
-  }, [open])
+  }, [open, rendered])
 
-  if (!open) return null
+  if (!rendered) return null
 
   return (
-    <div className="obs-dialog-backdrop" role="presentation" onClick={onClose}>
+    <div className={`obs-dialog-backdrop ${closing ? 'is-closing' : ''}`} role="presentation" onClick={onClose}>
       <div
         ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="obs-dialog"
+        className={`obs-dialog ${closing ? 'is-closing' : ''}`}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="obs-dialog__head">

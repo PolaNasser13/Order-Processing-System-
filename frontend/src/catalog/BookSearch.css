@@ -19,7 +19,7 @@
   align-items: center;
   gap: var(--s-4);
   cursor: pointer;
-  transition: background-color var(--fast) var(--ease);
+  transition: background-color var(--dur-fast) var(--ease-in-out);
 }
 
 .obs-book-row:last-child {

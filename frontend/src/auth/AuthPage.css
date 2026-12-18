@@ -27,21 +27,15 @@
   max-height: calc(100vh - 32px);
   overflow-y: auto;
   background: rgba(12, 18, 36, 0.72);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 20px;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1px solid var(--line-strong);
+  border-radius: 16px;
   padding: 24px 20px;
-  box-shadow: 0 24px 64px rgba(4, 7, 16, 0.55), 0 0 40px rgba(124, 155, 255, 0.12);
-  animation: obs-auth-in var(--slow) var(--ease) both;
-  transition: opacity 250ms var(--ease), transform 250ms var(--ease);
+  box-shadow: var(--shadow-overlay);
+  animation: obs-route-in var(--dur-slow) var(--ease-out) both;
+  transition: opacity var(--dur-base) var(--ease-in-out), transform var(--dur-base) var(--ease-in-out);
 }
-
-.obs-auth__card > *:nth-child(2) { animation: obs-auth-in 420ms var(--ease) 0ms both; }
-.obs-auth__card > *:nth-child(3) { animation: obs-auth-in 420ms var(--ease) 60ms both; }
-.obs-auth__card > *:nth-child(4) { animation: obs-auth-in 420ms var(--ease) 120ms both; }
-.obs-auth__card > *:nth-child(5) { animation: obs-auth-in 420ms var(--ease) 180ms both; }
-.obs-auth__card > *:nth-child(6) { animation: obs-auth-in 420ms var(--ease) 240ms both; }
 
 .obs-auth__card.is-leaving {
   opacity: 0;
@@ -55,8 +49,6 @@
   right: 0;
   height: 2px;
   background: var(--spectrum);
-  background-size: 200% 100%;
-  animation: obs-spectrum-slide 8s linear infinite;
 }
 
 .obs-auth__brand-row {
@@ -123,7 +115,7 @@
   border-radius: 7px;
   background-color: var(--bg-3);
   border: 1px solid var(--line-strong);
-  transition: transform var(--base) var(--ease);
+  transition: transform var(--dur-base) var(--ease-in-out);
 }
 
 .obs-seg__thumb.is-right {
@@ -144,7 +136,7 @@
   justify-content: center;
   gap: var(--s-2);
   cursor: pointer;
-  transition: color var(--fast) var(--ease);
+  transition: color var(--dur-fast) var(--ease-in-out);
 }
 
 .obs-seg__btn.is-active {
@@ -152,7 +144,7 @@
 }
 
 .obs-auth__body {
-  animation: obs-fade-in var(--base) var(--ease) both;
+  animation: obs-fade-in var(--dur-base) var(--ease-out) both;
 }
 
 .obs-auth__form .obs-field__control {
@@ -171,7 +163,7 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: color var(--fast) var(--ease), background-color var(--fast) var(--ease);
+  transition: color var(--dur-fast) var(--ease-in-out), background-color var(--dur-fast) var(--ease-in-out);
 }
 
 .obs-auth__eye:hover {

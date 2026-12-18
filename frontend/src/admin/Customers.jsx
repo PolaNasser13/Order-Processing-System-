@@ -61,7 +61,7 @@ export function Customers() {
                 <th scope="col" className="num">Action</th>
               </tr>
             </thead>
-            <tbody className="stagger-rows">
+            <tbody>
               {rows.map((c) => (
                 <tr key={c.userId}>
                   <td>{c.firstName} {c.lastName}</td>

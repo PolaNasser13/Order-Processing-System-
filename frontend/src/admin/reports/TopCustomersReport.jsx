@@ -35,7 +35,7 @@ export function TopCustomersReport() {
               <th scope="col" className="num">Total amount</th>
             </tr>
           </thead>
-          <tbody className="stagger-rows">
+          <tbody>
             {rows.map((r, idx) => (
               <tr key={r.customerId}>
                 <td className="font-mono-data">#{idx + 1}</td>

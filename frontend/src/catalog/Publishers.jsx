@@ -77,7 +77,7 @@ export function Publishers() {
                 <th scope="col" className="num">Action</th>
               </tr>
             </thead>
-            <tbody className="stagger-rows">
+            <tbody>
               {rows.map((p) => (
                 <tr key={p.publisherId}>
                   <td>{p.publisherName}</td>

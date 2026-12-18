@@ -78,7 +78,7 @@ export function AdminRequests() {
                 <th scope="col" className="num">Actions</th>
               </tr>
             </thead>
-            <tbody className="stagger-rows">
+            <tbody>
               {rows.map((r) => (
                 <tr key={r.requestId}>
                   <td className="text-nowrap">{r.firstName} {r.lastName}</td>

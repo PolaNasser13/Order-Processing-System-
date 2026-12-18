@@ -31,9 +31,11 @@ function AppRoutes() {
         {MODULE_ROUTES.filter((r) => r.public).map((r) => (
           <Route key={r.path} path={r.path} element={r.element} />
         ))}
-        {MODULE_ROUTES.filter((r) => !r.public).map((r) => (
-          <Route key={r.path} path={r.path} element={<Shell>{r.element}</Shell>} />
-        ))}
+        <Route element={<Shell />}>
+          {MODULE_ROUTES.filter((r) => !r.public).map((r) => (
+            <Route key={r.path} path={r.path} element={r.element} />
+          ))}
+        </Route>
         <Route path="*" element={<NotFound />} />
       </Routes>
       <MotionToggle />

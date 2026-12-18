@@ -60,7 +60,7 @@
   background: var(--spectrum);
   box-shadow: 0 0 12px rgba(92, 214, 230, 0.45);
   z-index: 2;
-  transition: transform var(--base) var(--ease);
+  transition: transform var(--dur-base) var(--ease-in-out);
   pointer-events: none;
 }
 
@@ -75,7 +75,7 @@
   color: var(--text-2);
   text-decoration: none;
   font-size: 15px;
-  transition: background-color var(--fast) var(--ease), color var(--fast) var(--ease), transform var(--fast) var(--ease);
+  transition: background-color var(--dur-fast) var(--ease-in-out), color var(--dur-fast) var(--ease-in-out);
 }
 
 .obs-nav__left {
@@ -87,7 +87,6 @@
 .obs-nav__item:hover {
   background-color: var(--bg-2);
   color: var(--text-1);
-  transform: translateX(4px);
 }
 
 .obs-nav__item.is-active {
@@ -110,7 +109,7 @@
 }
 
 .obs-nav__badge.is-bumping {
-  animation: obs-bump 300ms var(--ease);
+  animation: obs-bump var(--dur-base) var(--ease-out);
 }
 
 .obs-sidebar__foot {
@@ -180,7 +179,7 @@
   color: var(--text-2);
   font-size: 15px;
   cursor: pointer;
-  transition: background-color var(--fast) var(--ease), color var(--fast) var(--ease);
+  transition: background-color var(--dur-fast) var(--ease-in-out), color var(--dur-fast) var(--ease-in-out);
 }
 
 .obs-signout:hover {
@@ -203,10 +202,18 @@
   top: 0;
   height: 2px;
   width: 100%;
+  overflow: hidden;
   z-index: 20;
-  background: var(--spectrum);
-  background-size: 200% 100%;
-  animation: obs-spectrum-slide 1.1s linear infinite;
+  background-color: var(--bg-2);
+}
+
+.obs-loading-bar::after {
+  content: '';
+  display: block;
+  width: 45%;
+  height: 100%;
+  background-color: var(--blue);
+  animation: obs-loading-slide 1.1s var(--ease-in-out) infinite;
 }
 
 .obs-main {
@@ -219,10 +226,10 @@
   position: fixed;
   inset: 0;
   z-index: 50;
-  background-color: rgba(4, 7, 16, 0.68);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  animation: obs-fade-in 200ms var(--ease) both;
+  background-color: rgba(4, 7, 16, 0.7);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: obs-fade-in var(--dur-base) var(--ease-out) both;
 }
 
 .obs-nav-drawer {
@@ -233,7 +240,7 @@
   box-shadow: var(--shadow-overlay);
   display: flex;
   flex-direction: column;
-  animation: obs-drawer-in 300ms var(--ease) both;
+  animation: obs-drawer-left-in var(--dur-slow) var(--ease-out) both;
 }
 
 .obs-nav-drawer__head {

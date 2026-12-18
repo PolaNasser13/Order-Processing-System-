@@ -48,7 +48,7 @@ export function TopBooksReport() {
                 <th scope="col" className="num">Copies sold</th>
               </tr>
             </thead>
-            <tbody className="stagger-rows">
+            <tbody>
               {rows.map((r, idx) => (
                 <tr key={r.isbn}>
                   <td className="font-mono-data">#{idx + 1}</td>

@@ -14,7 +14,7 @@ export function OrderLines({ items = [], totalAmount = 0 }) {
             <th scope="col" className="num">Line total</th>
           </tr>
         </thead>
-        <tbody className="stagger-rows">
+        <tbody>
           {items.map((item) => (
             <tr key={item.isbn}>
               <td className="font-mono-data">{item.isbn}</td>

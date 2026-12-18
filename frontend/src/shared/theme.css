@@ -150,7 +150,7 @@ a:hover {
 }
 
 .obs-table tbody tr {
-  transition: background-color var(--fast) var(--ease);
+  transition: background-color var(--dur-fast) var(--ease-in-out);
 }
 
 .obs-table tbody tr:hover {

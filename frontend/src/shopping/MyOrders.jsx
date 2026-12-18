@@ -44,7 +44,7 @@ export function MyOrders() {
                 <th scope="col" className="num">Details</th>
               </tr>
             </thead>
-            <tbody className="stagger-rows">
+            <tbody>
               {orders.map((o) => (
                 <tr key={o.orderId}>
                   <td className="font-mono-data">#{o.orderId}</td>

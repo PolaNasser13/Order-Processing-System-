@@ -1,0 +1,234 @@
+@import '@fontsource-variable/bricolage-grotesque/standard.css';
+@import '@fontsource-variable/space-grotesk';
+@import '@fontsource-variable/jetbrains-mono';
+
+:root {
+  --font-display: 'Bricolage Grotesque Variable', sans-serif;
+  --font-body: 'Space Grotesk Variable', sans-serif;
+  --font-mono: 'JetBrains Mono Variable', monospace;
+
+  --ink-midnight: #0E0D12;
+  --ink-press: #17151E;
+  --ink-card: #201D2A;
+  --paper-bone: #F2EBDD;
+  --paper-parchment: #E5DBC5;
+  --paper-ivory: #FAF6ED;
+  --vermilion: #FF4B1F;
+  --vermilion-deep: #B82A08;
+  --vermilion-glow: #FF7854;
+  --acid-lime: #C6FF3D;
+  --cobalt: #2A4BFF;
+  --cobalt-deep: #0E236E;
+  --gold: #FFC83D;
+  --gold-deep: #6C4D00;
+  --rose: #FF8FB1;
+  --rose-deep: #230B14;
+  --forest: #0E3B2C;
+  --oxblood: #6B1222;
+  --sepia: #D8BA8A;
+  --teal: #0E6F73;
+  --sand: #EAD8B1;
+
+  --bg: var(--paper-bone);
+  --bg-elev: var(--paper-ivory);
+  --bg-alt: var(--paper-parchment);
+  --ink: var(--ink-midnight);
+  --ink-muted: #4C4752;
+  --border: var(--ink-midnight);
+  --rule: rgba(14, 13, 18, 0.22);
+  --accent: var(--vermilion);
+  --accent-text: var(--vermilion-deep);
+  --accent-ink: var(--ink-midnight);
+  --accent-2: var(--cobalt);
+
+  --cat-bg: var(--paper-bone);
+  --cat-surface: var(--paper-ivory);
+  --cat-ink: var(--ink-midnight);
+  --cat-accent: var(--vermilion);
+  --cat-accent-ink: var(--ink-midnight);
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: clamp(1.5rem, 2.5vw, 2.25rem);
+  --text-2xl: clamp(2.25rem, 4.8vw, 4.5rem);
+  --text-huge: clamp(3.1rem, 12.5vw, 11.5rem);
+
+  --sp-1: 0.25rem;
+  --sp-2: 0.5rem;
+  --sp-3: 0.75rem;
+  --sp-4: 1rem;
+  --sp-5: 1.5rem;
+  --sp-6: 2rem;
+  --sp-7: 3rem;
+  --sp-8: 4.5rem;
+  --sp-9: 6.5rem;
+
+  --radius-none: 0px;
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-pill: 999px;
+
+  --border-thin: 1px;
+  --border-bold: 2px;
+  --border-heavy: 3px;
+
+  --shadow-brutal: 4px 4px 0 var(--border);
+  --shadow-brutal-lg: 8px 8px 0 var(--border);
+  --shadow-riso: -3px 0 0 var(--vermilion), 3px 0 0 var(--cobalt);
+
+  --z-base: 1;
+  --z-shelf: 10;
+  --z-nav: 100;
+  --z-drawer: 200;
+  --z-modal: 300;
+  --z-curtain: 400;
+  --z-cursor: 500;
+  --z-preloader: 600;
+
+  --dur-fast: 180ms;
+  --dur-med: 420ms;
+  --dur-slow: 900ms;
+  --dur-ambient: 6s;
+  --ease-snap: cubic-bezier(0.2, 0.9, 0.3, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-ink: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+[data-theme='day'] {
+  --bg: var(--paper-bone);
+  --bg-elev: var(--paper-ivory);
+  --bg-alt: var(--paper-parchment);
+  --ink: var(--ink-midnight);
+  --ink-muted: #4C4752;
+  --border: var(--ink-midnight);
+  --rule: rgba(14, 13, 18, 0.22);
+  --accent: var(--vermilion);
+  --accent-text: var(--vermilion-deep);
+  --accent-ink: var(--ink-midnight);
+  --accent-2: var(--cobalt);
+}
+
+[data-theme='night'] {
+  --bg: var(--ink-midnight);
+  --bg-elev: var(--ink-press);
+  --bg-alt: var(--ink-card);
+  --ink: var(--paper-bone);
+  --ink-muted: #C2B8A6;
+  --border: var(--paper-bone);
+  --rule: rgba(242, 235, 221, 0.2);
+  --accent: var(--vermilion);
+  --accent-text: var(--vermilion-glow);
+  --accent-ink: var(--ink-midnight);
+  --accent-2: var(--acid-lime);
+}
+
+[data-category='science'] {
+  --cat-bg: var(--cobalt-deep);
+  --cat-surface: var(--acid-lime);
+  --cat-ink: #F5FAD8;
+  --cat-accent: var(--acid-lime);
+  --cat-accent-ink: #0A1542;
+}
+
+[data-category='art'] {
+  --cat-bg: var(--rose-deep);
+  --cat-surface: var(--rose);
+  --cat-ink: #FFF0F5;
+  --cat-accent: var(--vermilion);
+  --cat-accent-ink: #14060B;
+}
+
+[data-category='religion'] {
+  --cat-bg: var(--forest);
+  --cat-surface: var(--gold);
+  --cat-ink: #FBF4DC;
+  --cat-accent: var(--gold);
+  --cat-accent-ink: #0A291F;
+}
+
+[data-category='history'] {
+  --cat-bg: var(--oxblood);
+  --cat-surface: var(--sepia);
+  --cat-ink: #F7EBD7;
+  --cat-accent: var(--sepia);
+  --cat-accent-ink: #290910;
+}
+
+[data-category='geography'] {
+  --cat-bg: var(--teal);
+  --cat-surface: var(--sand);
+  --cat-ink: #F6ECD4;
+  --cat-accent: var(--sand);
+  --cat-accent-ink: #083436;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background-color: var(--ink-midnight);
+  color: var(--paper-bone);
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--text-md);
+  line-height: 1.5;
+  color: var(--ink);
+  background-color: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  font-weight: 750;
+  line-height: 0.96;
+  letter-spacing: -0.025em;
+  margin: 0;
+}
+
+::selection {
+  background-color: var(--acid-lime);
+  color: var(--ink-midnight);
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.font-mono-meta {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+
+.riso-dots {
+  background-image: radial-gradient(currentColor 1px, transparent 1px);
+  background-size: 8px 8px;
+}
+
+.ink-rule {
+  border-top: var(--border-bold) solid var(--border);
+}
+
+.brutal-frame {
+  border: var(--border-bold) solid var(--border);
+  box-shadow: var(--shadow-brutal);
+  border-radius: var(--radius-none);
+}
+
+.torn-top {
+  clip-path: polygon(0 4px, 3% 0, 7% 5px, 12% 1px, 18% 4px, 24% 0, 31% 5px, 38% 1px, 45% 4px, 52% 0, 59% 5px, 66% 1px, 73% 4px, 80% 0, 87% 5px, 94% 1px, 100% 4px, 100% 100%, 0 100%);
+}

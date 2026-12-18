@@ -8,7 +8,7 @@
 @keyframes obs-route-in {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(16px);
   }
   to {
     opacity: 1;
@@ -112,20 +112,40 @@
   50% { opacity: 0.95; }
 }
 
+@keyframes obs-chip-pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.09); }
+  100% { transform: scale(1); }
+}
+
+@keyframes obs-spark-out {
+  0% {
+    opacity: 0;
+    transform: rotate(var(--spark-deg)) translateY(-30px) scale(0.6);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--spark-deg)) translateY(-56px) scale(0);
+  }
+}
+
 .route-enter {
-  animation: obs-route-in 260ms var(--ease) both;
+  animation: obs-route-in 400ms var(--ease) both;
 }
 
 .route-enter > * {
-  animation: obs-route-in 260ms var(--ease) both;
+  animation: obs-route-in 400ms var(--ease) both;
 }
 
 .route-enter > *:nth-child(1) { animation-delay: 0ms; }
-.route-enter > *:nth-child(2) { animation-delay: 40ms; }
-.route-enter > *:nth-child(3) { animation-delay: 80ms; }
-.route-enter > *:nth-child(4) { animation-delay: 120ms; }
-.route-enter > *:nth-child(5) { animation-delay: 160ms; }
-.route-enter > *:nth-child(6) { animation-delay: 200ms; }
+.route-enter > *:nth-child(2) { animation-delay: 60ms; }
+.route-enter > *:nth-child(3) { animation-delay: 120ms; }
+.route-enter > *:nth-child(4) { animation-delay: 180ms; }
+.route-enter > *:nth-child(5) { animation-delay: 240ms; }
+.route-enter > *:nth-child(6) { animation-delay: 300ms; }
 
 .stagger-rows > tr,
 .stagger-rows > * {

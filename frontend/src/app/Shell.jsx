@@ -61,13 +61,14 @@ export function Shell({ children }) {
   useEffect(() => {
     if (!navOpen) return
     const drawer = drawerRef.current
+    const menuBtn = menuBtnRef.current
     const selector = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
     drawer?.querySelectorAll(selector)?.[0]?.focus()
 
     const onKey = (e) => {
       if (e.key === 'Escape') {
         setMenuPath(null)
-        menuBtnRef.current?.focus()
+        menuBtn?.focus()
         return
       }
       if (e.key !== 'Tab' || !drawer) return
@@ -86,9 +87,11 @@ export function Shell({ children }) {
     window.addEventListener('keydown', onKey)
     return () => {
       window.removeEventListener('keydown', onKey)
-      menuBtnRef.current?.focus()
+      menuBtn?.focus()
     }
   }, [navOpen])
+
+  const activeIdx = links.findIndex((item) => pathname === item.to || pathname.startsWith(`${item.to}/`) || (item.to === '/admin/customers' && pathname.startsWith('/admin/orders')))
 
   const handleSignOut = async () => {
     await logoutUser().catch(() => {})
@@ -99,13 +102,16 @@ export function Shell({ children }) {
   const sidebar = (
     <div className="obs-sidebar__inner">
       <div className="obs-brand">
-        <span className="obs-brand__mark" aria-hidden="true" />
+        <span className="obs-brand__mark" aria-hidden="true"><span className="obs-brand__dot" /></span>
         <span className="obs-brand__name font-display">{siteName}</span>
       </div>
       <nav className="obs-nav" aria-label="Primary">
+        {activeIdx >= 0 && (
+          <span className="obs-nav__indicator" aria-hidden="true" style={{ transform: `translateY(${activeIdx * 48}px)` }} />
+        )}
         {links.map((item) => (
-          <NavLink key={item.to} to={item.to} className={({ isActive }) => `obs-nav__item ${isActive ? 'is-active' : ''}`}>
-            <span className="obs-nav__left"><Icon name={item.icon} size={18} /><span>{item.label}</span></span>
+          <NavLink key={item.to} to={item.to} data-cart-target={item.badge ? 'true' : undefined} className={({ isActive }) => `obs-nav__item ${isActive ? 'is-active' : ''}`}>
+            <span className="obs-nav__left"><Icon name={item.icon} size={20} /><span>{item.label}</span></span>
             {item.badge && <span className={`obs-nav__badge tabular ${bumping ? 'is-bumping' : ''}`}>{cartCount}</span>}
           </NavLink>
         ))}

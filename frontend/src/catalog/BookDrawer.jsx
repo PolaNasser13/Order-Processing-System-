@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { BookCover } from '../shared/BookCover'
 import { Button } from '../shared/Button'
 import { CategoryChip } from '../shared/Chip'
 import { Drawer } from '../shared/Drawer'
+import { launchFlyToCart } from '../shared/FlyToCart'
 import { formatPrice } from '../shared/format'
 import { Icon } from '../shared/Icon'
 import { useSession } from '../shared/Session'
@@ -16,6 +17,7 @@ export function BookDrawer({ book, onClose, onAddItem }) {
   const [qty, setQty] = useState(1)
   const [adding, setAdding] = useState(false)
   const [added, setAdded] = useState(false)
+  const coverWrapRef = useRef(null)
 
   if (!book) return null
   const out = book.stockQuantity <= 0
@@ -24,6 +26,7 @@ export function BookDrawer({ book, onClose, onAddItem }) {
     setAdding(true)
     try {
       await onAddItem(book, qty)
+      launchFlyToCart(coverWrapRef.current?.firstElementChild)
       setAdded(true)
       showToast(`Added ${qty} x ${book.title} to cart.`)
       setTimeout(() => setAdded(false), 1200)
@@ -37,7 +40,7 @@ export function BookDrawer({ book, onClose, onAddItem }) {
   return (
     <Drawer open={Boolean(book)} onClose={onClose} title="Book details">
       <div className="d-flex flex-column gap-4">
-        <div className="d-flex justify-content-center">
+        <div ref={coverWrapRef} className="d-flex justify-content-center">
           <BookCover title={book.title} author={book.authors.join(', ')} category={book.category} size="lg" />
         </div>
 

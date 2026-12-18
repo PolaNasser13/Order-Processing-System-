@@ -1,4 +1,5 @@
 .obs-report-tabs {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   gap: var(--s-2);
@@ -26,8 +27,20 @@
 .obs-report-tab.is-active {
   background-color: var(--bg-3);
   color: var(--text-1);
-  border-color: var(--blue);
+  border-color: var(--line-strong);
   font-weight: 500;
+}
+
+.obs-report-underline {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 2px;
+  background-color: var(--blue);
+  transform-origin: left center;
+  transition: transform var(--base) var(--ease);
+  pointer-events: none;
 }
 
 .obs-report-fade {

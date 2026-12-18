@@ -1,4 +1,6 @@
 .obs-btn {
+  position: relative;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -14,7 +16,23 @@
   transition: transform var(--fast) var(--ease),
     background-color var(--fast) var(--ease),
     border-color var(--fast) var(--ease),
-    color var(--fast) var(--ease);
+    color var(--fast) var(--ease),
+    box-shadow var(--fast) var(--ease);
+}
+
+.obs-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 60%;
+  background: linear-gradient(105deg, transparent, rgba(255, 255, 255, 0.24), transparent);
+  transform: translateX(-160%);
+  pointer-events: none;
+}
+
+.obs-btn--primary:hover:not(:disabled)::after {
+  transform: translateX(260%);
+  transition: transform 520ms var(--ease);
 }
 
 .obs-btn--sm {

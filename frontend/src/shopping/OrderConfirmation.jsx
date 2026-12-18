@@ -15,19 +15,24 @@ export function OrderConfirmation() {
   return (
     <div className="obs-confirm">
       <div className="obs-panel obs-confirm__card">
-        <svg viewBox="0 0 88 88" className="obs-confirm__svg" aria-hidden="true">
-          <defs>
-            <linearGradient id="obsConfirmGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="var(--cyan)" />
-              <stop offset="35%" stopColor="var(--blue)" />
-              <stop offset="70%" stopColor="var(--violet)" />
-              <stop offset="100%" stopColor="var(--magenta)" />
-            </linearGradient>
-          </defs>
-          <circle cx="44" cy="44" r="36" fill="none" stroke="var(--line)" strokeWidth="2" />
-          <circle cx="44" cy="44" r="36" fill="none" stroke="url(#obsConfirmGrad)" strokeWidth="2.5" className="obs-confirm__ring" />
-          <path d="M29 45l10 10 20-21" fill="none" stroke="var(--success)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="obs-confirm__check" />
-        </svg>
+        <div className="obs-confirm__emblem">
+          <svg viewBox="0 0 88 88" className="obs-confirm__svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="obsConfirmGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="var(--cyan)" />
+                <stop offset="35%" stopColor="var(--blue)" />
+                <stop offset="70%" stopColor="var(--violet)" />
+                <stop offset="100%" stopColor="var(--magenta)" />
+              </linearGradient>
+            </defs>
+            <circle cx="44" cy="44" r="36" fill="none" stroke="var(--line)" strokeWidth="2" />
+            <circle cx="44" cy="44" r="36" fill="none" stroke="url(#obsConfirmGrad)" strokeWidth="2.5" className="obs-confirm__ring" />
+            <path d="M29 45l10 10 20-21" fill="none" stroke="var(--success)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="obs-confirm__check" />
+          </svg>
+          {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => (
+            <span key={deg} className="obs-confirm__spark" style={{ '--spark-deg': `${deg}deg` }} aria-hidden="true" />
+          ))}
+        </div>
 
         <h1 className="font-display" style={{ fontSize: '2rem' }}>Order placed</h1>
         <dl className="row g-2 mb-0 w-100 obs-confirm__meta">

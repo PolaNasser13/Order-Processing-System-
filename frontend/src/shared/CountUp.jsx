@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react'
+import { getMotion } from './motion'
 
 export function CountUp({ value = 0, decimals = 0, duration = 600 }) {
   const target = Number(value) || 0
-  const [current, setCurrent] = useState(0)
+  const [current, setCurrent] = useState(() => (getMotion() === 'off' ? target : 0))
 
   useEffect(() => {
-    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-    if (reduced || duration <= 0) return
+    if (getMotion() === 'off' || duration <= 0) {
+      setCurrent(target)
+      return
+    }
 
     let rafId = 0
     const start = performance.now()
@@ -17,10 +20,19 @@ export function CountUp({ value = 0, decimals = 0, duration = 600 }) {
       if (t < 1) rafId = requestAnimationFrame(tick)
     }
     rafId = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(rafId)
+
+    const onMotion = () => {
+      if (getMotion() === 'off') {
+        cancelAnimationFrame(rafId)
+        setCurrent(target)
+      }
+    }
+    window.addEventListener('motion-change', onMotion)
+    return () => {
+      cancelAnimationFrame(rafId)
+      window.removeEventListener('motion-change', onMotion)
+    }
   }, [target, duration])
 
-  const reduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-  const shown = reduced ? target : current
-  return <span className="tabular">{shown.toFixed(decimals)}</span>
+  return <span className="tabular">{current.toFixed(decimals)}</span>
 }

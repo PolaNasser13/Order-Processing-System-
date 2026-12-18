@@ -1,15 +1,14 @@
 @import '@fontsource-variable/newsreader';
-@import '@fontsource-variable/newsreader/wght-italic.css';
 @import '@fontsource-variable/figtree';
 @import '@fontsource-variable/jetbrains-mono';
 
 :root {
   color-scheme: dark;
 
-  --bg-0: #080C18;
+  --bg-0: #0A0E1A;
   --bg-1: #0F1527;
-  --bg-panel: rgba(15, 21, 39, 0.84);
-  --bg-sidebar: rgba(10, 14, 26, 0.88);
+  --bg-panel: rgba(15, 21, 39, 0.92);
+  --bg-sidebar: #0B1020;
   --bg-2: #151D35;
   --bg-3: #1D2744;
   --line: #243052;
@@ -17,8 +16,8 @@
   --line-control: #5C72AA;
 
   --text-1: #E8EBF4;
-  --text-2: #BCC5DA;
-  --text-3: #838FAF;
+  --text-2: #AAB3CA;
+  --text-3: #95A0BD;
 
   --blue: #7C9BFF;
   --blue-ink: #0A0E1A;
@@ -28,6 +27,12 @@
   --amber: #F0B45A;
   --success: #5ED6A2;
   --danger: #FF7A8A;
+
+  --cover-science: #0E2A33;
+  --cover-art: #2D1530;
+  --cover-religion: #2E2410;
+  --cover-history: #221B3D;
+  --cover-geography: #12233F;
 
   --spectrum: linear-gradient(90deg, var(--cyan), var(--blue), var(--violet), var(--magenta));
 
@@ -43,8 +48,9 @@
   --s-6: 32px;
   --s-7: 48px;
 
-  --r-panel: 12px;
   --r-control: 8px;
+  --r-panel: 12px;
+  --r-auth: 16px;
   --shadow-overlay: 0 22px 54px rgba(4, 7, 16, 0.62);
 
   --bs-body-bg: var(--bg-0);
@@ -76,6 +82,15 @@ h2,
 h3 {
   color: var(--text-1);
   margin: 0;
+  font-style: normal;
+}
+
+h1 {
+  font-size: 2rem;
+}
+
+h2 {
+  font-size: 1.25rem;
 }
 
 a {
@@ -99,6 +114,7 @@ a:hover {
 
 .font-display {
   font-family: var(--font-display);
+  font-style: normal;
 }
 
 .font-mono-data {

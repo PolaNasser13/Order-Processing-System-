@@ -24,6 +24,11 @@ const PATHS = {
   shield: <path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z" />,
   eye: <><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></>,
   eyeOff: <><path d="M3 3l18 18" /><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8" /><path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.1" /><path d="M6.2 6.2A17 17 0 0 0 2 12s3.5 7 10 7c1.6 0 3-.4 4.3-1" /></>,
+  atom: <><circle cx="12" cy="12" r="2" /><ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(-35 12 12)" /><ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(35 12 12)" /></>,
+  palette: <><path d="M12 3a9 9 0 0 0 0 18h1.5a2 2 0 0 0 1.4-3.4 2 2 0 0 1 1.4-3.4H18a3 3 0 0 0 3-3A8.5 8.5 0 0 0 12 3z" /><circle cx="8" cy="10" r="1" /><circle cx="11.5" cy="7.5" r="1" /><circle cx="15.5" cy="9" r="1" /><circle cx="7.5" cy="14" r="1" /></>,
+  dome: <><path d="M4 20h16" /><path d="M6 20v-7a6 6 0 0 1 12 0v7" /><path d="M12 4v3" /><path d="M10.5 5.5h3" /><path d="M9 20v-4a3 3 0 0 1 6 0v4" /></>,
+  column: <><path d="M5 4h14" /><path d="M5 20h14" /><path d="M7 7h10" /><path d="M7 17h10" /><path d="M9 7v10M12 7v10M15 7v10" /></>,
+  globe: <><circle cx="12" cy="12" r="9" /><ellipse cx="12" cy="12" rx="4" ry="9" /><path d="M3.5 9h17M3.5 15h17" /></>,
 }
 
 export function BrandMark({ size = 28, className = '' }) {

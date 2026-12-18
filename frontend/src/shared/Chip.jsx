@@ -1,19 +1,16 @@
+import { getCategoryMeta } from './categories'
+import { Icon } from './Icon'
 import './Chip.css'
 
-const CAT_COLORS = {
-  Science: 'var(--cyan)',
-  Art: 'var(--magenta)',
-  Religion: 'var(--amber)',
-  History: 'var(--violet)',
-  Geography: 'var(--blue)',
-}
-
 export function CategoryChip({ category }) {
-  const dotColor = CAT_COLORS[category] || 'var(--blue)'
+  const meta = getCategoryMeta(category)
 
   return (
-    <span className="obs-chip obs-chip--category">
-      <span className="obs-chip__dot" style={{ backgroundColor: dotColor }} aria-hidden="true" />
+    <span
+      className="obs-chip obs-chip--category"
+      style={{ '--chip-color': meta.color }}
+    >
+      <Icon name={meta.icon} size={14} className="obs-chip__icon" />
       <span>{category}</span>
     </span>
   )

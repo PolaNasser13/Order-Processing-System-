@@ -7,7 +7,7 @@
   height: 38px;
   border-radius: 50%;
   border: 1px solid var(--line-control);
-  background-color: rgba(15, 21, 39, 0.88);
+  background-color: var(--bg-panel);
   color: var(--text-2);
   display: inline-flex;
   align-items: center;

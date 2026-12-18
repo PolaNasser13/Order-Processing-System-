@@ -58,7 +58,6 @@
   height: 28px;
   border-radius: 2px;
   background: var(--spectrum);
-  box-shadow: 0 0 12px rgba(92, 214, 230, 0.45);
   z-index: 2;
   transition: transform var(--dur-base) var(--ease-in-out);
   pointer-events: none;

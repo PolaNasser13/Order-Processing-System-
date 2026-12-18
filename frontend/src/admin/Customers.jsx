@@ -33,7 +33,7 @@ export function Customers() {
 
   return (
     <div>
-      <PageHeader title="Customers" subtitle="Browse registered Client accounts and purchase history" motif="eratosthenes" />
+      <PageHeader title="Customers" subtitle="Browse registered Client accounts and purchase history" />
 
       <form onSubmit={handleSubmit} className="obs-panel mb-4 d-flex flex-wrap gap-3 align-items-end">
         <div style={{ flex: '1 1 260px' }}>

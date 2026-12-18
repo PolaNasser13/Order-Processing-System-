@@ -93,8 +93,8 @@
   cursor: not-allowed;
 }
 
-.obs-orbit {
-  animation: obs-orbit-spin 850ms linear infinite;
+.obs-spinner {
+  animation: obs-spin 850ms linear infinite;
   flex-shrink: 0;
 }
 

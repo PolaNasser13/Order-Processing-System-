@@ -75,7 +75,7 @@
   100% { background-position: 200% 50%; }
 }
 
-@keyframes obs-orbit-spin {
+@keyframes obs-spin {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
 }
@@ -95,41 +95,6 @@
 
 @keyframes obs-draw-stroke {
   to { stroke-dashoffset: 0; }
-}
-
-@keyframes obs-nebula-drift {
-  0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.1; }
-  50% { transform: translate3d(28px, -18px, 0) scale(1.06); opacity: 0.12; }
-}
-
-@keyframes obs-orrery-rotate {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-
-@keyframes obs-twinkle {
-  0%, 100% { opacity: 0.35; }
-  50% { opacity: 0.95; }
-}
-
-@keyframes obs-chip-pulse {
-  0% { transform: scale(1); }
-  50% { transform: scale(1.09); }
-  100% { transform: scale(1); }
-}
-
-@keyframes obs-spark-out {
-  0% {
-    opacity: 0;
-    transform: rotate(var(--spark-deg)) translateY(-30px) scale(0.6);
-  }
-  25% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: rotate(var(--spark-deg)) translateY(-56px) scale(0);
-  }
 }
 
 .route-enter {

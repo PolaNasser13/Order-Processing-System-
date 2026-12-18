@@ -54,7 +54,7 @@ export function Cart() {
 
   return (
     <div>
-      <PageHeader title="Cart" subtitle="Review selected books before checkout" motif="brackets" />
+      <PageHeader title="Cart" subtitle="Review selected books before checkout" />
       <DataState
         loading={loading}
         error={error}

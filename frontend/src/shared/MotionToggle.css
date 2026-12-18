@@ -31,8 +31,3 @@
   color: var(--cyan);
   border-color: rgba(92, 214, 230, 0.55);
 }
-
-.obs-motion-toggle__orbit {
-  transform-origin: 12px 12px;
-  animation: obs-orbit-spin 6s linear infinite;
-}

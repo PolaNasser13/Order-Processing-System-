@@ -22,23 +22,19 @@ export function MotionToggle() {
     <button
       type="button"
       className={`obs-motion-toggle ${isOn ? 'is-on' : 'is-off'}`}
-      aria-label="Toggle space motion"
+      aria-label="Toggle background motion"
       aria-pressed={isOn}
-      title={isOn ? 'Pause space motion' : 'Play space motion'}
+      title={isOn ? 'Pause background motion' : 'Play background motion'}
       onClick={toggle}
     >
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <circle cx="12" cy="12" r="7" stroke="currentColor" strokeOpacity="0.45" strokeWidth="1.5" />
-        <g className={isOn ? 'obs-motion-toggle__orbit' : ''}>
-          <circle cx="12" cy="5" r="2.2" fill="currentColor" />
-        </g>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
         {isOn ? (
-          <circle cx="12" cy="12" r="2" fill="currentColor" />
-        ) : (
           <g fill="currentColor">
-            <rect x="9.5" y="9" width="1.8" height="6" rx="0.6" />
-            <rect x="12.7" y="9" width="1.8" height="6" rx="0.6" />
+            <rect x="7" y="5" width="3.5" height="14" rx="1" />
+            <rect x="13.5" y="5" width="3.5" height="14" rx="1" />
           </g>
+        ) : (
+          <path d="M8 5.5v13l10.5-6.5L8 5.5z" fill="currentColor" />
         )}
       </svg>
     </button>

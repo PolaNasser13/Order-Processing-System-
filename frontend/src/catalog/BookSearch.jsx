@@ -58,7 +58,6 @@ export function BookSearch() {
       <PageHeader
         title="Books"
         subtitle="Search catalog by ISBN, title, author, publisher, or category"
-        motif="orbit"
         action={user?.role === 'Admin' && (
           <Button variant="primary" onClick={() => navigate('/admin/books/new')}>
             <Icon name="plus" size={16} /> Add book

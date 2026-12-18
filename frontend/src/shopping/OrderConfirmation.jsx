@@ -29,9 +29,6 @@ export function OrderConfirmation() {
             <circle cx="44" cy="44" r="36" fill="none" stroke="url(#obsConfirmGrad)" strokeWidth="2.5" className="obs-confirm__ring" />
             <path d="M29 45l10 10 20-21" fill="none" stroke="var(--success)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="obs-confirm__check" />
           </svg>
-          {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => (
-            <span key={deg} className="obs-confirm__spark" style={{ '--spark-deg': `${deg}deg` }} aria-hidden="true" />
-          ))}
         </div>
 
         <h1 className="font-display" style={{ fontSize: '2rem' }}>Order placed</h1>

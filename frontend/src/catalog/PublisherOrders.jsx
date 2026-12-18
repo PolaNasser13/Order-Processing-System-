@@ -51,7 +51,7 @@ export function PublisherOrders() {
 
   return (
     <div>
-      <PageHeader title="Publisher orders" subtitle="Replenishment orders triggered by stock thresholds" motif="galileo" />
+      <PageHeader title="Publisher orders" subtitle="Replenishment orders triggered by stock thresholds" />
 
       <div className="d-flex gap-2 mb-4" role="tablist" aria-label="Order filter">
         {['Pending', 'All'].map((item) => (

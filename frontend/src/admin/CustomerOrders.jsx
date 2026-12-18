@@ -30,7 +30,6 @@ export function CustomerOrders() {
       <PageHeader
         title={customerName}
         subtitle={data.customer ? `${data.customer.email} · ${data.customer.phone}` : ''}
-        motif="galileo"
         action={<Button variant="quiet" onClick={() => navigate('/admin/customers')}>Back to customers</Button>}
       />
 

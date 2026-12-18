@@ -28,7 +28,6 @@ export function AdminOrderDetails() {
       <PageHeader
         title={`Order #${orderId}`}
         subtitle={order ? `${order.customerName} · ${formatDate(order.orderDate)} · ${order.shippingAddress}` : ''}
-        motif="scroll"
         action={order && (
           <Button variant="quiet" onClick={() => navigate(`/admin/customers/${order.customerId}`)}>
             Customer orders

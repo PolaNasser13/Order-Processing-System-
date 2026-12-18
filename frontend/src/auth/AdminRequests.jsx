@@ -57,7 +57,7 @@ export function AdminRequests() {
 
   return (
     <div>
-      <PageHeader title="Admin requests" subtitle="Pending Admin account applications" motif="orbit" />
+      <PageHeader title="Admin requests" subtitle="Pending Admin account applications" />
       <DataState
         loading={loading}
         error={error}

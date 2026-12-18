@@ -53,7 +53,7 @@ export function Checkout() {
 
   return (
     <div>
-      <PageHeader title="Checkout" subtitle="Verify summary and provide payment card details" motif="scroll" />
+      <PageHeader title="Checkout" subtitle="Verify summary and provide payment card details" />
       <DataState
         loading={loading}
         error={loadError}

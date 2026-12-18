@@ -31,20 +31,9 @@
 }
 
 .obs-state__art {
-  width: 120px;
-  height: 72px;
-}
-
-.obs-twinkle {
-  animation: obs-twinkle 4s ease-in-out infinite;
-}
-
-.obs-twinkle--b {
-  animation-delay: -1.4s;
-}
-
-.obs-twinkle--c {
-  animation-delay: -2.6s;
+  width: 64px;
+  height: 48px;
+  opacity: 0.7;
 }
 
 .obs-state__error {

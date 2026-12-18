@@ -83,7 +83,6 @@ export function BookForm() {
       <PageHeader
         title={isEdit ? 'Edit book' : 'Add book'}
         subtitle={isEdit ? `ISBN ${isbn}` : 'Register a new volume in the catalog'}
-        motif="pythagoras"
         action={<Button variant="quiet" onClick={() => navigate('/books')}>Back to books</Button>}
       />
       <DataState loading={loading} error={loadError}>

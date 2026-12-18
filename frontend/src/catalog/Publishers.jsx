@@ -57,7 +57,6 @@ export function Publishers() {
       <PageHeader
         title="Publishers"
         subtitle="Manage registered publishing houses"
-        motif="scroll"
         action={<Button variant="primary" onClick={() => openModal(null)}><Icon name="plus" size={16} /> Add publisher</Button>}
       />
 

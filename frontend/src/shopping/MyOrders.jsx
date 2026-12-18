@@ -24,7 +24,7 @@ export function MyOrders() {
 
   return (
     <div>
-      <PageHeader title="My orders" subtitle="Past purchases placed with your account" motif="galileo" />
+      <PageHeader title="My orders" subtitle="Past purchases placed with your account" />
       <DataState
         loading={loading}
         error={error}

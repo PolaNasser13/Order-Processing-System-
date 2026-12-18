@@ -34,7 +34,7 @@ export function Reports() {
 
   return (
     <div>
-      <PageHeader title="Reports" subtitle="Five operational reports over catalog, sales, and replenishment" motif="prism" />
+      <PageHeader title="Reports" subtitle="Five operational reports over catalog, sales, and replenishment" />
 
       <div ref={barRef} className="obs-report-tabs" role="tablist" aria-label="System reports">
         {TABS.map((t) => (

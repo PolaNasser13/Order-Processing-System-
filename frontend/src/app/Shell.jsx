@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { logoutUser } from '../auth/api'
 import { initialsOf, siteName } from '../shared/format'
-import { Icon } from '../shared/Icon'
+import { BrandMark, Icon } from '../shared/Icon'
 import { useSession } from '../shared/Session'
 import { viewCart } from '../shopping/api'
 import './Shell.css'
@@ -102,7 +102,7 @@ export function Shell({ children }) {
   const sidebar = (
     <div className="obs-sidebar__inner">
       <div className="obs-brand">
-        <span className="obs-brand__mark" aria-hidden="true"><span className="obs-brand__dot" /></span>
+        <BrandMark size={28} className="obs-brand__mark" />
         <span className="obs-brand__name font-display">{siteName}</span>
       </div>
       <nav className="obs-nav" aria-label="Primary">

@@ -26,6 +26,28 @@ const PATHS = {
   eyeOff: <><path d="M3 3l18 18" /><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8" /><path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.1" /><path d="M6.2 6.2A17 17 0 0 0 2 12s3.5 7 10 7c1.6 0 3-.4 4.3-1" /></>,
 }
 
+export function BrandMark({ size = 28, className = '' }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 28 28"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M14 2.5L15.1 5.4L18 6.5L15.1 7.6L14 10.5L12.9 7.6L10 6.5L12.9 5.4Z" />
+      <path d="M14 13.5V23.5" />
+      <path d="M14 13.5C11.8 12.1 8.5 11.7 4 12.4V22.4C8.5 21.7 11.8 22.1 14 23.5" />
+      <path d="M14 13.5C16.2 12.1 19.5 11.7 24 12.4V22.4C19.5 21.7 16.2 22.1 14 23.5" />
+    </svg>
+  )
+}
+
 export function Icon({ name, size = 18, className = '' }) {
   return (
     <svg

@@ -88,7 +88,7 @@ export function Profile() {
 
   return (
     <div>
-      <PageHeader title="Profile" subtitle={`Signed in as ${user?.role || ''}`} motif="scroll" />
+      <PageHeader title="Profile" subtitle={`Signed in as ${user?.role || ''}`} />
       <DataState loading={loading} error={error} onRetry={() => { setLoading(true); setReloadTick((t) => t + 1) }}>
         <form onSubmit={handleSubmit} className="obs-panel obs-profile" noValidate>
           <div className="obs-profile__avatar-row">
@@ -120,9 +120,6 @@ export function Profile() {
           </div>
         </form>
       </DataState>
-      <div className="obs-profile__credits">
-        <a href="/space/CREDITS.md" target="_blank" rel="noopener noreferrer">Space imagery credits</a>
-      </div>
     </div>
   )
 }

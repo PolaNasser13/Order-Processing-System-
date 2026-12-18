@@ -31,25 +31,8 @@
 }
 
 .obs-brand__mark {
-  position: relative;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  border: 1.5px solid var(--cyan);
-  box-shadow: 0 0 0 2px rgba(92, 214, 230, 0.16);
+  color: var(--blue);
   flex-shrink: 0;
-  animation: obs-orbit-spin 16s linear infinite;
-}
-
-.obs-brand__dot {
-  position: absolute;
-  top: -2.5px;
-  left: 50%;
-  width: 5px;
-  height: 5px;
-  margin-left: -2.5px;
-  border-radius: 50%;
-  background: var(--cyan);
 }
 
 .obs-brand__name {

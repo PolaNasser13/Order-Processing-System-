@@ -23,6 +23,3 @@ dist-ssr
 *.sln
 *.sw?
 
-# Raw downloaded space assets (processed outputs live in public/space/)
-.assets-raw/
-

@@ -26,18 +26,15 @@
 .obs-chip--pending {
   background-color: rgba(240, 180, 90, 0.14);
   color: var(--amber);
-  animation: obs-chip-pulse 520ms var(--ease) 1;
 }
 
 .obs-chip--confirmed,
 .obs-chip--approved {
   background-color: rgba(94, 214, 162, 0.14);
   color: var(--success);
-  animation: obs-chip-pulse 520ms var(--ease) 1;
 }
 
 .obs-chip--rejected {
   background-color: rgba(255, 122, 138, 0.14);
   color: var(--danger);
-  animation: obs-chip-pulse 520ms var(--ease) 1;
 }

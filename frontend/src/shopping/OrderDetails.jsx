@@ -33,7 +33,6 @@ export function OrderDetails() {
       <PageHeader
         title={`Order #${orderId}`}
         subtitle={order ? `${formatDate(order.orderDate)} · ${order.shippingAddress}` : ''}
-        motif="scroll"
         action={<Button variant="quiet" onClick={() => navigate('/orders')}>Back to orders</Button>}
       />
       <DataState loading={loading} error={error}>

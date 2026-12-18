@@ -1,10 +1,10 @@
 .obs-motion-toggle {
   position: fixed;
-  right: 20px;
-  bottom: 20px;
+  right: 16px;
+  bottom: 16px;
   z-index: 40;
-  width: 40px;
-  height: 40px;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
   border: 1px solid var(--line-control);
   background-color: rgba(15, 21, 39, 0.88);

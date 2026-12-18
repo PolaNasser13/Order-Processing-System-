@@ -229,7 +229,7 @@
 .obs-main {
   max-width: 1200px;
   margin: 0 auto;
-  padding: var(--s-6) var(--s-5);
+  padding: var(--s-6) 64px 80px var(--s-5);
 }
 
 .obs-nav-backdrop {
@@ -291,6 +291,6 @@
     z-index: 20;
   }
   .obs-main {
-    padding: var(--s-5) var(--s-4);
+    padding: var(--s-5) var(--s-4) 84px;
   }
 }

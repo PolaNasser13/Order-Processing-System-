@@ -41,7 +41,9 @@ export function Dialog({ open, onClose, title, children, footer = null }) {
     window.addEventListener('keydown', onKey)
     return () => {
       window.removeEventListener('keydown', onKey)
-      triggerRef.current?.focus?.()
+      if (triggerRef.current?.isConnected) {
+        triggerRef.current.focus()
+      }
     }
   }, [open])
 

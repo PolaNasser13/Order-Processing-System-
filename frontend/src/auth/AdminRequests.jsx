@@ -81,7 +81,7 @@ export function AdminRequests() {
             <tbody className="stagger-rows">
               {rows.map((r) => (
                 <tr key={r.requestId}>
-                  <td>{r.firstName} {r.lastName}</td>
+                  <td className="text-nowrap">{r.firstName} {r.lastName}</td>
                   <td className="font-mono-data">{r.username}</td>
                   <td>{r.email}</td>
                   <td className="font-mono-data">{r.phone}</td>

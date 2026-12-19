@@ -29,7 +29,6 @@ if ($newQuantity > (int) $book['StockQuantity']) {
     fail('Only ' . $book['StockQuantity'] . ' in stock', 409);
 }
 
-// the book is new in the cart, or we only raise its quantity
 if ($inCart == 0) {
     insertCartItem($cartId, $isbn, $newQuantity);
 } else {

@@ -5,7 +5,6 @@ require __DIR__ . '/../../queries/orders.php';
 requireMethod('GET');
 $userId = requireClient();
 
-// the user id always comes from the session, so a client sees only his own orders
 $orderId = (int) ($_GET['orderId'] ?? 0);
 
 if ($orderId > 0) {

@@ -18,7 +18,6 @@ foreach ($rows as $row) {
 
     $totalAmount = $totalAmount + $lineTotal;
 
-    // CoverImage is saved relative to the uploads folder, null if the book has no cover
     $coverUrl = null;
     if ($row['CoverImage']) {
         $coverUrl = '/uploads/' . $row['CoverImage'];

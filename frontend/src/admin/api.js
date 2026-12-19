@@ -4,7 +4,6 @@ import { delay, mockAdminOrders, mockCustomers } from './mocks'
 
 const useMocks = true
 
-// pending owner confirmation
 const ENDPOINTS = {
   searchCustomers: '/api/admin/orders/customers.php',
   customerOrders: '/api/admin/orders/customer-orders.php',

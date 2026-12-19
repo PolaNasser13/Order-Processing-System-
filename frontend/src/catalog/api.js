@@ -3,7 +3,6 @@ import { delay, mockBooks, mockPublisherOrders, mockPublishers } from './mocks'
 
 const useMocks = true
 
-// pending owner confirmation
 const ENDPOINTS = {
   searchBooks: '/api/books/search.php',
   getBook: '/api/books/detail.php',

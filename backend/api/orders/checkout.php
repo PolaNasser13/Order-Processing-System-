@@ -3,7 +3,6 @@ require __DIR__ . '/../../core/bootstrap.php';
 require __DIR__ . '/../../queries/cart.php';
 require __DIR__ . '/../../queries/orders.php';
 
-// Luhn check: from the right, double every second digit
 function cardNumberIsValid($cardNumber)
 {
     $cardNumber = str_replace([' ', '-'], '', $cardNumber);
@@ -32,7 +31,6 @@ function cardNumberIsValid($cardNumber)
     return $sum % 10 == 0;
 }
 
-// expiry looks like 12/28, the card is valid until the end of that month
 function expiryIsValid($expiry)
 {
     if (!preg_match('/^(0[1-9]|1[0-2])\/([0-9]{2})$/', $expiry, $parts)) {
@@ -55,7 +53,6 @@ $input = jsonInput();
 $cardNumber = trim((string) ($input['cardNumber'] ?? ''));
 $expiry = trim((string) ($input['expiry'] ?? ''));
 
-// the card is only checked here, it is never saved or logged
 if (!cardNumberIsValid($cardNumber)) {
     fail('Invalid card number');
 }
@@ -79,7 +76,6 @@ try {
         throw new Exception('Your cart is empty', 400);
     }
 
-    // lock every book and check the stock before we change anything
     $books = [];
     foreach ($cartItems as $item) {
         $book = lockBookRow($item['ISBN']);
@@ -95,7 +91,6 @@ try {
     $totalAmount = 0;
 
     foreach ($cartItems as $item) {
-        // UnitPrice is the price at the time of purchase
         $price = $books[$item['ISBN']]['Price'];
 
         insertOrderItem($orderId, $item['ISBN'], $item['Quantity'], $price);
@@ -115,7 +110,6 @@ try {
 } catch (Exception $e) {
     $pdo->rollBack();
 
-    // only our own messages (400 and 409) are shown to the user
     $status = $e->getCode();
     if ($status != 400 && $status != 409) {
         error_log($e->getMessage());

@@ -1,16 +1,4 @@
 #!/usr/bin/env node
-/**
- * Fetches public-domain / CC BY 4.0 astronomical textures into `.assets-raw/`
- * and converts them via `sharp` into WebP/JPEG assets in `public/space/`.
- *
- * Budgets:
- *   - Sky (`sky-1k.webp`, `sky-4k.webp`, `sky-fallback.jpg`): <= 2.5 MB total
- *     (`sky-1k.webp` <= 80 KB, `sky-4k.webp` <= 2.3 MB)
- *   - Planets (`earth-*`, `moon`, `jupiter`, `saturn-ring`): <= 2.5 MB total
- *
- * Usage (from `frontend/`):
- *   node scripts/fetch-space-assets.mjs
- */
 
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -213,7 +201,6 @@ async function main() {
   const results = [];
   const failures = [];
 
-  // 1. Sky textures
   const sky = await downloadWithFallback('sky', SOURCES.sky);
   if (sky) {
     const s1k = await encodeWebpWithinBudget(
@@ -249,7 +236,6 @@ async function main() {
     failures.push('sky (sky-1k.webp, sky-4k.webp, sky-fallback.jpg)');
   }
 
-  // 2. Planet textures (2K WebP, budget <= 2.5 MB combined)
   const planetJobs = [
     { key: 'earthDay', file: 'earth-day.webp', w: 2048, h: 1024, q: 80, maxKB: 420 },
     { key: 'earthNight', file: 'earth-night.webp', w: 2048, h: 1024, q: 80, maxKB: 320 },

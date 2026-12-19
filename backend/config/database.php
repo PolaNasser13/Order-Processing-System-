@@ -1,5 +1,4 @@
 <?php
-// shared connection, XAMPP defaults (root, no password)
 function db()
 {
     static $pdo = null;

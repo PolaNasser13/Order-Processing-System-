@@ -69,6 +69,7 @@ export function SessionProvider({ children }) {
     setUser(null)
     window.dispatchEvent(new CustomEvent('user-signed-out'))
     window.dispatchEvent(new CustomEvent('cart-changed', { detail: { count: 0 } }))
+    window.dispatchEvent(new CustomEvent('admin-requests-changed', { detail: { count: 0 } }))
   }
 
   useEffect(() => {
@@ -112,6 +113,7 @@ export function SessionProvider({ children }) {
       setUser(null)
       window.dispatchEvent(new CustomEvent('user-signed-out'))
       window.dispatchEvent(new CustomEvent('cart-changed', { detail: { count: 0 } }))
+      window.dispatchEvent(new CustomEvent('admin-requests-changed', { detail: { count: 0 } }))
       navigate('/auth', { replace: true })
     }
     window.addEventListener('session-expired', onExpired)

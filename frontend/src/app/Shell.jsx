@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { logoutUser } from '../auth/api'
+import { listAdminRequests, logoutUser } from '../auth/api'
 import { initialsOf, siteName } from '../shared/format'
 import { BrandMark, Icon } from '../shared/Icon'
 import { useSession } from '../shared/Session'
@@ -9,7 +9,7 @@ import './Shell.css'
 
 const CLIENT_LINKS = [
   { to: '/books', label: 'Books', icon: 'book' },
-  { to: '/cart', label: 'Cart', icon: 'cart', badge: true },
+  { to: '/cart', label: 'Cart', icon: 'cart', badge: 'cart' },
   { to: '/orders', label: 'My orders', icon: 'orders' },
   { to: '/profile', label: 'Profile', icon: 'user' },
 ]
@@ -20,7 +20,7 @@ const ADMIN_LINKS = [
   { to: '/admin/publisher-orders', label: 'Publisher orders', icon: 'orders' },
   { to: '/admin/customers', label: 'Customers', icon: 'customers' },
   { to: '/admin/reports', label: 'Reports', icon: 'reports' },
-  { to: '/admin/requests', label: 'Admin requests', icon: 'requests' },
+  { to: '/admin/requests', label: 'Admin requests', icon: 'requests', badge: 'requests' },
   { to: '/profile', label: 'Profile', icon: 'user' },
 ]
 
@@ -39,7 +39,8 @@ export function Shell({ children }) {
   const navigate = useNavigate()
   const [menuPath, setMenuPath] = useState(null)
   const [cartCount, setCartCount] = useState(0)
-  const [bumping, setBumping] = useState(false)
+  const [requestCount, setRequestCount] = useState(0)
+  const [bumping, setBumping] = useState('')
   const [loadingBar, setLoadingBar] = useState(false)
   const drawerRef = useRef(null)
   const menuBtnRef = useRef(null)
@@ -54,18 +55,29 @@ export function Shell({ children }) {
   }, [user?.role])
 
   useEffect(() => {
+    if (user?.role === 'Admin' && pathname !== '/admin/requests') {
+      listAdminRequests().catch(() => {})
+    }
+  }, [user?.role, pathname])
+
+  useEffect(() => {
     const onCart = (e) => {
       if (typeof e.detail?.count === 'number') setCartCount(e.detail.count)
-      setBumping(true)
+      setBumping('cart')
       window.clearTimeout(bumpTimerRef.current)
-      bumpTimerRef.current = window.setTimeout(() => setBumping(false), 200)
+      bumpTimerRef.current = window.setTimeout(() => setBumping(''), 200)
+    }
+    const onRequests = (e) => {
+      if (typeof e.detail?.count === 'number') setRequestCount(e.detail.count)
     }
     const onLoading = (e) => setLoadingBar(Boolean(e.detail?.active))
     window.addEventListener('cart-changed', onCart)
+    window.addEventListener('admin-requests-changed', onRequests)
     window.addEventListener('api-loading', onLoading)
     return () => {
       window.clearTimeout(bumpTimerRef.current)
       window.removeEventListener('cart-changed', onCart)
+      window.removeEventListener('admin-requests-changed', onRequests)
       window.removeEventListener('api-loading', onLoading)
     }
   }, [])
@@ -122,9 +134,13 @@ export function Shell({ children }) {
           <span className="obs-nav__indicator" aria-hidden="true" style={{ transform: `translateY(${activeIdx * 48}px)` }} />
         )}
         {links.map((item, idx) => (
-          <NavLink key={item.to} to={item.to} data-cart-target={item.badge ? 'true' : undefined} aria-current={idx === activeIdx ? 'page' : undefined} className={`obs-nav__item ${idx === activeIdx ? 'is-active' : ''}`}>
+          <NavLink key={item.to} to={item.to} data-cart-target={item.badge === 'cart' ? 'true' : undefined} aria-current={idx === activeIdx ? 'page' : undefined} className={`obs-nav__item ${idx === activeIdx ? 'is-active' : ''}`}>
             <span className="obs-nav__left"><Icon name={item.icon} size={20} /><span>{item.label}</span></span>
-            {item.badge && <span className={`obs-nav__badge tabular ${bumping ? 'is-bumping' : ''}`}>{cartCount}</span>}
+            {item.badge && (
+              <span className={`obs-nav__badge tabular ${bumping === item.badge ? 'is-bumping' : ''}`}>
+                {item.badge === 'cart' ? cartCount : requestCount}
+              </span>
+            )}
           </NavLink>
         ))}
       </nav>

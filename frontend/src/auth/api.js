@@ -37,8 +37,14 @@ export async function updateProfile(payload) {
   return api(ENDPOINTS.profileUpdate, payload)
 }
 
+function notifyAdminRequests(count) {
+  window.dispatchEvent(new CustomEvent('admin-requests-changed', { detail: { count } }))
+}
+
 export async function listAdminRequests() {
-  return api(ENDPOINTS.requestsList)
+  const list = await api(ENDPOINTS.requestsList)
+  notifyAdminRequests(Array.isArray(list) ? list.length : 0)
+  return list
 }
 
 export async function requestStatus({ username, password }) {
@@ -50,5 +56,8 @@ export async function reapplyAdminRequest({ username, password }) {
 }
 
 export async function decideAdminRequest({ requestId, decision, decisionNote = '' }) {
-  return api(ENDPOINTS.requestsDecide, { requestId, decision, decisionNote })
+  const res = await api(ENDPOINTS.requestsDecide, { requestId, decision, decisionNote })
+  const latest = await api(ENDPOINTS.requestsList).catch(() => null)
+  if (Array.isArray(latest)) notifyAdminRequests(latest.length)
+  return res
 }

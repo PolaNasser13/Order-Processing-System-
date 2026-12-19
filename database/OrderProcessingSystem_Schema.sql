@@ -148,6 +148,29 @@ BEGIN
     END IF;
 END$$
 
+CREATE TRIGGER trg_order_items_create_replenishment
+AFTER INSERT ON Order_Items
+FOR EACH ROW
+BEGIN
+    DECLARE v_stock INT;
+    DECLARE v_threshold INT UNSIGNED;
+
+    SELECT StockQuantity, Threshold
+    INTO v_stock, v_threshold
+    FROM Books
+    WHERE ISBN = NEW.ISBN;
+
+    IF v_stock <= v_threshold
+       AND NOT EXISTS (
+           SELECT 1
+           FROM Publisher_Orders
+           WHERE ISBN = NEW.ISBN
+             AND Status = 'Pending'
+       ) THEN
+        INSERT INTO Publisher_Orders (ISBN, Quantity) VALUES (NEW.ISBN, 10);
+    END IF;
+END$$
+
 CREATE TRIGGER trg_publisher_order_confirmed
 AFTER UPDATE ON Publisher_Orders
 FOR EACH ROW

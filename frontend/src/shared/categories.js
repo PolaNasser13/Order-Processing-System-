@@ -1,4 +1,5 @@
-export const CATEGORY_LIST = ['Science', 'Art', 'Religion', 'History', 'Geography']
+export const CATEGORIES = ['Science', 'Art', 'Religion', 'History', 'Geography']
+export const CATEGORY_LIST = CATEGORIES
 
 export const CATEGORY_META = {
   Science: {

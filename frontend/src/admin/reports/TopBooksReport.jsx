@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { CATEGORIES } from '../../catalog/mocks'
+import { CATEGORIES } from '../../shared/categories'
 import { DataState } from '../../shared/DataState'
 import { Field } from '../../shared/Field'
 import { getTopBooksReport } from '../api'

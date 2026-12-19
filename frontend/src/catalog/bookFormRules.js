@@ -1,4 +1,4 @@
-import { CATEGORIES } from './mocks'
+import { CATEGORIES } from '../shared/categories'
 import {
   LIMITS,
   collapseSpaces,
@@ -71,7 +71,7 @@ export function buildBookPayload(cleaned, coverFile) {
   fd.append('category', cleaned.category)
   fd.append('stockQuantity', cleaned.stockQuantity)
   fd.append('threshold', cleaned.threshold)
-  cleanAuthors.forEach((a) => fd.append('authors', a))
+  cleanAuthors.forEach((a) => fd.append('authors[]', a))
   fd.append('cover', coverFile)
   return fd
 }

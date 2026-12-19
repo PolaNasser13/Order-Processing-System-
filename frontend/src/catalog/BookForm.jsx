@@ -11,7 +11,7 @@ import { LIMITS, collapseSpaces, focusFirstInvalid, validateImageFile, validateN
 import { getBookByIsbn, listPublishers, saveBook } from './api'
 import { BookCoverInput } from './BookCoverInput'
 import { BOOK_SANITIZERS, buildBookPayload, checkBookField, validateAllBookFields } from './bookFormRules'
-import { CATEGORIES } from './mocks'
+import { CATEGORIES } from '../shared/categories'
 import './BookForm.css'
 
 const EMPTY = { isbn: '', title: '', publisherId: '', publicationYear: '', price: '', category: 'Science', stockQuantity: '0', threshold: '5', authors: [''] }

@@ -1,5 +1,5 @@
 export const LIMITS = {
-  emailMax: 254,
+  emailMax: 120,
   emailLocalMax: 64,
   passwordMin: 8,
   passwordMax: 64,
@@ -19,6 +19,7 @@ export const LIMITS = {
   addressMin: 5,
   addressMax: 200,
   textMax: 200,
+  publisherNameMax: 150,
   searchTextMax: 100,
   coverMaxMB: 2,
   imageTypes: ['image/jpeg', 'image/png', 'image/webp'],

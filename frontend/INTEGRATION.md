@@ -43,7 +43,7 @@ All modules currently run with `useMocks = true` in each module's `api.js` until
 3. No "current user" endpoint exists in the documentation, so `{ userId, role, firstName, lastName }` is kept in `sessionStorage` for routing convenience only; PHP remains the sole authority via session cookies.
 4. Currency is not specified in the documentation, so `formatPrice()` in `frontend/src/shared/format.js` displays two decimal digits without a currency symbol.
 5. `Profile.jsx` uses the `/uploads` Vite proxy (`/OrderProcessingSystem/uploads/...`) for `Users.ProfileImage` files saved under `uploads/users/`.
-6. **Book cover image (Person 2):** add a nullable cover column/path for books, accept an optional `cover` file upload via `multipart/form-data` (`FormData`) on create/update (JPEG/PNG/WebP, max 2 MB; keep the existing cover when omitted on edit), and return `coverUrl` (`string | null`) in every book response (catalog list/search, book details, cart items, and order items).
+6. **Book cover image (Person 2):** no database column (the schema cannot change). The cover is stored as `uploads/books/<isbn>.<jpg|png|webp>`. Responses carry `coverUrl` (`"/uploads/books/<isbn>.<ext>"` or `null`) in every book response (catalog list/search, book details, cart items, and order items). Upload via multipart `POST` (key `cover`, max 2 MB; keep the existing cover when omitted on edit). The backend validates `^\d{13}$` before building the path and checks the real MIME type; the ISBN is read-only on edit.
 
 ## Validation Rules the Backend Must Repeat
 
@@ -55,7 +55,7 @@ Frontend validation in `frontend/src/shared/validation.js` provides immediate fe
 | Username (sign-in) | Person 1 | Required, starts with ASCII letter, `[A-Za-z0-9_.-]`, max 20 chars |
 | Password (sign-up / profile) | Person 1 | Printable ASCII only (`0x21–0x7E`, no spaces), 8–64 chars (optional when blank on profile) |
 | Password (sign-in) | Person 1 | Required, printable ASCII only (`0x21–0x7E`, no spaces), max 64 chars (`signInMinLength = 0`) |
-| Email | Person 1 | Required, ASCII only, max 254 chars, one `@`, local 1–64 `[A-Za-z0-9._%+-]` (no leading/trailing/`..`), domain labels `[A-Za-z0-9-]` (no leading/trailing `-`), ≥ 1 dot, TLD letters ≥ 2 |
+| Email | Person 1 | Required, ASCII only, max 120 chars, one `@`, local 1–64 `[A-Za-z0-9._%+-]` (no leading/trailing/`..`), domain labels `[A-Za-z0-9-]` (no leading/trailing `-`), ≥ 1 dot, TLD letters ≥ 2 |
 | First / Last name | Person 1 | Required, max 50 chars, `[A-Za-z '.-]`, collapse repeated spaces |
 | Phone (user / publisher) | Person 1, 2 | Required, digits only, 10–15 digits |
 | Shipping address / publisher address | Person 1, 2 | Required, 5–200 chars, `[A-Za-z0-9 .,:;'"!?&()\-/#+]` |
@@ -63,9 +63,10 @@ Frontend validation in `frontend/src/shared/validation.js` provides immediate fe
 | Admin decision note | Person 1 | Optional, max 200 chars, `[A-Za-z0-9 .,:;'"!?&()\-/#+]` |
 | Book ISBN (form / report) | Person 2, 4 | Required, digits only, exactly 13 digits |
 | Book ISBN (search) | Person 2 | Optional, digits only, max 13 digits |
-| Book title / publisher name | Person 2 | Required, max 200 chars, `[A-Za-z0-9 .,:;'"!?&()\-/#+]` |
+| Book title | Person 2 | Required, max 200 chars, `[A-Za-z0-9 .,:;'"!?&()\-/#+]` |
+| Publisher name | Person 2 | Required, max 150 chars, `[A-Za-z0-9 .,:;'"!?&()\-/#+]` |
 | Book search title / author / publisher | Person 2 | Optional, trimmed, max 100 chars, `[A-Za-z0-9 .,:;'"!?&()\-/#+]` |
-| Book author(s) | Person 2 | At least 1 non-empty author, each max 50 chars, `[A-Za-z '.-]`, collapse repeated spaces |
+| Book author(s) | Person 2 | At least 1 non-empty author, each max 50 chars, `[A-Za-z '.-]`, collapse repeated spaces (sent as `authors[]` in `FormData` when a cover is attached) |
 | Book category / publisher select | Person 2 | Required; category in allowed set (`Science`, `Art`, `Religion`, `History`, `Geography`), valid `publisherId` |
 | Publication year | Person 2 | Optional, 4 digits, `1450` to `currentYear + 1` |
 | Price | Person 2 | Required, numeric `> 0`, `<= 99999.99`, max 2 decimals |

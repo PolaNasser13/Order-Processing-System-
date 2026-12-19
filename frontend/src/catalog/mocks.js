@@ -2,13 +2,13 @@ export function delay(ms = 300) {
   return new Promise((resolve) => setTimeout(resolve, ms))
 }
 
-export const CATEGORIES = ['Science', 'Art', 'Religion', 'History', 'Geography']
+export { CATEGORIES } from '../shared/categories'
 
 export const mockPublishers = [
-  { publisherId: 1, publisherName: 'AlexBook Academic Press', address: '22 Corniche El-Nil, Cairo', phone: '03-4821900' },
-  { publisherId: 2, publisherName: 'Cambridge Classical Editions', address: '14 Trinity Lane, Cambridge', phone: '+44-1223-5501' },
-  { publisherId: 3, publisherName: 'Meridian Cartography House', address: '88 Corniche Road, Cairo', phone: '02-27941020' },
-  { publisherId: 4, publisherName: 'North Star Scientific', address: '405 Observatory Way, Boston', phone: '+1-617-555-0192' },
+  { publisherId: 1, publisherName: 'AlexBook Academic Press', address: '22 Corniche El-Nil, Cairo', phone: '0348219000' },
+  { publisherId: 2, publisherName: 'Cambridge Classical Editions', address: '14 Trinity Lane, Cambridge', phone: '4412235501' },
+  { publisherId: 3, publisherName: 'Meridian Cartography House', address: '88 Corniche Road, Cairo', phone: '0227941020' },
+  { publisherId: 4, publisherName: 'North Star Scientific', address: '405 Observatory Way, Boston', phone: '16175550192' },
 ]
 
 export const mockBooks = [

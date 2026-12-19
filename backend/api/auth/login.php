@@ -1,20 +1,31 @@
 <?php
-require_once __DIR__ . '/../../core/bootstrap.php';
-require_once __DIR__ . '/../../queries/users.php';
+require __DIR__ . '/../../core/bootstrap.php';
+require __DIR__ . '/../../queries/users.php';
 
 requireMethod('POST');
 $in = requestInput();
 
 $accountType = cleanEnum($in['accountType'] ?? '', ['Client', 'Admin'], 'Account type');
-$username = cleanUsername($in['username'] ?? '', 'signin');
-$password = cleanPassword($in['password'] ?? '', 'signin');
+$rawUsername = $in['username'] ?? '';
+$rawPassword = $in['password'] ?? '';
 
-$user = findUserByUsername($pdo, $username);
-$dummyHash = '$2y$10$usesomesillystringfore7hLuam/.QzIts.pGVU6.rgWYWRMurphy';
-$hashToVerify = $user['PasswordHash'] ?? $dummyHash;
-$validPassword = password_verify($password, $hashToVerify);
+if (!is_string($rawUsername) || !is_string($rawPassword)) {
+    fail('Invalid username or password', 400);
+}
 
-if (!$user || !$validPassword || $user['Role'] !== $accountType) {
+try {
+    $username = cleanUsername($rawUsername, 'signin');
+    $password = cleanPassword($rawPassword, 'signin');
+} catch (RuntimeException $e) {
+    password_verify('x', dummyPasswordHash());
+    fail('Invalid username, password or account type', 403);
+}
+
+$user = findUserByUsername($username);
+$hash = $user ? $user['PasswordHash'] : dummyPasswordHash();
+$valid = password_verify($password, $hash);
+
+if (!$user || !$valid || $user['Role'] !== $accountType) {
     fail('Invalid username, password or account type', 403);
 }
 

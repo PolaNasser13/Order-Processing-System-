@@ -23,12 +23,14 @@ export async function api(url, body) {
   setLoadingDelta(1)
   try {
     const res = await fetch(url, options)
-    if (res.status === 401 && typeof window !== 'undefined') {
+    if (res.status === 401 && typeof window !== 'undefined' && window.sessionStorage.getItem('alexbook_user')) {
       window.dispatchEvent(new CustomEvent('session-expired'))
     }
     const payload = await res.json().catch(() => null)
     if (!res.ok || !payload || payload.success === false) {
-      throw new Error(payload?.message || 'Unable to complete the request.')
+      const err = new Error(payload?.message || 'Unable to complete the request.')
+      err.status = res.status
+      throw err
     }
     return payload.data
   } finally {

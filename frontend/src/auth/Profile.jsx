@@ -70,7 +70,7 @@ export function Profile() {
 
   useEffect(() => {
     let active = true
-    getProfile(user?.role)
+    getProfile()
       .then((data) => {
         if (!active) return
         setForm({
@@ -164,7 +164,7 @@ export function Profile() {
         if (user?.role === 'Client') body.shippingAddress = cleaned.shippingAddress
         if (cleaned.password) body.password = cleaned.password
       }
-      const updated = await updateProfile(body, user?.role)
+      const updated = await updateProfile(body)
       updateUser({ firstName: updated.firstName, lastName: updated.lastName, profileImage: updated.profileImage || '' })
       setImageFile(null)
       if (fileInputRef.current) fileInputRef.current.value = ''

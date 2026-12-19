@@ -40,6 +40,7 @@ function writeStoredUser(user) {
 
 export function SessionProvider({ children }) {
   const [user, setUser] = useState(readStoredUser)
+  const [ready, setReady] = useState(false)
   const navigate = useNavigate()
 
   const signIn = (nextUser) => {
@@ -90,7 +91,16 @@ export function SessionProvider({ children }) {
         writeStoredUser(normalized)
         setUser(normalized)
       })
-      .catch(() => {})
+      .catch((err) => {
+        if (!active) return
+        if (err?.status === 401) {
+          writeStoredUser(null)
+          setUser(null)
+        }
+      })
+      .finally(() => {
+        if (active) setReady(true)
+      })
     return () => {
       active = false
     }
@@ -109,7 +119,7 @@ export function SessionProvider({ children }) {
   }, [navigate])
 
   return (
-    <SessionContext.Provider value={{ user, signIn, updateUser, signOut }}>
+    <SessionContext.Provider value={{ user, ready, signIn, updateUser, signOut }}>
       {children}
     </SessionContext.Provider>
   )

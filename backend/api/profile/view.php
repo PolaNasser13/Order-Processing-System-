@@ -1,11 +1,11 @@
 <?php
-require_once __DIR__ . '/../../core/bootstrap.php';
-require_once __DIR__ . '/../../queries/users.php';
+require __DIR__ . '/../../core/bootstrap.php';
+require __DIR__ . '/../../queries/users.php';
 
 requireMethod('GET');
 $userId = requireLogin();
 
-$user = findUserById($pdo, $userId);
+$user = findUserById($userId);
 if (!$user) {
     logoutSession();
     fail('Session expired', 401);

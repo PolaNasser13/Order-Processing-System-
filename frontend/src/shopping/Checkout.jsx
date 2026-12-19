@@ -45,7 +45,7 @@ export function Checkout() {
 
   useEffect(() => {
     let active = true
-    Promise.all([viewCart(), getProfile('Client').catch(() => null)])
+    Promise.all([viewCart(), getProfile().catch(() => null)])
       .then(([cartData, profile]) => {
         if (!active) return
         setCart(cartData)
@@ -151,7 +151,7 @@ export function Checkout() {
               inputMode="numeric"
               autoComplete="cc-number"
               spellCheck={false}
-              maxLength={19}
+              maxLength={23}
               required
               value={cardNumber}
               onChange={onCardChange}

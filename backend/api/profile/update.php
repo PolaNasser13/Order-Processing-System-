@@ -1,12 +1,12 @@
 <?php
-require_once __DIR__ . '/../../core/bootstrap.php';
-require_once __DIR__ . '/../../queries/users.php';
+require __DIR__ . '/../../core/bootstrap.php';
+require __DIR__ . '/../../queries/users.php';
 
 requireMethod('POST');
 $userId = requireLogin();
 $in = requestInput();
 
-$current = findUserById($pdo, $userId);
+$current = findUserById($userId);
 if (!$current) {
     logoutSession();
     fail('Session expired', 401);
@@ -20,52 +20,43 @@ $shippingAddress = $current['Role'] === 'Client'
     ? cleanAddress($in['shippingAddress'] ?? '', 'Shipping address')
     : null;
 
-$passwordRaw = (string) ($in['password'] ?? '');
-$newPasswordHash = $passwordRaw !== ''
-    ? password_hash(cleanPassword($passwordRaw, 'signup'), PASSWORD_DEFAULT)
-    : null;
+$rawPassword = $in['password'] ?? '';
+$newPasswordHash = null;
+if ($rawPassword !== '') {
+    $newPasswordHash = password_hash(cleanPassword($rawPassword, 'signup'), PASSWORD_DEFAULT);
+}
 
-$taken = usernameOrEmailTaken($pdo, $current['Username'], $email, $userId);
-if ($taken['taken']) {
+if (usernameOrEmailTaken($current['Username'], $email, $userId)) {
     fail('Email is already in use.', 409);
 }
 
-$newImageRel = null;
+$newImage = null;
 if (!empty($_FILES['profileImage']) && ($_FILES['profileImage']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
-    $newImageRel = saveUploadedImage($_FILES['profileImage'], 'users', 'u' . $userId);
+    $newImage = saveUploadedImage($_FILES['profileImage'], 'users', 'u' . $userId);
 }
 
-$oldImageRel = $current['ProfileImage'] ?? null;
+$oldImage = $current['ProfileImage'] ?? null;
 
-$pdo->beginTransaction();
 try {
-    updateUserProfile($pdo, $userId, [
+    updateUserProfile($userId, [
         'firstName' => $firstName,
         'lastName' => $lastName,
         'email' => $email,
         'phone' => $phone,
         'shippingAddress' => $shippingAddress,
-    ], $newPasswordHash);
-
-    if ($newImageRel !== null) {
-        setProfileImage($pdo, $userId, $newImageRel);
-    }
-    $pdo->commit();
+        'passwordHash' => $newPasswordHash,
+        'profileImage' => $newImage,
+    ]);
 } catch (Throwable $e) {
-    if ($pdo->inTransaction()) {
-        $pdo->rollBack();
-    }
-    if ($newImageRel !== null && function_exists('deleteFileQuietly')) {
-        deleteFileQuietly($newImageRel);
-    }
+    deleteFileQuietly($newImage);
     throw $e;
 }
 
-if ($newImageRel !== null && $oldImageRel && $oldImageRel !== $newImageRel && function_exists('deleteFileQuietly')) {
-    deleteFileQuietly($oldImageRel);
+if ($newImage !== null && $oldImage && $oldImage !== $newImage) {
+    deleteFileQuietly($oldImage);
 }
 
-$updated = findUserById($pdo, $userId);
+$updated = findUserById($userId);
 ok([
     'userId' => (int) $updated['UserID'],
     'username' => $updated['Username'],

@@ -2,7 +2,11 @@ import { Navigate } from 'react-router-dom'
 import { useSession } from './Session'
 
 export function RequireRole({ roles, children }) {
-  const { user } = useSession()
+  const { user, ready } = useSession()
+
+  if (!ready) {
+    return null
+  }
 
   if (!user) {
     return <Navigate to="/auth" replace />

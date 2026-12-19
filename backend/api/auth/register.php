@@ -1,6 +1,6 @@
 <?php
-require_once __DIR__ . '/../../core/bootstrap.php';
-require_once __DIR__ . '/../../queries/users.php';
+require __DIR__ . '/../../core/bootstrap.php';
+require __DIR__ . '/../../queries/users.php';
 
 requireMethod('POST');
 $in = requestInput();
@@ -16,10 +16,9 @@ $shippingAddress = $accountType === 'Client'
     ? cleanAddress($in['shippingAddress'] ?? '', 'Shipping address')
     : null;
 
-$passwordHash = password_hash($password, PASSWORD_DEFAULT);
-$payload = [
+$data = [
     'username' => $username,
-    'passwordHash' => $passwordHash,
+    'passwordHash' => password_hash($password, PASSWORD_DEFAULT),
     'firstName' => $firstName,
     'lastName' => $lastName,
     'email' => $email,
@@ -28,13 +27,12 @@ $payload = [
 ];
 
 if ($accountType === 'Client') {
-    $taken = usernameOrEmailTaken($pdo, $username, $email);
-    if ($taken['taken']) {
+    if (usernameOrEmailTaken($username, $email)) {
         fail('Username or email is already in use.', 409);
     }
 
     try {
-        $userId = createClient($pdo, $payload);
+        $userId = createClient($data);
     } catch (PDOException $e) {
         if ((int) ($e->errorInfo[1] ?? 0) === 1062) {
             fail('Username or email is already in use.', 409);
@@ -58,8 +56,8 @@ if ($accountType === 'Client') {
     ], 'Client account created.');
 }
 
-$firstAdminId = createFirstAdminIfOpen($pdo, $payload);
-if ($firstAdminId !== null) {
+$firstAdminId = createFirstAdminIfOpen($data);
+if ($firstAdminId > 0) {
     loginSession($firstAdminId, 'Admin');
     ok([
         'user' => [
@@ -76,16 +74,15 @@ if ($firstAdminId !== null) {
     ], 'First Admin account created.');
 }
 
-$existingReq = findAdminRequestByUsername($pdo, $username);
-if ($existingReq) {
-    fail('An Admin registration request already exists for this username or email.', 409);
+if (adminRequestConflict($username, $email)) {
+    fail('Username or email is already used by an account or request.', 409);
 }
 
 try {
-    createAdminRequest($pdo, $payload);
+    createAdminRequest($data);
 } catch (PDOException $e) {
     if ((int) ($e->errorInfo[1] ?? 0) === 1062) {
-        fail('An Admin registration request already exists for this username or email.', 409);
+        fail('Username or email is already used by an account or request.', 409);
     }
     throw $e;
 }

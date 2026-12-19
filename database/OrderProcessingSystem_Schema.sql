@@ -60,7 +60,7 @@ CREATE TABLE Books (
     Category ENUM('Science', 'Art', 'Religion', 'History', 'Geography') NOT NULL,
     StockQuantity INT NOT NULL DEFAULT 0 CHECK (StockQuantity >= 0),
     Threshold INT UNSIGNED NOT NULL DEFAULT 5,
-    CoverImage VARCHAR(255) NULL, 
+    CoverImage VARCHAR(255) NULL,
     FOREIGN KEY (PublisherID) REFERENCES Publishers(PublisherID)
       ON UPDATE CASCADE ON DELETE RESTRICT,
     INDEX (Title),

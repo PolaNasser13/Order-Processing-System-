@@ -1,7 +1,7 @@
 import { api } from '../shared/api'
 import { delay, mockBooks, mockPublisherOrders, mockPublishers } from './mocks'
 
-const useMocks = true
+const useMocks = false
 
 const ENDPOINTS = {
   searchBooks: '/api/books/search.php',

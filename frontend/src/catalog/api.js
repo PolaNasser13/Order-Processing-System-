@@ -1,7 +1,7 @@
 import { api } from '../shared/api'
 import { delay, mockBooks, mockPublisherOrders, mockPublishers } from './mocks'
 
-const useMocks = true
+const useMocks = false
 
 // pending owner confirmation
 const ENDPOINTS = {

@@ -13,14 +13,14 @@ All modules currently run with `useMocks = true` in each module's `api.js` until
 | `auth` | `updateProfile` | `POST /api/profile/update.php` | Person 1 | MOCK (pending owner confirmation) |
 | `auth` | `listAdminRequests` | `GET /api/admin-requests/list.php` | Person 1 | MOCK (pending owner confirmation) |
 | `auth` | `decideAdminRequest` | `POST /api/admin-requests/decide.php` | Person 1 | MOCK (pending owner confirmation) |
-| `catalog` | `searchBooks` | `GET /api/books/search.php` | Person 2 | MOCK (pending owner confirmation) |
-| `catalog` | `getBookByIsbn` | `GET /api/books/detail.php` | Person 2 | MOCK (pending owner confirmation) |
-| `catalog` | `saveBook` (new) | `POST /api/books/create.php` | Person 2 | MOCK (pending owner confirmation) |
-| `catalog` | `saveBook` (edit) | `POST /api/books/update.php` | Person 2 | MOCK (pending owner confirmation) |
-| `catalog` | `listPublishers` | `GET /api/publishers/list.php` | Person 2 | MOCK (pending owner confirmation) |
-| `catalog` | `savePublisher` | `POST /api/publishers/save.php` | Person 2 | MOCK (pending owner confirmation) |
-| `catalog` | `listPublisherOrders` | `GET /api/publisher-orders/list.php` | Person 2 | MOCK (pending owner confirmation) |
-| `catalog` | `confirmPublisherOrder` | `POST /api/publisher-orders/confirm.php` | Person 2 | MOCK (pending owner confirmation) |
+| `catalog` | `searchBooks` | `GET /api/books/search.php` | Person 2 | LIVE |
+| `catalog` | `getBookByIsbn` | `GET /api/books/detail.php` | Person 2 | LIVE |
+| `catalog` | `saveBook` (new) | `POST /api/books/create.php` | Person 2 | LIVE |
+| `catalog` | `saveBook` (edit) | `POST /api/books/update.php` | Person 2 | LIVE |
+| `catalog` | `listPublishers` | `GET /api/publishers/list.php` | Person 2 | LIVE |
+| `catalog` | `savePublisher` | `POST /api/publishers/save.php` | Person 2 | LIVE |
+| `catalog` | `listPublisherOrders` | `GET /api/publisher-orders/list.php` | Person 2 | LIVE |
+| `catalog` | `confirmPublisherOrder` | `POST /api/publisher-orders/confirm.php` | Person 2 | LIVE |
 | `shopping` | `viewCart` | `GET /api/cart/view.php` | Person 3 | MOCK (P3 contract frozen; PHP next) |
 | `shopping` | `addToCart` | `POST /api/cart/add.php` | Person 3 | MOCK (P3 contract frozen; PHP next) |
 | `shopping` | `updateCartItem` | `POST /api/cart/update.php` | Person 3 | MOCK (P3 contract frozen; PHP next) |

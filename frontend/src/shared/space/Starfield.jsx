@@ -37,7 +37,6 @@ function createStars(width, height) {
         size: randRange(cfg.size[0], cfg.size[1]),
         baseAlpha: randRange(cfg.alpha[0], cfg.alpha[1]),
         tint: pickTint(),
-        layer: cfg.name,
         speed: cfg.speed,
         twinklePhase: twinkles ? Math.random() * Math.PI * 2 : 0,
         twinkleSpeed: twinkles ? randRange(0.6, 1.8) : 0,
@@ -48,7 +47,7 @@ function createStars(width, height) {
   return stars
 }
 
-export function Starfield() {
+export function Starfield({ drawRef }) {
   const canvasRef = useRef(null)
 
   useEffect(() => {
@@ -59,15 +58,10 @@ export function Starfield() {
 
     let width = window.innerWidth
     let height = window.innerHeight
-    let dpr = Math.min(window.devicePixelRatio || 1, 1.5)
     let stars = createStars(width, height)
-    let rafId = 0
-    let lastTs = 0
-    let elapsed = 0
-    let active = true
 
     const sizeCanvas = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, 1.5)
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5)
       canvas.width = Math.round(width * dpr)
       canvas.height = Math.round(height * dpr)
       canvas.style.width = `${width}px`
@@ -75,7 +69,20 @@ export function Starfield() {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     }
 
-    const drawFrame = () => {
+    const draw = (dt, elapsed, advance) => {
+      if (advance && dt > 0) {
+        const spanW = width + MARGIN * 2
+        const spanH = height + MARGIN * 2
+        for (let i = 0; i < stars.length; i += 1) {
+          const s = stars[i]
+          s.x += DIR_X * s.speed * dt
+          s.y += DIR_Y * s.speed * dt
+          if (s.x < -MARGIN) s.x += spanW
+          if (s.x > width + MARGIN) s.x -= spanW
+          if (s.y < -MARGIN) s.y += spanH
+          if (s.y > height + MARGIN) s.y -= spanH
+        }
+      }
       ctx.clearRect(0, 0, width, height)
       for (let i = 0; i < stars.length; i += 1) {
         const s = stars[i]
@@ -90,49 +97,6 @@ export function Starfield() {
         ctx.fill()
       }
       ctx.globalAlpha = 1
-    }
-
-    const step = (ts) => {
-      if (!active) return
-      const dt = lastTs ? Math.min(0.05, Math.max(0, (ts - lastTs) / 1000)) : 0
-      lastTs = ts
-      elapsed += dt
-
-      const spanW = width + MARGIN * 2
-      const spanH = height + MARGIN * 2
-      for (let i = 0; i < stars.length; i += 1) {
-        const s = stars[i]
-        s.x += DIR_X * s.speed * dt
-        s.y += DIR_Y * s.speed * dt
-        if (s.x < -MARGIN) s.x += spanW
-        if (s.x > width + MARGIN) s.x -= spanW
-        if (s.y < -MARGIN) s.y += spanH
-        if (s.y > height + MARGIN) s.y -= spanH
-      }
-
-      drawFrame()
-      rafId = window.requestAnimationFrame(step)
-    }
-
-    const stop = () => {
-      if (rafId) {
-        window.cancelAnimationFrame(rafId)
-        rafId = 0
-      }
-      lastTs = 0
-    }
-
-    const syncRunState = () => {
-      const motionOff = document.documentElement.dataset.motion === 'off'
-      if (motionOff || document.hidden) {
-        stop()
-        if (motionOff) drawFrame()
-        return
-      }
-      if (!rafId && active) {
-        lastTs = 0
-        rafId = window.requestAnimationFrame(step)
-      }
     }
 
     const onResize = () => {
@@ -150,25 +114,18 @@ export function Starfield() {
       width = nextW
       height = nextH
       sizeCanvas()
-      drawFrame()
+      draw(0, 0, false)
     }
 
     sizeCanvas()
-    drawFrame()
-    syncRunState()
-
+    drawRef.current = draw
+    draw(0, 0, false)
     window.addEventListener('resize', onResize)
-    window.addEventListener('motion-change', syncRunState)
-    document.addEventListener('visibilitychange', syncRunState)
-
     return () => {
-      active = false
-      stop()
+      drawRef.current = null
       window.removeEventListener('resize', onResize)
-      window.removeEventListener('motion-change', syncRunState)
-      document.removeEventListener('visibilitychange', syncRunState)
     }
-  }, [])
+  }, [drawRef])
 
   return <canvas ref={canvasRef} className="space-starfield" />
 }

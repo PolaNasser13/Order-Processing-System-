@@ -1,185 +1,167 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
+import { buildBulgeLayer, buildDiskLayer, buildHaloLayer, buildNearDustLayer, buildStarSprites } from './galaxyLayers'
+import { GALAXY_CFG, PROJ, createGalaxyModel } from './galaxyModel'
 
-const SIZE = 560
-const CX = SIZE / 2
-const CY = SIZE / 2
-const RADIUS = 250
-const BAR_ANGLE = (25 * Math.PI) / 180
-const PITCH = Math.tan((13 * Math.PI) / 180)
-
-function makeRng(seed) {
-  let s = seed >>> 0
-  return () => {
-    s += 0x6D2B79F5
-    let t = Math.imul(s ^ (s >>> 15), 1 | s)
-    t ^= t + Math.imul(t ^ (t >>> 7), 61 | t)
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+function drawStarSet(ctx, stars, sprites, cx, cy, drawR, scaleY, elapsed, baseAlpha = 1) {
+  const { count, r, theta0, omega, size, alpha, twPhase, twSpeed, tint } = stars
+  const { cosPA, sinPA } = PROJ
+  for (let i = 0; i < count; i += 1) {
+    const ang = theta0[i] + omega[i] * elapsed
+    const dx = Math.cos(ang) * r[i]
+    const dy = Math.sin(ang) * r[i] * scaleY
+    const sx = cx + (dx * cosPA - dy * sinPA) * drawR
+    const sy = cy + (dx * sinPA + dy * cosPA) * drawR
+    let a = alpha[i] * baseAlpha
+    if (twSpeed[i] > 0) a *= 0.7 + 0.3 * Math.sin(twSpeed[i] * elapsed + twPhase[i])
+    const sz = size[i]
+    const tier = sz < 0.65 ? 0 : (sz < 1.15 ? 1 : 2)
+    const sprite = sprites[tint[i]][tier]
+    const drawSz = tier === 0 ? 2.4 + sz * 1.1 : (tier === 1 ? 3.8 + sz * 1.6 : 5.8 + sz * 2.2)
+    ctx.globalAlpha = a
+    ctx.drawImage(sprite, sx - drawSz * 0.5, sy - drawSz * 0.5, drawSz, drawSz)
   }
 }
 
-function gauss(rng) {
-  const u = Math.max(rng(), 1e-6)
-  const v = rng()
-  return Math.sqrt(-2 * Math.log(u)) * Math.cos(Math.PI * 2 * v)
-}
-
-function starColor(frac, rng) {
-  if (frac < 0.28) return rng() < 0.7 ? '#FFF1D6' : '#FFE4BA'
-  if (frac < 0.56) return rng() < 0.5 ? '#E8F0FF' : '#C8E6FF'
-  if (frac < 0.82) return rng() < 0.7 ? '#9FC0FF' : '#B7D4FF'
-  return rng() < 0.35 ? '#B69EFF' : '#8EB2FF'
-}
-
-function drawGalaxy(ctx) {
-  const rng = makeRng(20261219)
-  ctx.clearRect(0, 0, SIZE, SIZE)
-
-  const haze = ctx.createRadialGradient(CX, CY, 0, CX, CY, RADIUS)
-  haze.addColorStop(0, 'rgba(255, 240, 214, 0.55)')
-  haze.addColorStop(0.24, 'rgba(214, 224, 250, 0.24)')
-  haze.addColorStop(0.55, 'rgba(130, 165, 232, 0.08)')
-  haze.addColorStop(1, 'rgba(10, 14, 26, 0)')
-  ctx.fillStyle = haze
-  ctx.fillRect(0, 0, SIZE, SIZE)
-
-  ctx.save()
-  ctx.translate(CX, CY)
-  ctx.rotate(BAR_ANGLE)
-  ctx.scale(1, 0.11 / 0.34)
-  const barR = RADIUS * 0.38
-  const barGrad = ctx.createRadialGradient(0, 0, 0, 0, 0, barR)
-  barGrad.addColorStop(0, 'rgba(255, 244, 220, 0.75)')
-  barGrad.addColorStop(0.55, 'rgba(244, 226, 198, 0.28)')
-  barGrad.addColorStop(1, 'rgba(244, 226, 198, 0)')
-  ctx.fillStyle = barGrad
-  ctx.beginPath()
-  ctx.arc(0, 0, barR, 0, Math.PI * 2)
-  ctx.fill()
-  ctx.restore()
-
-  const arms = [
-    { offset: BAR_ANGLE, major: true, count: 420 },
-    { offset: BAR_ANGLE + Math.PI, major: true, count: 420 },
-    { offset: BAR_ANGLE + Math.PI * 0.5, major: false, count: 210 },
-    { offset: BAR_ANGLE + Math.PI * 1.5, major: false, count: 210 },
-  ]
-  const r0 = RADIUS * 0.14
-  const maxTheta = Math.log((RADIUS * 0.94) / r0) / PITCH
-
-  arms.forEach((arm) => {
-    const endTheta = arm.major ? maxTheta : maxTheta * 0.86
-    ctx.save()
+function drawFlares(ctx, flares, sprites, cx, cy, baseW, elapsed) {
+  ctx.globalCompositeOperation = 'screen'
+  ctx.strokeStyle = 'rgba(220, 236, 255, 0.75)'
+  ctx.lineWidth = 0.85
+  for (let i = 0; i < flares.length; i += 1) {
+    const f = flares[i]
+    const pulse = 0.5 + 0.5 * Math.sin((elapsed * Math.PI * 2) / f.period + f.phase)
+    const glow = pulse * pulse * pulse
+    if (glow < 0.05) continue
+    const x = cx + f.x * baseW * 0.5
+    const y = cy + f.y * baseW * 0.36
+    const core = 9 * f.size
+    const arm = (8 + 14 * glow) * f.size
+    ctx.globalAlpha = 0.68 * glow
+    ctx.drawImage(sprites[2][2], x - core * 0.5, y - core * 0.5, core, core)
+    ctx.globalAlpha = 0.42 * glow
     ctx.beginPath()
-    for (let i = 0; i <= 48; i += 1) {
-      const th = (i / 48) * endTheta
-      const r = r0 * Math.exp(PITCH * th)
-      const px = CX + Math.cos(th + arm.offset) * r
-      const py = CY + Math.sin(th + arm.offset) * r
-      if (i === 0) ctx.moveTo(px, py)
-      else ctx.lineTo(px, py)
-    }
-    ctx.strokeStyle = arm.major ? 'rgba(155, 190, 255, 0.12)' : 'rgba(145, 178, 240, 0.06)'
-    ctx.lineWidth = arm.major ? 22 : 14
-    ctx.lineCap = 'round'
+    ctx.moveTo(x - arm, y)
+    ctx.lineTo(x + arm, y)
+    ctx.moveTo(x, y - arm * 0.82)
+    ctx.lineTo(x, y + arm * 0.82)
     ctx.stroke()
-
-    ctx.beginPath()
-    for (let i = 4; i <= 44; i += 1) {
-      const th = (i / 48) * endTheta
-      const r = r0 * Math.exp(PITCH * th) * 0.9
-      const px = CX + Math.cos(th + arm.offset - 0.06) * r
-      const py = CY + Math.sin(th + arm.offset - 0.06) * r
-      if (i === 4) ctx.moveTo(px, py)
-      else ctx.lineTo(px, py)
-    }
-    ctx.strokeStyle = arm.major ? 'rgba(5, 8, 18, 0.34)' : 'rgba(5, 8, 18, 0.22)'
-    ctx.lineWidth = arm.major ? 6 : 4
-    ctx.stroke()
-    ctx.restore()
-  })
-
-  const drawKnot = (x, y, rad, rgb, alpha) => {
-    const g = ctx.createRadialGradient(x, y, 0, x, y, rad)
-    g.addColorStop(0, `rgba(${rgb}, ${alpha})`)
-    g.addColorStop(1, `rgba(${rgb}, 0)`)
-    ctx.fillStyle = g
-    ctx.beginPath()
-    ctx.arc(x, y, rad, 0, Math.PI * 2)
-    ctx.fill()
   }
-
-  for (let i = 0; i < 14; i += 1) {
-    const arm = arms[i % 2]
-    const th = (0.2 + rng() * 0.7) * maxTheta
-    const r = r0 * Math.exp(PITCH * th) + gauss(rng) * RADIUS * 0.03
-    const a = th + arm.offset + gauss(rng) * 0.06
-    drawKnot(CX + Math.cos(a) * r, CY + Math.sin(a) * r, 5 + rng() * 7, '232, 130, 178', 0.22 + rng() * 0.22)
-  }
-
-  for (let i = 0; i < 8; i += 1) {
-    const arm = arms[i % 2]
-    const th = (0.3 + rng() * 0.62) * maxTheta
-    const r = r0 * Math.exp(PITCH * th) + gauss(rng) * RADIUS * 0.04
-    const a = th + arm.offset + gauss(rng) * 0.07
-    drawKnot(CX + Math.cos(a) * r, CY + Math.sin(a) * r, 6 + rng() * 9, '124, 182, 255', 0.2 + rng() * 0.22)
-  }
-
-  arms.forEach((arm) => {
-    const endTheta = arm.major ? maxTheta : maxTheta * 0.86
-    for (let i = 0; i < arm.count; i += 1) {
-      const frac = Math.pow(rng(), 0.9)
-      const th = frac * endTheta
-      const rBase = r0 * Math.exp(PITCH * th)
-      const spread = (0.04 + 0.11 * frac) * RADIUS
-      const r = Math.max(8, rBase + gauss(rng) * spread * 0.5)
-      const a = th + arm.offset + gauss(rng) * (0.1 + 0.14 * frac)
-      const sz = 0.5 + rng() * 1.1
-      ctx.globalAlpha = (arm.major ? 0.45 : 0.3) + rng() * 0.48
-      ctx.fillStyle = starColor(frac, rng)
-      ctx.beginPath()
-      ctx.arc(CX + Math.cos(a) * r, CY + Math.sin(a) * r, sz * 0.6, 0, Math.PI * 2)
-      ctx.fill()
-    }
-  })
   ctx.globalAlpha = 1
-
-  const core = ctx.createRadialGradient(CX, CY, 0, CX, CY, RADIUS * 0.12)
-  core.addColorStop(0, 'rgba(255, 250, 236, 0.92)')
-  core.addColorStop(0.35, 'rgba(255, 232, 198, 0.45)')
-  core.addColorStop(1, 'rgba(255, 232, 198, 0)')
-  ctx.fillStyle = core
-  ctx.beginPath()
-  ctx.arc(CX, CY, RADIUS * 0.12, 0, Math.PI * 2)
-  ctx.fill()
-
-  ctx.globalCompositeOperation = 'destination-in'
-  const mask = ctx.createRadialGradient(CX, CY, RADIUS * 0.55, CX, CY, SIZE * 0.49)
-  mask.addColorStop(0, 'rgba(255, 255, 255, 1)')
-  mask.addColorStop(1, 'rgba(255, 255, 255, 0)')
-  ctx.fillStyle = mask
-  ctx.fillRect(0, 0, SIZE, SIZE)
   ctx.globalCompositeOperation = 'source-over'
 }
 
-export function Galaxy({ mode }) {
+export function Galaxy({ layout, drawRef }) {
   const canvasRef = useRef(null)
+  const sizeRef = useRef({ w: layout.baseW, h: layout.baseH, mobile: layout.mobile })
+  const assetsRef = useRef(null)
+
+  useLayoutEffect(() => {
+    sizeRef.current = { w: layout.baseW, h: layout.baseH, mobile: layout.mobile }
+  }, [layout.baseW, layout.baseH, layout.mobile])
 
   useEffect(() => {
     const canvas = canvasRef.current
-    if (!canvas) return
+    if (!canvas) return undefined
     const ctx = canvas.getContext('2d')
-    if (!ctx) return
-    drawGalaxy(ctx)
-  }, [])
+    if (!ctx) return undefined
+
+    const ensureAssets = (mobile) => {
+      if (assetsRef.current && assetsRef.current.mobile === mobile) return assetsRef.current
+      const diskRes = mobile ? 384 : 512
+      const model = createGalaxyModel(mobile)
+      assetsRef.current = {
+        mobile,
+        diskRes,
+        model,
+        sprites: buildStarSprites(),
+        disk: buildDiskLayer(model, diskRes),
+        bulge: buildBulgeLayer(224),
+        halo: buildHaloLayer(224),
+        nearDust: buildNearDustLayer(260, 48),
+      }
+      return assetsRef.current
+    }
+
+    const syncCanvasSize = () => {
+      const { w, h } = sizeRef.current
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5)
+      const pw = Math.round(w * dpr)
+      const ph = Math.round(h * dpr)
+      if (canvas.width !== pw || canvas.height !== ph) {
+        canvas.width = pw
+        canvas.height = ph
+        canvas.style.width = `${w}px`
+        canvas.style.height = `${h}px`
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    }
+
+    const draw = (elapsed) => {
+      const { w, h, mobile } = sizeRef.current
+      const assets = ensureAssets(mobile)
+      syncCanvasSize()
+      const cx = w * 0.5
+      const cy = h * 0.5
+      const drawR = w * 0.46
+      const diskSpan = drawR / 0.43
+      const patternAngle = PROJ.patternOmega * elapsed
+
+      ctx.clearRect(0, 0, w, h)
+
+      ctx.save()
+      ctx.translate(cx, cy)
+      ctx.rotate(GALAXY_CFG.posAngle)
+      ctx.scale(1, PROJ.cosI)
+      const haloSpan = drawR * 2.4
+      ctx.drawImage(assets.halo, -haloSpan * 0.5, -haloSpan * 0.5, haloSpan, haloSpan)
+      ctx.rotate(patternAngle)
+      ctx.drawImage(assets.disk, -diskSpan * 0.5, -diskSpan * 0.5, diskSpan, diskSpan)
+      ctx.restore()
+
+      ctx.globalCompositeOperation = 'screen'
+      drawStarSet(ctx, assets.model.diskStars, assets.sprites, cx, cy, drawR, PROJ.cosI, elapsed, 0.94)
+      ctx.globalCompositeOperation = 'source-over'
+
+      const breathe = 0.96 + 0.04 * Math.sin(0.8 * elapsed)
+      const bulgeSpan = drawR * 0.6
+      ctx.save()
+      ctx.translate(cx, cy)
+      ctx.rotate(GALAXY_CFG.posAngle)
+      ctx.scale(1, PROJ.bulgeScaleY)
+      ctx.globalAlpha = breathe
+      ctx.drawImage(assets.bulge, -bulgeSpan * 0.5, -bulgeSpan * 0.5, bulgeSpan, bulgeSpan)
+      ctx.restore()
+
+      ctx.globalCompositeOperation = 'screen'
+      drawStarSet(ctx, assets.model.bulgeStars, assets.sprites, cx, cy, drawR, PROJ.bulgeScaleY, elapsed, breathe)
+      ctx.globalCompositeOperation = 'source-over'
+
+      ctx.save()
+      ctx.translate(cx, cy)
+      ctx.rotate(GALAXY_CFG.posAngle)
+      const ndW = drawR * 0.72
+      const ndH = drawR * 0.14
+      ctx.drawImage(assets.nearDust, -ndW * 0.5, drawR * 0.056 - ndH * 0.5, ndW, ndH)
+      ctx.restore()
+
+      drawFlares(ctx, assets.model.flares, assets.sprites, cx, cy, w, elapsed)
+    }
+
+    drawRef.current = draw
+    draw(0)
+    return () => { drawRef.current = null }
+  }, [drawRef])
 
   return (
-    <div className={`space-galaxy space-galaxy--${mode}`}>
-      <div className="space-galaxy__tilt">
-        <div className="space-galaxy__spin">
-          <canvas ref={canvasRef} width={SIZE} height={SIZE} className="space-galaxy__canvas" />
-          <span className="space-galaxy__bulge" />
-        </div>
-      </div>
+    <div
+      className="space-galaxy"
+      style={{
+        width: `${layout.baseW}px`,
+        height: `${layout.baseH}px`,
+        opacity: layout.opacity,
+        transform: `translate3d(${layout.tx}px, ${layout.ty}px, 0) scale(${layout.scale})`,
+      }}
+    >
+      <canvas ref={canvasRef} className="space-galaxy__canvas" />
     </div>
   )
 }

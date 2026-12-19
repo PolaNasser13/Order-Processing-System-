@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
-import { mockBooks } from '../catalog/mocks'
-import { BookCover } from '../shared/BookCover'
-import { CATEGORY_LIST, getCategoryMeta } from '../shared/categories'
+import { CATEGORY_LIST } from '../shared/categories'
+import { CategoryBook } from '../shared/CategoryBook'
 import { siteName } from '../shared/format'
 import { BrandMark, Icon } from '../shared/Icon'
 import { useSession } from '../shared/Session'
@@ -10,10 +9,6 @@ import { AdminRequestStatus } from './AdminRequestStatus'
 import { SignInForm } from './SignInForm'
 import { SignUpForm } from './SignUpForm'
 import './AuthPage.css'
-
-const SHOWCASE_BOOKS = CATEGORY_LIST.map((category) => (
-  mockBooks.find((b) => b.category === category)
-)).filter(Boolean)
 
 export function AuthPage() {
   const { user, signIn } = useSession()
@@ -54,50 +49,23 @@ export function AuthPage() {
 
   return (
     <div className="obs-auth">
-      <div className="obs-auth__stage">
-        <div className="obs-auth__stage-brand">
-          <BrandMark size={28} className="obs-auth__logo" />
-          <span className="obs-auth__brand font-display">{siteName}</span>
-        </div>
+      <header className="obs-auth__brand-bar">
+        <BrandMark size={28} className="obs-auth__logo" />
+        <span className="obs-auth__brand font-display">{siteName}</span>
+      </header>
 
-        <div className="obs-auth__showcase" aria-label="Featured book categories">
-          {SHOWCASE_BOOKS.map((book, idx) => {
-            const meta = getCategoryMeta(book.category)
-            const offset = idx % 2 === 1
-            return (
-              <div key={book.isbn} className={`obs-auth__book ${offset ? 'is-raised' : ''}`}>
-                <div className="obs-auth__book-lift">
-                  <BookCover
-                    title={book.title}
-                    author={book.authors.join(', ')}
-                    category={book.category}
-                  />
-                </div>
-                <div className="obs-auth__book-cat" style={{ '--cat-accent': meta.color }}>
-                  <Icon name={meta.icon} size={14} className="obs-auth__book-icon" />
-                  <span>{book.category}</span>
-                </div>
-              </div>
-            )
-          })}
+      <div className="obs-auth__shelf-wrap">
+        <div className="obs-auth__shelf" aria-label="Book categories">
+          {CATEGORY_LIST.map((category) => (
+            <CategoryBook key={category} category={category} />
+          ))}
         </div>
-      </div>
-
-      <div className="obs-auth__compact-shelf" aria-hidden="true">
-        {SHOWCASE_BOOKS.map((book) => (
-          <div key={book.isbn} className="obs-auth__compact-book">
-            <BookCover title={book.title} category={book.category} compact />
-          </div>
-        ))}
+        <div className="obs-auth__shelf-line" aria-hidden="true" />
       </div>
 
       <div className="obs-auth__panel-wrap">
         <section className={`obs-auth__card ${leaving ? 'is-leaving' : ''}`} aria-label={heading}>
           <div className="obs-auth__spectrum" aria-hidden="true" />
-          <div className="obs-auth__card-brand">
-            <BrandMark size={28} className="obs-auth__logo" />
-            <span className="obs-auth__brand font-display">{siteName}</span>
-          </div>
           <h1 className="obs-auth__title font-display">{heading}</h1>
 
           <div className="obs-seg obs-seg--pill" role="tablist" aria-label="Authentication mode">

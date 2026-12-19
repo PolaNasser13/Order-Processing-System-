@@ -45,7 +45,7 @@ export function BookOrdersReport() {
           <div className="obs-panel obs-report-fade d-flex flex-wrap justify-content-between align-items-center gap-3">
             <div>
               <div className="font-mono-data" style={{ fontSize: '14px', color: 'var(--text-2)' }}>{result.isbn}</div>
-              <div className="font-display" style={{ fontSize: '1.35rem' }}>{result.title}</div>
+              <div className="font-display" style={{ fontSize: '1.25rem' }}>{result.title}</div>
             </div>
             <div>
               <div style={{ fontSize: '14px', color: 'var(--text-2)' }}>Publisher orders placed</div>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getProfile } from '../auth/api'
+import { BookCover } from '../shared/BookCover'
 import { Button } from '../shared/Button'
 import { DataState } from '../shared/DataState'
 import { Field } from '../shared/Field'
@@ -63,11 +64,16 @@ export function Checkout() {
       >
         <div className="obs-checkout-grid">
           <div className="obs-panel d-flex flex-column gap-3">
-            <h2 className="font-display" style={{ fontSize: '1.35rem' }}>Order summary</h2>
+            <h2 className="font-display" style={{ fontSize: '1.25rem' }}>Order summary</h2>
             <ul className="obs-checkout-items">
               {cart.items.map((item) => (
                 <li key={item.isbn} className="obs-checkout-item">
-                  <span>{item.title} × {item.quantity}</span>
+                  <div className="obs-checkout-item__left">
+                    <div className="obs-checkout-item__cover">
+                      <BookCover title={item.title} category={item.category || 'Science'} compact />
+                    </div>
+                    <span className="obs-checkout-item__title">{item.title} × {item.quantity}</span>
+                  </div>
                   <span className="font-mono-data">{formatPrice(item.lineTotal)}</span>
                 </li>
               ))}
@@ -84,7 +90,7 @@ export function Checkout() {
           </div>
 
           <form onSubmit={handleSubmit} className="obs-panel d-flex flex-column gap-3" noValidate>
-            <h2 className="font-display" style={{ fontSize: '1.35rem' }}>Payment</h2>
+            <h2 className="font-display" style={{ fontSize: '1.25rem' }}>Payment</h2>
             <Field
               label="Card number"
               className="obs-card-input"

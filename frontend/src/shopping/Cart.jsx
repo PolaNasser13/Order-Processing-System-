@@ -79,7 +79,9 @@ export function Cart() {
               <div key={item.isbn} className={`obs-cart-item ${removingIsbn === item.isbn ? 'is-removing' : ''}`}>
                 <div className="obs-cart-item__inner">
                   <div className="obs-cart-row">
-                    <BookCover title={item.title} category={item.category || 'Science'} size="sm" />
+                    <div className="obs-cart-row__cover">
+                      <BookCover title={item.title} category={item.category || 'Science'} />
+                    </div>
                     <div className="obs-cart-row__info">
                       <div className="obs-cart-row__title font-display">{item.title}</div>
                       <div className="obs-cart-row__unit font-mono-data">Unit: {formatPrice(item.unitPrice)}</div>

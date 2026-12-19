@@ -70,7 +70,7 @@ export function Checkout() {
                 <li key={item.isbn} className="obs-checkout-item">
                   <div className="obs-checkout-item__left">
                     <div className="obs-checkout-item__cover">
-                      <BookCover title={item.title} category={item.category || 'Science'} compact />
+                      <BookCover title={item.title} category={item.category || 'Science'} coverUrl={item.coverUrl || null} compact />
                     </div>
                     <span className="obs-checkout-item__title">{item.title} × {item.quantity}</span>
                   </div>

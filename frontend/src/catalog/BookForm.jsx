@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Button } from '../shared/Button'
 import { DataState } from '../shared/DataState'
@@ -7,10 +7,13 @@ import { Icon } from '../shared/Icon'
 import { PageHeader } from '../shared/PageHeader'
 import { useToast } from '../shared/Toast'
 import { getBookByIsbn, listPublishers, saveBook } from './api'
+import { BookCoverInput } from './BookCoverInput'
 import { CATEGORIES } from './mocks'
 import './BookForm.css'
 
 const EMPTY = { isbn: '', title: '', publisherId: '', publicationYear: '', price: '', category: 'Science', stockQuantity: '0', threshold: '5', authors: [''] }
+const COVER_TYPES = ['image/jpeg', 'image/png', 'image/webp']
+const COVER_MAX_BYTES = 2 * 1024 * 1024
 
 export function BookForm() {
   const { isbn } = useParams()
@@ -20,10 +23,19 @@ export function BookForm() {
 
   const [form, setForm] = useState(EMPTY)
   const [publishers, setPublishers] = useState([])
+  const [coverFile, setCoverFile] = useState(null)
+  const [existingCover, setExistingCover] = useState('')
+  const [coverPreview, setCoverPreview] = useState('')
+  const [coverError, setCoverError] = useState('')
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [loadError, setLoadError] = useState('')
   const [submitError, setSubmitError] = useState('')
+  const blobUrlRef = useRef('')
+
+  useEffect(() => () => {
+    if (blobUrlRef.current) URL.revokeObjectURL(blobUrlRef.current)
+  }, [])
 
   useEffect(() => {
     let active = true
@@ -43,6 +55,8 @@ export function BookForm() {
             threshold: String(book.threshold),
             authors: book.authors?.length ? book.authors : [''],
           })
+          setExistingCover(book.coverUrl || '')
+          setCoverPreview(book.coverUrl || '')
         } else if (pubs[0]) {
           setForm((prev) => ({ ...prev, publisherId: String(pubs[0].publisherId) }))
         }
@@ -58,6 +72,33 @@ export function BookForm() {
     authors: prev.authors.map((a, i) => (i === idx ? val : a)),
   }))
 
+  const handleCoverPick = (file) => {
+    if (!COVER_TYPES.includes(file.type)) {
+      setCoverError('Cover must be a JPEG, PNG, or WebP image.')
+      return
+    }
+    if (file.size > COVER_MAX_BYTES) {
+      setCoverError('Cover image must be 2 MB or smaller.')
+      return
+    }
+    setCoverError('')
+    if (blobUrlRef.current) URL.revokeObjectURL(blobUrlRef.current)
+    const nextUrl = URL.createObjectURL(file)
+    blobUrlRef.current = nextUrl
+    setCoverFile(file)
+    setCoverPreview(nextUrl)
+  }
+
+  const handleCoverRemove = () => {
+    if (blobUrlRef.current) {
+      URL.revokeObjectURL(blobUrlRef.current)
+      blobUrlRef.current = ''
+    }
+    setCoverFile(null)
+    setCoverError('')
+    setCoverPreview(existingCover)
+  }
+
   const handleSubmit = async (e) => {
     e.preventDefault()
     setSubmitError('')
@@ -66,9 +107,26 @@ export function BookForm() {
       setSubmitError('ISBN, title, publisher, and at least one author are required.')
       return
     }
+    if (coverError) return
     setSaving(true)
     try {
-      await saveBook({ ...form, authors: cleanAuthors }, isEdit)
+      let payload
+      if (coverFile) {
+        payload = new FormData()
+        payload.append('isbn', form.isbn.trim())
+        payload.append('title', form.title.trim())
+        payload.append('publisherId', String(form.publisherId))
+        if (form.publicationYear) payload.append('publicationYear', String(form.publicationYear).trim())
+        payload.append('price', String(form.price).trim())
+        payload.append('category', form.category)
+        payload.append('stockQuantity', String(form.stockQuantity).trim())
+        payload.append('threshold', String(form.threshold).trim())
+        cleanAuthors.forEach((a) => payload.append('authors', a))
+        payload.append('cover', coverFile)
+      } else {
+        payload = { ...form, isbn: form.isbn.trim(), title: form.title.trim(), authors: cleanAuthors }
+      }
+      await saveBook(payload, isEdit)
       showToast(isEdit ? 'Book updated.' : 'Book added.')
       navigate('/books')
     } catch (err) {
@@ -126,6 +184,15 @@ export function BookForm() {
               ))}
             </div>
           </div>
+
+          <BookCoverInput
+            previewUrl={coverPreview}
+            hasNewFile={Boolean(coverFile)}
+            hasExisting={Boolean(existingCover)}
+            error={coverError}
+            onPick={handleCoverPick}
+            onRemove={handleCoverRemove}
+          />
 
           {submitError && <div className="obs-alert obs-alert--error" role="alert" aria-live="polite">{submitError}</div>}
           <div className="d-flex gap-2">

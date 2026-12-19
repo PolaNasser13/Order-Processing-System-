@@ -22,7 +22,9 @@ function buildMockCartSnapshot() {
     const live = mockBooks.find((b) => b.isbn === it.isbn)
     const stockQuantity = live ? live.stockQuantity : it.stockQuantity
     const unitPrice = live ? live.price : it.unitPrice
-    return { ...it, unitPrice, stockQuantity, lineTotal: Number((unitPrice * it.quantity).toFixed(2)) }
+    const category = live ? live.category : (it.category || 'Science')
+    const coverUrl = live ? (live.coverUrl ?? null) : (it.coverUrl ?? null)
+    return { ...it, category, coverUrl, unitPrice, stockQuantity, lineTotal: Number((unitPrice * it.quantity).toFixed(2)) }
   })
   const totalAmount = Number(items.reduce((s, i) => s + i.lineTotal, 0).toFixed(2))
   return { items, totalAmount }
@@ -52,8 +54,9 @@ export async function addToCart({ isbn, quantity }) {
     if (existing) {
       existing.quantity = nextQty
       existing.lineTotal = nextQty * book.price
+      existing.coverUrl = book.coverUrl ?? null
     } else {
-      items.push({ isbn: book.isbn, title: book.title, category: book.category, unitPrice: book.price, quantity, stockQuantity: book.stockQuantity, lineTotal: quantity * book.price })
+      items.push({ isbn: book.isbn, title: book.title, category: book.category, coverUrl: book.coverUrl ?? null, unitPrice: book.price, quantity, stockQuantity: book.stockQuantity, lineTotal: quantity * book.price })
     }
     writeMockCart(items)
     notifyCart(items.length)
@@ -112,7 +115,17 @@ export async function checkoutOrder({ cardNumber, expiry }) {
 export async function getMyOrders() {
   if (useMocks) {
     await delay()
-    return mockOrders.map((o) => ({ ...o, items: o.items.map((i) => ({ ...i })) }))
+    return mockOrders.map((o) => ({
+      ...o,
+      items: o.items.map((i) => {
+        const live = mockBooks.find((b) => b.isbn === i.isbn)
+        return {
+          ...i,
+          category: live?.category || i.category || 'Science',
+          coverUrl: live?.coverUrl ?? i.coverUrl ?? null,
+        }
+      }),
+    }))
   }
   return api(ENDPOINTS.myOrders)
 }

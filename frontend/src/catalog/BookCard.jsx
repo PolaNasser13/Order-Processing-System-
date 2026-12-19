@@ -26,6 +26,7 @@ export function BookCard({ book, onSelect, hasDivider = false, isFirstInRow = fa
           title={book.title}
           author={authorLine}
           category={book.category}
+          coverUrl={book.coverUrl || null}
           outOfStock={out}
         />
         <span className="obs-book-card__rail" aria-hidden="true" />

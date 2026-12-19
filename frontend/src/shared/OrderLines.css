@@ -1,3 +1,20 @@
+.obs-order-line {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-width: 0;
+}
+
+.obs-order-line__cover {
+  width: 32px;
+  height: 48px;
+  flex-shrink: 0;
+}
+
+.obs-order-line__title {
+  min-width: 0;
+}
+
 .obs-order-total td {
   border-top: 1px solid var(--line-strong);
   border-bottom: none;

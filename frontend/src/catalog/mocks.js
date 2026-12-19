@@ -23,6 +23,7 @@ export const mockBooks = [
     category: 'Science',
     stockQuantity: 18,
     threshold: 5,
+    coverUrl: null,
   },
   {
     isbn: '9780520088177',
@@ -35,6 +36,7 @@ export const mockBooks = [
     category: 'Science',
     stockQuantity: 7,
     threshold: 5,
+    coverUrl: null,
   },
   {
     isbn: '9780262510875',
@@ -47,6 +49,7 @@ export const mockBooks = [
     category: 'Science',
     stockQuantity: 11,
     threshold: 5,
+    coverUrl: null,
   },
   {
     isbn: '9781732265103',
@@ -59,6 +62,7 @@ export const mockBooks = [
     category: 'Science',
     stockQuantity: 3,
     threshold: 5,
+    coverUrl: null,
   },
   {
     isbn: '9781937715908',
@@ -71,6 +75,7 @@ export const mockBooks = [
     category: 'Science',
     stockQuantity: 0,
     threshold: 5,
+    coverUrl: null,
   },
   {
     isbn: '9781888009194',
@@ -83,6 +88,7 @@ export const mockBooks = [
     category: 'Science',
     stockQuantity: 9,
     threshold: 5,
+    coverUrl: null,
   },
   {
     isbn: '9780140135152',
@@ -95,6 +101,7 @@ export const mockBooks = [
     category: 'Art',
     stockQuantity: 15,
     threshold: 5,
+    coverUrl: null,
   },
   {
     isbn: '9780714832470',
@@ -107,6 +114,7 @@ export const mockBooks = [
     category: 'Art',
     stockQuantity: 4,
     threshold: 5,
+    coverUrl: null,
   },
   {
     isbn: '9780300179354',
@@ -119,6 +127,7 @@ export const mockBooks = [
     category: 'Art',
     stockQuantity: 0,
     threshold: 5,
+    coverUrl: null,
   },
   {
     isbn: '9780140390346',
@@ -131,6 +140,7 @@ export const mockBooks = [
     category: 'Religion',
     stockQuantity: 12,
     threshold: 5,
+    coverUrl: null,
   },
   {
     isbn: '9780199537822',
@@ -143,6 +153,7 @@ export const mockBooks = [
     category: 'Religion',
     stockQuantity: 16,
     threshold: 5,
+    coverUrl: null,
   },
   {
     isbn: '9780140444346',
@@ -155,6 +166,7 @@ export const mockBooks = [
     category: 'Religion',
     stockQuantity: 6,
     threshold: 5,
+    coverUrl: null,
   },
   {
     isbn: '9780140449082',
@@ -167,6 +179,7 @@ export const mockBooks = [
     category: 'History',
     stockQuantity: 14,
     threshold: 5,
+    coverUrl: null,
   },
   {
     isbn: '9780140437645',
@@ -179,6 +192,7 @@ export const mockBooks = [
     category: 'History',
     stockQuantity: 3,
     threshold: 5,
+    coverUrl: null,
   },
   {
     isbn: '9780679772699',
@@ -191,6 +205,7 @@ export const mockBooks = [
     category: 'History',
     stockQuantity: 8,
     threshold: 5,
+    coverUrl: null,
   },
   {
     isbn: '9781783962433',
@@ -203,6 +218,7 @@ export const mockBooks = [
     category: 'Geography',
     stockQuantity: 19,
     threshold: 5,
+    coverUrl: null,
   },
   {
     isbn: '9780521895248',
@@ -215,6 +231,7 @@ export const mockBooks = [
     category: 'Geography',
     stockQuantity: 2,
     threshold: 5,
+    coverUrl: null,
   },
 ]
 

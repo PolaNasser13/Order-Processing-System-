@@ -64,6 +64,7 @@ export function BookDrawer({ book, onClose, onAddItem }) {
                 title={shown.title}
                 author={shown.authors.join(', ')}
                 category={shown.category}
+                coverUrl={shown.coverUrl || null}
                 outOfStock={out}
               />
             </div>

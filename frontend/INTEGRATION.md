@@ -43,3 +43,4 @@ All modules currently run with `useMocks = true` in each module's `api.js` until
 3. No "current user" endpoint exists in the documentation, so `{ userId, role, firstName, lastName }` is kept in `sessionStorage` for routing convenience only; PHP remains the sole authority via session cookies.
 4. Currency is not specified in the documentation, so `formatPrice()` in `frontend/src/shared/format.js` displays two decimal digits without a currency symbol.
 5. `Profile.jsx` uses the `/uploads` Vite proxy (`/OrderProcessingSystem/uploads/...`) for `Users.ProfileImage` files saved under `uploads/users/`.
+6. **Book cover image (Person 2):** add a nullable cover column/path for books, accept an optional `cover` file upload via `multipart/form-data` (`FormData`) on create/update (JPEG/PNG/WebP, max 2 MB; keep the existing cover when omitted on edit), and return `coverUrl` (`string | null`) in every book response (catalog list/search, book details, cart items, and order items).

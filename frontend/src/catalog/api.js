@@ -51,17 +51,37 @@ export async function getBookByIsbn(isbn) {
   return api(`${ENDPOINTS.getBook}?isbn=${encodeURIComponent(isbn)}`)
 }
 
-export async function saveBook(book, isEdit = false) {
+function unpackBookPayload(input) {
+  if (!(input instanceof FormData)) return input
+  const authors = input.getAll('authors').map((a) => String(a))
+  return {
+    isbn: String(input.get('isbn') || ''),
+    title: String(input.get('title') || ''),
+    publisherId: String(input.get('publisherId') || ''),
+    publicationYear: String(input.get('publicationYear') || ''),
+    price: String(input.get('price') || ''),
+    category: String(input.get('category') || 'Science'),
+    stockQuantity: String(input.get('stockQuantity') || '0'),
+    threshold: String(input.get('threshold') || '0'),
+    authors,
+  }
+}
+
+export async function saveBook(payload, isEdit = false) {
   if (useMocks) {
     await delay()
+    const book = unpackBookPayload(payload)
     const stock = Number(book.stockQuantity)
     const threshold = Number(book.threshold)
     const price = Number(book.price)
     if (stock < 0) throw new Error('Stock quantity cannot be negative.')
     if (!(price > 0)) throw new Error('Price must be greater than zero.')
     const pub = mockPublishers.find((p) => String(p.publisherId) === String(book.publisherId))
+    const isbn = book.isbn.trim()
+    const idx = mockBooks.findIndex((b) => b.isbn === isbn)
+    const prev = idx !== -1 ? mockBooks[idx] : null
     const entry = {
-      isbn: book.isbn.trim(),
+      isbn,
       title: book.title.trim(),
       publisherId: Number(book.publisherId),
       publisherName: pub?.publisherName || '',
@@ -70,12 +90,11 @@ export async function saveBook(book, isEdit = false) {
       category: book.category,
       stockQuantity: stock,
       threshold,
-      authors: book.authors.filter((a) => a.trim()),
+      authors: book.authors.map((a) => a.trim()).filter(Boolean),
+      coverUrl: isEdit ? (prev?.coverUrl ?? null) : null,
     }
-    const idx = mockBooks.findIndex((b) => b.isbn === entry.isbn)
     if (isEdit) {
       if (idx === -1) throw new Error('Book not found.')
-      const prev = mockBooks[idx]
       if (prev.stockQuantity > prev.threshold && entry.stockQuantity < entry.threshold) {
         mockPublisherOrders.unshift({
           publisherOrderId: Date.now(),
@@ -93,7 +112,7 @@ export async function saveBook(book, isEdit = false) {
     }
     return { ...entry }
   }
-  return api(isEdit ? ENDPOINTS.updateBook : ENDPOINTS.createBook, book)
+  return api(isEdit ? ENDPOINTS.updateBook : ENDPOINTS.createBook, payload)
 }
 
 export async function listPublishers() {

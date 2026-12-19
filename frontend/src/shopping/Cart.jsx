@@ -80,7 +80,7 @@ export function Cart() {
                 <div className="obs-cart-item__inner">
                   <div className="obs-cart-row">
                     <div className="obs-cart-row__cover">
-                      <BookCover title={item.title} category={item.category || 'Science'} />
+                      <BookCover title={item.title} category={item.category || 'Science'} coverUrl={item.coverUrl || null} compact />
                     </div>
                     <div className="obs-cart-row__info">
                       <div className="obs-cart-row__title font-display">{item.title}</div>

@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { getCategoryMeta } from './categories'
 import { CoverMark } from './coverMarks'
 import './BookCover.css'
@@ -17,16 +18,35 @@ export function BookCover({
   title,
   author = '',
   category = 'Science',
+  coverUrl = null,
   compact = false,
   outOfStock = false,
   className = '',
+  onCoverLoad,
+  onCoverError,
 }) {
+  const [loadedUrl, setLoadedUrl] = useState('')
+  const [failedUrl, setFailedUrl] = useState('')
   const meta = getCategoryMeta(category)
   const j = meta.jacket
+  const url = typeof coverUrl === 'string' && coverUrl.trim() ? coverUrl.trim() : ''
+  const showImg = Boolean(url) && failedUrl !== url
+  const isLoaded = showImg && loadedUrl === url
+
+  const handleLoad = () => {
+    setLoadedUrl(url)
+    onCoverLoad?.(url)
+  }
+
+  const handleError = () => {
+    setFailedUrl(url)
+    setLoadedUrl('')
+    onCoverError?.(url)
+  }
 
   return (
     <div
-      className={`obs-cover ${compact ? 'obs-cover--compact' : ''} ${outOfStock ? 'is-out' : ''} ${className}`.trim()}
+      className={`obs-cover ${compact ? 'obs-cover--compact' : ''} ${isLoaded ? 'has-cover' : ''} ${outOfStock ? 'is-out' : ''} ${className}`.trim()}
       style={{
         '--cover-field': j.field,
         '--cover-ink': j.ink,
@@ -41,14 +61,28 @@ export function BookCover({
       <svg className="obs-cover__grain" aria-hidden="true">
         <rect width="100%" height="100%" filter="url(#obs-paper-grain)" />
       </svg>
-      <span className="obs-cover__vignette" />
-      <span className="obs-cover__crease" />
       {!compact && (
         <div className="obs-cover__type">
           <div className="obs-cover__title font-display">{title}</div>
           {author && <div className="obs-cover__author">{author}</div>}
         </div>
       )}
+      {showImg && (
+        <img
+          src={url}
+          alt={title}
+          width={200}
+          height={300}
+          loading="lazy"
+          decoding="async"
+          className={`obs-cover__img ${isLoaded ? 'is-loaded' : ''}`}
+          onLoad={handleLoad}
+          onError={handleError}
+        />
+      )}
+      <span className="obs-cover__vignette" />
+      <span className="obs-cover__sheen" />
+      <span className="obs-cover__crease" />
     </div>
   )
 }

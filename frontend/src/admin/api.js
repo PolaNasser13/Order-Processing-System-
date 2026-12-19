@@ -43,7 +43,17 @@ export async function getAdminOrderDetail(orderId) {
     await delay()
     const found = mockAdminOrders.find((o) => String(o.orderId) === String(orderId))
     if (!found) throw new Error('Order not found.')
-    return { ...found, items: found.items.map((i) => ({ ...i })) }
+    return {
+      ...found,
+      items: found.items.map((i) => {
+        const live = mockBooks.find((b) => b.isbn === i.isbn)
+        return {
+          ...i,
+          category: live?.category || i.category || 'Science',
+          coverUrl: live?.coverUrl ?? i.coverUrl ?? null,
+        }
+      }),
+    }
   }
   return api(`${ENDPOINTS.orderDetail}?orderId=${encodeURIComponent(orderId)}`)
 }

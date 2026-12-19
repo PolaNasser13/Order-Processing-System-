@@ -1,3 +1,4 @@
+import { BookCover } from './BookCover'
 import { formatPrice } from './format'
 import './OrderLines.css'
 
@@ -18,7 +19,19 @@ export function OrderLines({ items = [], totalAmount = 0 }) {
           {items.map((item) => (
             <tr key={item.isbn}>
               <td className="font-mono-data">{item.isbn}</td>
-              <td>{item.title}</td>
+              <td>
+                <div className="obs-order-line">
+                  <div className="obs-order-line__cover">
+                    <BookCover
+                      title={item.title}
+                      category={item.category || 'Science'}
+                      coverUrl={item.coverUrl || null}
+                      compact
+                    />
+                  </div>
+                  <span className="obs-order-line__title">{item.title}</span>
+                </div>
+              </td>
               <td className="num">{item.quantity}</td>
               <td className="num font-mono-data">{formatPrice(item.unitPrice)}</td>
               <td className="num font-mono-data">{formatPrice(item.lineTotal)}</td>

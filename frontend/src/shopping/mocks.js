@@ -87,7 +87,7 @@ export function runMockCheckout(cardNumber, expiry) {
     if (prevStock > book.threshold && book.stockQuantity < book.threshold) {
       mockPublisherOrders.unshift({ publisherOrderId: Date.now(), isbn: book.isbn, quantity: 10, orderDate: new Date().toISOString().slice(0, 19).replace('T', ' '), status: 'Pending', confirmedAt: null })
     }
-    return { isbn: book.isbn, title: book.title, quantity: item.quantity, unitPrice: book.price, lineTotal: Number((book.price * item.quantity).toFixed(2)) }
+    return { isbn: book.isbn, title: book.title, category: book.category, coverUrl: book.coverUrl ?? null, quantity: item.quantity, unitPrice: book.price, lineTotal: Number((book.price * item.quantity).toFixed(2)) }
   })
   const totalAmount = Number(orderItems.reduce((s, i) => s + i.lineTotal, 0).toFixed(2))
   const client = readMockClientProfile()

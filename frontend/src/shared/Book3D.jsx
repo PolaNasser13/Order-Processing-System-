@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { BookCover } from './BookCover'
 import { getCategoryMeta } from './categories'
 import { SpineTinyMark } from './coverMarks'
@@ -19,18 +19,35 @@ function canTilt(event) {
   return true
 }
 
+function cssUrl(url) {
+  return url.replace(/\\/g, '\\\\').replace(/"/g, '\\"')
+}
+
 export function Book3D({
   isbn = '',
   title,
   author = '',
   category = 'Science',
+  coverUrl = null,
   outOfStock = false,
   className = '',
 }) {
   const rootRef = useRef(null)
+  const [loadedUrl, setLoadedUrl] = useState('')
   const meta = getCategoryMeta(category)
   const j = meta.jacket
   const thickness = isbnThickness(isbn || title)
+  const url = typeof coverUrl === 'string' && coverUrl.trim() ? coverUrl.trim() : ''
+  const hasCover = Boolean(url) && loadedUrl === url
+
+  const spineStyle = hasCover
+    ? {
+      backgroundImage: `linear-gradient(180deg, rgba(0, 0, 0, 0.34) 0%, rgba(0, 0, 0, 0.38) 100%), url("${cssUrl(url)}")`,
+      backgroundPosition: 'left center',
+      backgroundSize: '100% 100%, 2500% 100%',
+      backgroundRepeat: 'no-repeat',
+    }
+    : undefined
 
   const handlePointerMove = (e) => {
     const el = rootRef.current
@@ -65,14 +82,23 @@ export function Book3D({
     >
       <span className="obs-book3d__shadow" />
       <div className="obs-book3d__body">
-        <div className="obs-book3d__spine">
-          <SpineTinyMark category={category} color={j.text} />
+        <div className={`obs-book3d__spine ${hasCover ? 'has-cover' : ''}`} style={spineStyle}>
+          {!hasCover && <SpineTinyMark category={category} color={j.text} />}
           <span className="obs-book3d__spine-title font-display">{title}</span>
         </div>
         <div className="obs-book3d__pages" />
         <div className="obs-book3d__top" />
+        <div className="obs-book3d__bottom" />
         <div className="obs-book3d__front">
-          <BookCover title={title} author={author} category={category} outOfStock={outOfStock} />
+          <BookCover
+            title={title}
+            author={author}
+            category={category}
+            coverUrl={url || null}
+            outOfStock={outOfStock}
+            onCoverLoad={(loaded) => setLoadedUrl(loaded)}
+            onCoverError={() => setLoadedUrl('')}
+          />
           <span className="obs-book3d__light" />
         </div>
       </div>

@@ -1,36 +1,22 @@
 <?php
 require __DIR__ . '/../../core/bootstrap.php';
+require __DIR__ . '/../../queries/cart.php';
 require __DIR__ . '/../../queries/orders.php';
-
-function parseOrderId($value)
-{
-    if (is_int($value)) {
-        return ($value >= 1 && $value <= 4294967295) ? $value : null;
-    }
-
-    if (is_string($value) && preg_match('/\A[1-9][0-9]*\z/', $value)) {
-        if (strlen($value) > 10) {
-            return null;
-        }
-        $intValue = (int) $value;
-        if ((string) $intValue !== $value) {
-            return null;
-        }
-        return ($intValue >= 1 && $intValue <= 4294967295) ? $intValue : null;
-    }
-
-    return null;
-}
 
 requireMethod('GET');
 $userId = requireClient();
 
-if (array_key_exists('orderId', $_GET)) {
-    $orderId = parseOrderId($_GET['orderId']);
-    if ($orderId === null) {
-        fail('Order ID must be a positive integer', 400);
-    }
+$role = getCartUserRole($userId);
+if ($role === false) {
+    logoutSession();
+    fail('Please sign in first', 401);
+}
+if ($role !== 'Client') {
+    fail('Clients only', 403);
+}
 
+if (array_key_exists('orderId', $_GET)) {
+    $orderId = cleanInt($_GET['orderId'], 'Order ID', 1, 4294967295);
     $order = getClientOrder($orderId, $userId);
     if (!$order) {
         fail('Order not found', 404);
@@ -40,41 +26,41 @@ if (array_key_exists('orderId', $_GET)) {
     $orders = getClientOrders($userId);
 }
 
-$result = [];
-
+$orderIds = [];
 foreach ($orders as $order) {
+    $orderIds[] = (int) $order['OrderID'];
+}
+$itemsByOrder = getItemsForOrders($orderIds);
+
+$result = [];
+foreach ($orders as $order) {
+    $id = (int) $order['OrderID'];
     $items = [];
-    $totalAmount = 0;
+    $totalCents = 0;
 
-    foreach (getClientOrderItems($order['OrderID']) as $row) {
-        $unitPrice = (float) $row['UnitPrice'];
+    foreach ($itemsByOrder[$id] ?? [] as $row) {
+        $unitCents = toCents($row['UnitPrice']);
         $quantity = (int) $row['Quantity'];
-        $lineTotal = $unitPrice * $quantity;
-
-        $totalAmount = $totalAmount + $lineTotal;
-
-        $coverUrl = null;
-        if ($row['CoverImage']) {
-            $coverUrl = '/uploads/' . $row['CoverImage'];
-        }
+        $lineCents = $unitCents * $quantity;
+        $totalCents += $lineCents;
 
         $items[] = [
             'isbn' => $row['ISBN'],
             'title' => $row['Title'],
             'category' => $row['Category'],
-            'coverUrl' => $coverUrl,
+            'coverUrl' => bookCoverUrl($row['CoverImage']),
             'quantity' => $quantity,
-            'unitPrice' => $unitPrice,
-            'lineTotal' => round($lineTotal, 2),
+            'unitPrice' => fromCents($unitCents),
+            'lineTotal' => fromCents($lineCents),
         ];
     }
 
     $result[] = [
-        'orderId' => (int) $order['OrderID'],
+        'orderId' => $id,
         'customerId' => (int) $userId,
         'orderDate' => $order['OrderDate'],
         'shippingAddress' => $order['ShippingAddress'],
-        'totalAmount' => round($totalAmount, 2),
+        'totalAmount' => fromCents($totalCents),
         'items' => $items,
     ];
 }

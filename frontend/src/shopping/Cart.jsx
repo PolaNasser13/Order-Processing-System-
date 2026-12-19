@@ -1,11 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { BookCover } from '../shared/BookCover'
 import { Button } from '../shared/Button'
 import { DataState } from '../shared/DataState'
 import { formatPrice } from '../shared/format'
 import { Icon } from '../shared/Icon'
-import { prefersReducedMotion } from '../shared/motion'
 import { PageHeader } from '../shared/PageHeader'
 import { useToast } from '../shared/Toast'
 import { validateCartQuantity } from '../shared/validation'
@@ -21,9 +20,6 @@ export function Cart() {
   const [removingIsbn, setRemovingIsbn] = useState('')
   const [qtyErrors, setQtyErrors] = useState({})
   const [reloadTick, setReloadTick] = useState(0)
-  const removeTimerRef = useRef(0)
-
-  useEffect(() => () => window.clearTimeout(removeTimerRef.current), [])
 
   useEffect(() => {
     let active = true
@@ -49,26 +45,17 @@ export function Cart() {
     }
   }
 
-  const removeItem = (isbn) => {
+  const removeItem = async (isbn) => {
     setRemovingIsbn(isbn)
-    const off = prefersReducedMotion()
-    const run = async () => {
-      try {
-        const next = await removeCartItem({ isbn })
-        setCart(next)
-        showToast('Item removed from cart.')
-      } catch (err) {
-        showToast(err.message, 'error')
-      } finally {
-        setRemovingIsbn('')
-      }
+    try {
+      const next = await removeCartItem({ isbn })
+      setCart(next)
+      showToast('Item removed from cart.')
+    } catch (err) {
+      showToast(err.message, 'error')
+    } finally {
+      setRemovingIsbn('')
     }
-    window.clearTimeout(removeTimerRef.current)
-    if (off) {
-      run()
-      return
-    }
-    removeTimerRef.current = window.setTimeout(run, 200)
   }
 
   return (

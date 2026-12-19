@@ -42,5 +42,5 @@ export function useHintFlash(durationMs = 1800) {
     return display
   }, [flash])
 
-  return { hints, flash, sanitizeEvent }
+  return { hints, sanitizeEvent }
 }

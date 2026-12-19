@@ -1,25 +1,4 @@
 <?php
-function parseCartInt($value, $min, $max)
-{
-    if (is_int($value)) {
-        return ($value >= $min && $value <= $max) ? $value : null;
-    }
-
-    if (is_string($value) && preg_match('/\A[1-9][0-9]*\z/', $value)) {
-        $maxStr = (string) $max;
-        if (strlen($value) > strlen($maxStr)) {
-            return null;
-        }
-        $intValue = (int) $value;
-        if ((string) $intValue !== $value) {
-            return null;
-        }
-        return ($intValue >= $min && $intValue <= $max) ? $intValue : null;
-    }
-
-    return null;
-}
-
 function getCartUserRole($userId)
 {
     $sql = 'SELECT Users.Role
@@ -39,7 +18,7 @@ function createCartIfMissing($userId)
     try {
         $stmt->execute([$userId]);
     } catch (PDOException $e) {
-        $driverCode = $e->errorInfo[1] ?? null;
+        $driverCode = (int) ($e->errorInfo[1] ?? 0);
         if ($e->getCode() === '23000' && $driverCode === 1062) {
             return;
         }
@@ -59,17 +38,17 @@ function findCartId($userId)
 
 function getCartId($userId)
 {
-    $validUserId = parseCartInt($userId, 1, 4294967295);
-    if ($validUserId === null) {
-        throw new RuntimeException('Invalid session user', 401);
+    $validUserId = toInt($userId);
+    if ($validUserId === null || $validUserId < 1) {
+        abort('Please sign in first', 401);
     }
 
     $role = getCartUserRole($validUserId);
     if ($role === false) {
-        throw new RuntimeException('User not found', 401);
+        abort('Please sign in first', 401);
     }
     if ($role !== 'Client') {
-        throw new RuntimeException('Clients only', 403);
+        abort('Clients only', 403);
     }
 
     $cartId = findCartId($validUserId);
@@ -80,10 +59,17 @@ function getCartId($userId)
     createCartIfMissing($validUserId);
     $cartId = findCartId($validUserId);
     if ($cartId <= 0) {
-        throw new RuntimeException('Unable to create cart', 500);
+        abort('Unable to create cart', 500);
     }
 
     return $cartId;
+}
+
+function lockCartRow($cartId)
+{
+    $stmt = db()->prepare('SELECT CartID FROM Carts WHERE CartID = ? FOR UPDATE');
+    $stmt->execute([$cartId]);
+    return $stmt->fetchColumn();
 }
 
 function getCartItems($cartId)
@@ -99,43 +85,104 @@ function getCartItems($cartId)
     return $stmt->fetchAll();
 }
 
-function getCartBook($isbn)
+function getCartLinesByIsbn($cartId)
 {
-    $sql = 'SELECT Books.ISBN, Books.Title, Books.Price, Books.StockQuantity
-            FROM Books
-            WHERE Books.ISBN = ?';
+    $sql = 'SELECT Cart_Items.ISBN, Cart_Items.Quantity
+            FROM Cart_Items
+            WHERE Cart_Items.CartID = ?
+            ORDER BY Cart_Items.ISBN ASC
+            FOR UPDATE';
     $stmt = db()->prepare($sql);
-    $stmt->execute([$isbn]);
-    return $stmt->fetch();
+    $stmt->execute([$cartId]);
+    return $stmt->fetchAll();
 }
 
-function getCartQuantity($cartId, $isbn)
+function getCartQuantityForUpdate($cartId, $isbn)
 {
     $sql = 'SELECT Cart_Items.Quantity
             FROM Cart_Items
             WHERE Cart_Items.CartID = ?
-              AND Cart_Items.ISBN = ?';
+              AND Cart_Items.ISBN = ?
+            FOR UPDATE';
     $stmt = db()->prepare($sql);
     $stmt->execute([$cartId, $isbn]);
     return (int) $stmt->fetchColumn();
 }
 
-function insertCartItem($cartId, $isbn, $quantity)
+function addCartItem($userId, $isbn, $quantity)
 {
-    $sql = 'INSERT INTO Cart_Items (CartID, ISBN, Quantity)
-            VALUES (?, ?, ?)';
-    $stmt = db()->prepare($sql);
-    $stmt->execute([$cartId, $isbn, $quantity]);
+    $cartId = getCartId($userId);
+    db()->beginTransaction();
+
+    try {
+        lockCartRow($cartId);
+
+        $bookStmt = db()->prepare('SELECT ISBN, StockQuantity FROM Books WHERE ISBN = ? FOR UPDATE');
+        $bookStmt->execute([$isbn]);
+        $book = $bookStmt->fetch();
+        if (!$book) {
+            abort('Book not found', 404);
+        }
+
+        $inCart = getCartQuantityForUpdate($cartId, $isbn);
+        $newQuantity = $inCart + $quantity;
+        if ($newQuantity > (int) $book['StockQuantity']) {
+            abort('Only ' . (int) $book['StockQuantity'] . ' in stock', 409);
+        }
+        if ($newQuantity > 100000) {
+            abort('Quantity must be between 1 and 100000.', 400);
+        }
+
+        $stmt = db()->prepare('INSERT INTO Cart_Items (CartID, ISBN, Quantity)
+                               VALUES (?, ?, ?)
+                               ON DUPLICATE KEY UPDATE Quantity = Quantity + VALUES(Quantity)');
+        $stmt->execute([$cartId, $isbn, $quantity]);
+
+        db()->commit();
+    } catch (Throwable $e) {
+        if (db()->inTransaction()) {
+            db()->rollBack();
+        }
+        throw $e;
+    }
 }
 
-function updateCartItemQuantity($cartId, $isbn, $quantity)
+function updateCartItem($userId, $isbn, $quantity)
 {
-    $sql = 'UPDATE Cart_Items
-            SET Quantity = ?
-            WHERE Cart_Items.CartID = ?
-              AND Cart_Items.ISBN = ?';
-    $stmt = db()->prepare($sql);
-    $stmt->execute([$quantity, $cartId, $isbn]);
+    $cartId = getCartId($userId);
+    db()->beginTransaction();
+
+    try {
+        lockCartRow($cartId);
+
+        $bookStmt = db()->prepare('SELECT ISBN, StockQuantity FROM Books WHERE ISBN = ? FOR UPDATE');
+        $bookStmt->execute([$isbn]);
+        $book = $bookStmt->fetch();
+        if (!$book) {
+            abort('Book not found', 404);
+        }
+
+        if (getCartQuantityForUpdate($cartId, $isbn) === 0) {
+            abort('This book is not in your cart', 404);
+        }
+
+        if ($quantity > (int) $book['StockQuantity']) {
+            abort('Only ' . (int) $book['StockQuantity'] . ' in stock', 409);
+        }
+
+        $stmt = db()->prepare('UPDATE Cart_Items
+                               SET Quantity = ?
+                               WHERE CartID = ?
+                                 AND ISBN = ?');
+        $stmt->execute([$quantity, $cartId, $isbn]);
+
+        db()->commit();
+    } catch (Throwable $e) {
+        if (db()->inTransaction()) {
+            db()->rollBack();
+        }
+        throw $e;
+    }
 }
 
 function deleteCartItem($cartId, $isbn)
@@ -157,5 +204,10 @@ function clearCart($cartId)
 
 function clearCartForUser($userId)
 {
-    clearCart(getCartId($userId));
+    $sql = 'DELETE Cart_Items
+            FROM Cart_Items
+            JOIN Carts ON Carts.CartID = Cart_Items.CartID
+            WHERE Carts.UserID = ?';
+    $stmt = db()->prepare($sql);
+    $stmt->execute([$userId]);
 }

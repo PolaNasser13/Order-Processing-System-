@@ -90,7 +90,7 @@ function valueNoisePolar(r, angle, rFreq, aPeriod) {
   return a + (b - a) * sy
 }
 
-export function clumpNoise(r, angle) {
+function clumpNoise(r, angle) {
   const n1 = valueNoisePolar(r, angle, 5, 6)
   const n2 = valueNoisePolar(r, angle, 11, 14)
   const n3 = valueNoisePolar(r, angle, 23, 28)

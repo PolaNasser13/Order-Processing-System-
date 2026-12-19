@@ -5,7 +5,7 @@ import { DataState } from '../shared/DataState'
 import { formatDate } from '../shared/format'
 import { OrderLines } from '../shared/OrderLines'
 import { PageHeader } from '../shared/PageHeader'
-import { getMyOrders } from './api'
+import { getMyOrder } from './api'
 
 export function OrderDetails() {
   const { orderId } = useParams()
@@ -16,10 +16,9 @@ export function OrderDetails() {
 
   useEffect(() => {
     let active = true
-    getMyOrders()
-      .then((list) => {
+    getMyOrder(orderId)
+      .then((found) => {
         if (!active) return
-        const found = list.find((o) => String(o.orderId) === String(orderId))
         if (!found) throw new Error('Order not found.')
         setOrder(found)
       })

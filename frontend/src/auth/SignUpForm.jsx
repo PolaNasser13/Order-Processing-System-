@@ -143,10 +143,10 @@ export function SignUpForm({ accountType, onSuccess, onAdminPending, onSwitchMod
       <Field label="Username" icon="user" autoComplete="username" autoCapitalize="none" spellCheck={false} maxLength={LIMITS.usernameMax} {...f('username')} />
       <div className="row g-2">
         <div className="col-sm-6">
-          <Field label="E-mail" type="email" icon="mail" autoComplete="email" autoCapitalize="none" spellCheck={false} maxLength={LIMITS.emailMax} {...f('email')} />
+          <Field label="E-mail" className="obs-auth__pair-field" type="email" icon="mail" autoComplete="email" autoCapitalize="none" spellCheck={false} maxLength={LIMITS.emailMax} {...f('email')} />
         </div>
         <div className="col-sm-6">
-          <Field label="Phone" type="tel" inputMode="numeric" icon="phone" autoComplete="tel" maxLength={LIMITS.phoneMax} {...f('phone')} />
+          <Field label="Phone" className="obs-auth__pair-field" type="tel" inputMode="numeric" icon="phone" autoComplete="tel" maxLength={LIMITS.phoneMax} {...f('phone')} />
         </div>
       </div>
       <Field

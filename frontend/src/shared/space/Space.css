@@ -11,7 +11,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse at 50% 45%, transparent 48%, rgba(4, 7, 16, 0.46) 100%);
+  background: radial-gradient(ellipse at 44% 48%, transparent 46%, rgba(4, 6, 16, 0.62) 100%);
   pointer-events: none;
 }
 

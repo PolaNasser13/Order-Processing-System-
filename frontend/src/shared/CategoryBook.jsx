@@ -1,4 +1,5 @@
 import './CategoryBook.css'
+import './CategoryBookMaterials.css'
 
 const BOOK_SPECS = {
   Science: { w: 120, h: 176, d: 26, accent: '#5CD6E6', bg: '#0E2A33', labelSz: 16, delay: '0s' },
@@ -65,7 +66,7 @@ function BookEmblem({ category }) {
   )
 }
 
-export function CategoryBook({ category }) {
+export function CategoryBook({ category, index = 0 }) {
   const spec = BOOK_SPECS[category] || BOOK_SPECS.Science
   const mod = category.toLowerCase()
   const style = {
@@ -76,10 +77,12 @@ export function CategoryBook({ category }) {
     '--cb-bg': spec.bg,
     '--cb-label-sz': `${spec.labelSz}px`,
     '--cb-delay': spec.delay,
+    '--cb-enter-delay': `${index * 60}ms`,
   }
 
   return (
     <div className={`cb-book cb-book--${mod}`} style={style} role="img" aria-label={`${category} books`}>
+      <span className="cb-book__glow" aria-hidden="true" />
       <span className="cb-book__shadow" aria-hidden="true" />
       <div className="cb-book__lift" aria-hidden="true">
         <div className="cb-book__3d">
@@ -91,6 +94,7 @@ export function CategoryBook({ category }) {
           <div className="cb-face cb-face--top" />
           {category === 'Religion' && <span className="cb-ribbon" />}
           <div className="cb-face cb-face--front">
+            <span className="cb-grain" />
             <span className="cb-led" />
             <span className="cb-frame" />
             {category === 'History' && (
@@ -106,6 +110,7 @@ export function CategoryBook({ category }) {
           </div>
         </div>
       </div>
+      <span className="cb-book__caption" aria-hidden="true">{category}</span>
     </div>
   )
 }

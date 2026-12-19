@@ -11,6 +11,21 @@ import { SignUpForm } from './SignUpForm'
 import './AuthStage.css'
 import './AuthCard.css'
 
+const DUST_MOTES = [
+  { left: '6%', size: 2, drift: '14px', rise: '92px', dur: '11s', delay: '-1s' },
+  { left: '14%', size: 1.5, drift: '-10px', rise: '116px', dur: '13s', delay: '-4s' },
+  { left: '22%', size: 2, drift: '8px', rise: '84px', dur: '10s', delay: '-7s' },
+  { left: '31%', size: 2.5, drift: '-12px', rise: '128px', dur: '14s', delay: '-2s' },
+  { left: '39%', size: 1.5, drift: '16px', rise: '104px', dur: '12s', delay: '-9s' },
+  { left: '47%', size: 2, drift: '-8px', rise: '136px', dur: '15s', delay: '-5s' },
+  { left: '54%', size: 1.5, drift: '12px', rise: '96px', dur: '11.5s', delay: '-3s' },
+  { left: '63%', size: 2, drift: '-14px', rise: '118px', dur: '13.5s', delay: '-8s' },
+  { left: '72%', size: 2.5, drift: '10px', rise: '110px', dur: '12.5s', delay: '-6s' },
+  { left: '80%', size: 1.5, drift: '-11px', rise: '88px', dur: '10.5s', delay: '-0.5s' },
+  { left: '87%', size: 2, drift: '9px', rise: '122px', dur: '14.5s', delay: '-10s' },
+  { left: '94%', size: 1.5, drift: '-9px', rise: '100px', dur: '12s', delay: '-4.5s' },
+]
+
 export function AuthPage() {
   const { user, signIn } = useSession()
   const navigate = useNavigate()
@@ -56,9 +71,26 @@ export function AuthPage() {
       </header>
 
       <div className="obs-auth__shelf-wrap">
+        <div className="obs-auth__motes" aria-hidden="true">
+          {DUST_MOTES.map((m, i) => (
+            <span
+              key={i}
+              className="obs-auth__mote"
+              style={{
+                left: m.left,
+                width: `${m.size}px`,
+                height: `${m.size}px`,
+                '--m-drift': m.drift,
+                '--m-rise': m.rise,
+                '--m-dur': m.dur,
+                '--m-delay': m.delay,
+              }}
+            />
+          ))}
+        </div>
         <div className="obs-auth__shelf" aria-label="Book categories">
-          {CATEGORY_LIST.map((category) => (
-            <CategoryBook key={category} category={category} />
+          {CATEGORY_LIST.map((category, idx) => (
+            <CategoryBook key={category} category={category} index={idx} />
           ))}
         </div>
         <div className="obs-auth__shelf-line" aria-hidden="true" />

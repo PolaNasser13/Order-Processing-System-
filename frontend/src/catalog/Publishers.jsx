@@ -20,7 +20,7 @@ import { listPublishers, savePublisher } from './api'
 
 const EMPTY_PUB = { publisherId: null, publisherName: '', address: '', phone: '' }
 const checkPub = (k, v) => {
-  if (k === 'publisherName') return validateText(v, 'Publisher name', { max: LIMITS.textMax })
+  if (k === 'publisherName') return validateText(v, 'Publisher name', { max: LIMITS.publisherNameMax })
   if (k === 'address') return validateAddress(v)
   if (k === 'phone') return validatePhone(v)
   return ''
@@ -57,7 +57,7 @@ export function Publishers() {
   }
 
   const onField = (k) => (e) => {
-    const san = k === 'phone' ? (v) => sanitizeDigits(v, LIMITS.phoneMax) : (v) => sanitizeText(v, k === 'address' ? LIMITS.addressMax : LIMITS.textMax)
+    const san = k === 'phone' ? (v) => sanitizeDigits(v, LIMITS.phoneMax) : (v) => sanitizeText(v, k === 'address' ? LIMITS.addressMax : LIMITS.publisherNameMax)
     const next = sanitizeEvent(k, e, san)
     setEditing((p) => ({ ...p, [k]: next }))
     if (touched[k]) setErrors((p) => ({ ...p, [k]: checkPub(k, next) }))
@@ -156,7 +156,7 @@ export function Publishers() {
       >
         {editing && (
           <form ref={formRef} onSubmit={handleSave} className="d-flex flex-column gap-2" noValidate>
-            <Field label="Name" maxLength={LIMITS.textMax} required value={editing.publisherName} onChange={onField('publisherName')} onBlur={onBlur('publisherName')} error={errors.publisherName} hint={hints.publisherName} />
+            <Field label="Name" maxLength={LIMITS.publisherNameMax} required value={editing.publisherName} onChange={onField('publisherName')} onBlur={onBlur('publisherName')} error={errors.publisherName} hint={hints.publisherName} />
             <Field label="Address" maxLength={LIMITS.addressMax} required value={editing.address} onChange={onField('address')} onBlur={onBlur('address')} error={errors.address} hint={hints.address} />
             <Field label="Phone" type="tel" inputMode="numeric" maxLength={LIMITS.phoneMax} required value={editing.phone} onChange={onField('phone')} onBlur={onBlur('phone')} error={errors.phone} hint={hints.phone} />
             {formError && <div className="obs-alert obs-alert--error" role="alert">{formError}</div>}

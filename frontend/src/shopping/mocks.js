@@ -5,7 +5,7 @@ export function delay(ms = 300) {
   return new Promise((resolve) => setTimeout(resolve, ms))
 }
 
-export const CART_KEY = 'alexbook_mock_cart'
+const CART_KEY = 'alexbook_mock_cart'
 
 export const mockOrders = [
   {

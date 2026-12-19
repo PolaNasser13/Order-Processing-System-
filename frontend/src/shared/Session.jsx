@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { getCurrentUser } from '../auth/api'
 
 const STORAGE_KEY = 'alexbook_user'
 const SessionContext = createContext(null)
@@ -10,7 +11,13 @@ function readStoredUser() {
     if (!raw) return null
     const parsed = JSON.parse(raw)
     if (!parsed || !parsed.userId || !parsed.role) return null
-    return parsed
+    return {
+      userId: parsed.userId,
+      role: parsed.role,
+      firstName: parsed.firstName || '',
+      lastName: parsed.lastName || '',
+      profileImage: parsed.profileImage || '',
+    }
   } catch {
     return null
   }
@@ -26,6 +33,7 @@ function writeStoredUser(user) {
     role: user.role,
     firstName: user.firstName,
     lastName: user.lastName,
+    profileImage: user.profileImage || '',
   }
   window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(minimal))
 }
@@ -35,14 +43,15 @@ export function SessionProvider({ children }) {
   const navigate = useNavigate()
 
   const signIn = (nextUser) => {
-    writeStoredUser(nextUser)
-    setUser({
+    const normalized = {
       userId: nextUser.userId,
       role: nextUser.role,
       firstName: nextUser.firstName,
       lastName: nextUser.lastName,
       profileImage: nextUser.profileImage || '',
-    })
+    }
+    writeStoredUser(normalized)
+    setUser(normalized)
   }
 
   const updateUser = (patch) => {
@@ -62,9 +71,37 @@ export function SessionProvider({ children }) {
   }
 
   useEffect(() => {
+    let active = true
+    getCurrentUser()
+      .then((me) => {
+        if (!active) return
+        if (!me || !me.userId || !me.role) {
+          writeStoredUser(null)
+          setUser(null)
+          return
+        }
+        const normalized = {
+          userId: me.userId,
+          role: me.role,
+          firstName: me.firstName || '',
+          lastName: me.lastName || '',
+          profileImage: me.profileImage || '',
+        }
+        writeStoredUser(normalized)
+        setUser(normalized)
+      })
+      .catch(() => {})
+    return () => {
+      active = false
+    }
+  }, [])
+
+  useEffect(() => {
     const onExpired = () => {
       writeStoredUser(null)
       setUser(null)
+      window.dispatchEvent(new CustomEvent('user-signed-out'))
+      window.dispatchEvent(new CustomEvent('cart-changed', { detail: { count: 0 } }))
       navigate('/auth', { replace: true })
     }
     window.addEventListener('session-expired', onExpired)

@@ -53,7 +53,7 @@ export async function getBookByIsbn(isbn) {
 
 function unpackBookPayload(input) {
   if (!(input instanceof FormData)) return input
-  const authors = input.getAll('authors').map((a) => String(a))
+  const authors = input.getAll('authors[]').map((a) => String(a))
   return {
     isbn: String(input.get('isbn') || ''),
     title: String(input.get('title') || ''),

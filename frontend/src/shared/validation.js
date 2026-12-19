@@ -1,5 +1,5 @@
 export const LIMITS = {
-  emailMax: 254,
+  emailMax: 120,
   emailLocalMax: 64,
   passwordMin: 8,
   passwordMax: 64,
@@ -19,6 +19,7 @@ export const LIMITS = {
   addressMin: 5,
   addressMax: 200,
   textMax: 200,
+  publisherNameMax: 150,
   searchTextMax: 100,
   coverMaxMB: 2,
   imageTypes: ['image/jpeg', 'image/png', 'image/webp'],
@@ -266,7 +267,7 @@ export function validateImageFile(file, label = 'Image') {
   return ''
 }
 
-export function validateDate(raw, label = 'Date', { required = true } = {}) {
+function validateDate(raw, label = 'Date', { required = true } = {}) {
   const v = String(raw ?? '').trim()
   if (!v) return required ? `${label} is required.` : ''
   if (!RE_DATE.test(v)) return `Enter a valid ${label.toLowerCase()}.`

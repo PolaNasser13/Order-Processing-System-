@@ -42,12 +42,6 @@ export function AuthPage() {
   }
 
   const handleSuccess = (signedUser) => {
-    const off = document.documentElement.dataset.motion === 'off'
-    if (off) {
-      signIn(signedUser)
-      navigate('/books', { replace: true })
-      return
-    }
     setLeaving(true)
     window.clearTimeout(leaveTimerRef.current)
     leaveTimerRef.current = window.setTimeout(() => {

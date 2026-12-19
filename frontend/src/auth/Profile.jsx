@@ -50,6 +50,7 @@ export function Profile() {
   const { showToast } = useToast()
   const { hints, sanitizeEvent } = useHintFlash()
   const formRef = useRef(null)
+  const fileInputRef = useRef(null)
   const blobUrlRef = useRef('')
   const [form, setForm] = useState({ firstName: '', lastName: '', email: '', phone: '', shippingAddress: '', password: '' })
   const [touched, setTouched] = useState({})
@@ -165,6 +166,8 @@ export function Profile() {
       }
       const updated = await updateProfile(body, user?.role)
       updateUser({ firstName: updated.firstName, lastName: updated.lastName, profileImage: updated.profileImage || '' })
+      setImageFile(null)
+      if (fileInputRef.current) fileInputRef.current.value = ''
       setForm((prev) => ({ ...prev, password: '' }))
       setTouched({})
       showToast('Profile updated.')
@@ -190,7 +193,7 @@ export function Profile() {
             )}
             <div className="obs-profile__file">
               <label htmlFor="profile-image" className="obs-field__label">Profile image (optional)</label>
-              <input id="profile-image" type="file" accept="image/jpeg,image/png,image/webp" className="obs-profile__input" aria-invalid={imageError ? 'true' : 'false'} aria-describedby="profile-image-msg" onChange={onFileChange} />
+              <input ref={fileInputRef} id="profile-image" type="file" accept="image/jpeg,image/png,image/webp" className="obs-profile__input" aria-invalid={imageError ? 'true' : 'false'} aria-describedby="profile-image-msg" onChange={onFileChange} />
               <div id="profile-image-msg" className={imageError ? 'obs-field__error' : 'obs-field__hint'} aria-live="polite">{imageError}</div>
             </div>
           </div>

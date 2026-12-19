@@ -1,4 +1,4 @@
-import { CATEGORIES } from './mocks'
+import { CATEGORIES } from '../shared/categories'
 import {
   LIMITS,
   collapseSpaces,

@@ -110,7 +110,7 @@ export const mockAdminOrders = [
     customerName: 'Khaled Mansour',
     orderDate: '2026-11-22 10:10:00',
     shippingAddress: '31 Smouha Gardens, Cairo',
-    totalAmount: 68.00,
+    totalAmount: 80.00,
     items: [
       { isbn: '9780345539434', title: 'Cosmos', category: 'Science', quantity: 2, unitPrice: 28.00, lineTotal: 56.00 },
       { isbn: '9780140449082', title: 'The Histories', category: 'History', quantity: 1, unitPrice: 24.00, lineTotal: 24.00 },

@@ -8,7 +8,8 @@ import { useSession } from '../shared/Session'
 import { AdminRequestStatus } from './AdminRequestStatus'
 import { SignInForm } from './SignInForm'
 import { SignUpForm } from './SignUpForm'
-import './AuthPage.css'
+import './AuthStage.css'
+import './AuthCard.css'
 
 export function AuthPage() {
   const { user, signIn } = useSession()
@@ -65,7 +66,7 @@ export function AuthPage() {
 
       <div className="obs-auth__panel-wrap">
         <section className={`obs-auth__card ${leaving ? 'is-leaving' : ''}`} aria-label={heading}>
-          <div className="obs-auth__spectrum" aria-hidden="true" />
+          <span className="obs-auth__ribbon" aria-hidden="true" />
           <h1 className="obs-auth__title font-display">{heading}</h1>
 
           <div className="obs-seg obs-seg--pill" role="tablist" aria-label="Authentication mode">

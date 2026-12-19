@@ -1,0 +1,319 @@
+@property --edge-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes obs-edge-spin {
+  to { --edge-angle: 360deg; }
+}
+
+@keyframes obs-auth-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.obs-auth__card {
+  --auth-bg: linear-gradient(160deg, #1D1240 0%, #150E32 55%, #1A0F36 100%);
+  --auth-line: #3B2A72;
+  --auth-field-bg: #120B2B;
+  --auth-field-border: #3A2B6E;
+  --auth-focus-border: #B79CFF;
+  --auth-focus-ring: rgba(167, 139, 255, 0.28);
+  --auth-text: #EEE9FF;
+  --auth-muted: #B7ADDB;
+  --auth-placeholder: #8C80BA;
+  --auth-seg-bg: #2A1B5C;
+  --auth-seg-border: #6B52C8;
+  --auth-btn-bg: linear-gradient(135deg, #7C9BFF, #A47DFF);
+  --auth-btn-text: #0D0820;
+
+  position: relative;
+  width: min(480px, calc(100vw - 32px));
+  background: var(--auth-bg);
+  border: 1.5px solid var(--auth-line);
+  border-radius: 16px;
+  padding: 36px 28px;
+  color: var(--auth-text);
+  box-shadow: 0 28px 64px rgba(5, 3, 18, 0.72), 0 0 0 1px rgba(183, 156, 255, 0.06);
+  animation: obs-auth-card-in var(--dur-slow) var(--ease-out) both;
+  transition: opacity var(--dur-base) var(--ease-in-out), transform var(--dur-base) var(--ease-in-out);
+}
+
+@supports (background: conic-gradient(from 0deg, #8B6BFF, #E873C6)) {
+  .obs-auth__card {
+    border-color: transparent;
+    background:
+      var(--auth-bg) padding-box,
+      conic-gradient(
+        from var(--edge-angle, 0deg),
+        #8B6BFF 0deg,
+        #E873C6 118deg,
+        #5CD6E6 238deg,
+        #8B6BFF 360deg
+      ) border-box;
+    animation: obs-auth-card-in var(--dur-slow) var(--ease-out) both,
+      obs-edge-spin 14s linear infinite;
+  }
+}
+
+.obs-auth__card.is-leaving {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+
+.obs-auth__ribbon {
+  position: absolute;
+  top: -2px;
+  right: 34px;
+  width: 22px;
+  height: 44px;
+  background: linear-gradient(180deg, #A47DFF 0%, #7C5CE6 62%, #5938B8 100%);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%);
+  box-shadow: 0 6px 14px rgba(7, 4, 22, 0.55);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.obs-auth__ribbon::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.22) 0%, transparent 38%, rgba(13, 8, 32, 0.26) 100%);
+}
+
+.obs-auth__title {
+  font-size: 36px;
+  font-weight: 500;
+  line-height: 1.1;
+  color: var(--auth-text);
+  margin: 0 0 22px;
+  letter-spacing: -0.01em;
+}
+
+.obs-seg-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  margin: 18px 0;
+}
+
+.obs-seg-wrap__label {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--auth-muted);
+}
+
+.obs-seg {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 4px;
+  border-radius: 10px;
+  background-color: var(--auth-field-bg);
+  border: 1px solid var(--auth-field-border);
+}
+
+.obs-seg--pill {
+  border-radius: 999px;
+}
+
+.obs-seg--pill .obs-seg__thumb {
+  border-radius: 999px;
+}
+
+.obs-seg__thumb {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc(50% - 4px);
+  border-radius: 7px;
+  background-color: var(--auth-seg-bg);
+  border: 1px solid var(--auth-seg-border);
+  transition: transform var(--dur-base) var(--ease-out);
+  will-change: transform;
+}
+
+.obs-seg__thumb.is-right {
+  transform: translateX(100%);
+}
+
+.obs-seg__btn {
+  position: relative;
+  z-index: 1;
+  min-height: 46px;
+  border: none;
+  background: transparent;
+  color: var(--auth-muted);
+  font-size: 16px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  cursor: pointer;
+  transition: color var(--dur-fast) var(--ease-in-out);
+}
+
+.obs-seg__btn.is-active {
+  color: var(--auth-text);
+}
+
+.obs-auth__body {
+  animation: obs-fade-in var(--dur-base) var(--ease-out) both;
+}
+
+.obs-auth__card .obs-field__label {
+  color: var(--auth-text);
+  font-size: 14px;
+}
+
+.obs-auth__card .obs-field:focus-within .obs-field__label {
+  color: var(--auth-focus-border);
+}
+
+.obs-auth__card .obs-field__icon {
+  color: var(--auth-placeholder);
+  left: 16px;
+}
+
+.obs-auth__card .obs-field:focus-within .obs-field__icon {
+  color: var(--auth-focus-border);
+}
+
+.obs-auth__form .obs-field__control {
+  min-height: 54px;
+  border-radius: 10px;
+  background-color: var(--auth-field-bg);
+  border: 1px solid var(--auth-field-border);
+  color: var(--auth-text);
+  font-size: 16px;
+}
+
+.obs-auth__form .obs-field__control.has-icon {
+  padding-left: 44px;
+}
+
+.obs-auth__form .obs-field__control.has-end {
+  padding-right: 50px;
+}
+
+.obs-auth__form .obs-field__control::placeholder {
+  color: var(--auth-placeholder);
+}
+
+.obs-auth__form .obs-field__control:focus {
+  border-color: var(--auth-focus-border);
+  box-shadow: 0 0 0 3px var(--auth-focus-ring);
+}
+
+.obs-auth__eye {
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--auth-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: color var(--dur-fast) var(--ease-in-out), background-color var(--dur-fast) var(--ease-in-out);
+}
+
+.obs-auth__eye:hover {
+  color: var(--auth-text);
+  background: rgba(183, 156, 255, 0.12);
+}
+
+.obs-auth__submit.obs-btn--primary {
+  position: relative;
+  overflow: hidden;
+  min-height: 56px;
+  margin-top: 6px;
+  border: none;
+  border-radius: 10px;
+  background: var(--auth-btn-bg);
+  color: var(--auth-btn-text);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.obs-auth__submit.obs-btn--primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #8DA8FF, #B290FF);
+}
+
+.obs-auth__submit.obs-btn--primary::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(108deg, transparent 22%, rgba(255, 255, 255, 0.34) 50%, transparent 78%);
+  transform: translateX(-115%);
+  transition: transform 420ms var(--ease-out);
+  pointer-events: none;
+}
+
+.obs-auth__submit.obs-btn--primary:hover:not(:disabled)::after {
+  transform: translateX(115%);
+}
+
+.obs-auth__note,
+.obs-auth__switch {
+  margin: 0;
+  font-size: 15px;
+  color: var(--auth-muted);
+}
+
+.obs-auth__switch {
+  text-align: center;
+}
+
+.obs-auth__switch-link {
+  border: none;
+  background: transparent;
+  color: var(--auth-focus-border);
+  padding: 0;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.obs-auth__switch-link:hover {
+  color: var(--auth-text);
+  text-decoration: underline;
+}
+
+@media (min-width: 1000px) {
+  .obs-auth__card {
+    width: 100%;
+    padding: 40px 40px;
+  }
+
+  .obs-auth__title {
+    font-size: 40px;
+  }
+}
+
+@media (min-width: 1400px) {
+  .obs-auth__card {
+    padding: 46px 46px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .obs-auth__card {
+    animation-name: obs-auth-card-in;
+    animation-iteration-count: 1;
+  }
+}
+
+html[data-motion='off'] .obs-auth__card {
+  animation: none !important;
+}

@@ -1,0 +1,122 @@
+.obs-auth {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--s-5);
+  padding: calc(var(--galaxy-y, 24vh) + var(--galaxy-h, 200px) / 2 + 12px) 12px 76px;
+}
+
+.obs-auth__brand-bar {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  z-index: 3;
+}
+
+.obs-auth__logo {
+  color: var(--blue);
+  flex-shrink: 0;
+}
+
+.obs-auth__brand {
+  font-size: 1.5rem;
+  font-weight: 500;
+  color: var(--text-1);
+  line-height: 1;
+}
+
+.obs-auth__shelf-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  z-index: 2;
+}
+
+.obs-auth__shelf {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: var(--book-gap, 8px);
+  padding-bottom: 14px;
+}
+
+.obs-auth__shelf-line {
+  width: calc(100% + 28px);
+  max-width: calc(100vw - 24px);
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(124, 155, 255, 0.36) 16%,
+    rgba(183, 156, 255, 0.5) 50%,
+    rgba(124, 155, 255, 0.36) 84%,
+    transparent 100%
+  );
+  box-shadow: 0 0 14px rgba(138, 128, 255, 0.28);
+}
+
+.obs-auth__panel-wrap {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+@media (min-width: 1000px) {
+  .obs-auth {
+    display: block;
+    padding: 0;
+    overflow-x: clip;
+  }
+
+  .obs-auth__brand-bar {
+    top: 28px;
+    left: 32px;
+    gap: var(--s-3);
+  }
+
+  .obs-auth__shelf-wrap {
+    position: absolute;
+    left: var(--galaxy-x, 33vw);
+    top: var(--shelf-top, 56vh);
+    max-width: none;
+    transform: translateX(-50%);
+  }
+
+  .obs-auth__shelf {
+    gap: var(--book-gap, 22px);
+    padding-bottom: 18px;
+  }
+
+  .obs-auth__shelf-line {
+    width: calc(100% + 52px);
+    max-width: none;
+  }
+
+  .obs-auth__panel-wrap {
+    position: fixed;
+    top: 0;
+    right: var(--auth-card-right, 6vw);
+    bottom: 0;
+    width: var(--auth-card-w, clamp(440px, 28.5vw, 560px));
+    align-items: safe center;
+    padding: var(--s-5) 0;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+
+  .obs-auth__panel-wrap::-webkit-scrollbar {
+    display: none;
+  }
+}

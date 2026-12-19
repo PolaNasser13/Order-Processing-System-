@@ -3,7 +3,6 @@ import { delay, mockAdminRequests, mockProfiles, readMockClientProfile, writeMoc
 
 const useMocks = true
 
-// pending owner confirmation
 const ENDPOINTS = {
   signIn: '/api/auth/login.php',
   signUp: '/api/auth/register.php',
@@ -22,7 +21,6 @@ export async function signInUser({ accountType, username, password }) {
     if (!username.trim() || !password) {
       throw new Error('Enter your username and password.')
     }
-    // temporary mock sign-in accepting any credentials until Person 1 connects PHP
     if (accountType === 'Client') {
       writeMockClientProfile(null)
       return { ...mockProfiles.Client }

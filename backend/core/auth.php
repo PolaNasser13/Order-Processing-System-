@@ -1,7 +1,4 @@
 <?php
-// session set by Person 1 at sign in: $_SESSION['userId'] and $_SESSION['role'] ('Admin' or 'Client')
-// every function returns the logged in user id
-
 function requireLogin()
 {
     if (empty($_SESSION['userId'])) {

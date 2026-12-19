@@ -1,5 +1,4 @@
 <?php
-// every endpoint requires this file first
 ini_set('display_errors', 0);
 
 require_once __DIR__ . '/../config/database.php';

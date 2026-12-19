@@ -1,5 +1,5 @@
 <?php
 require __DIR__ . '/../core/bootstrap.php';
+require __DIR__ . '/../queries/system.php';
 
-db()->query('SELECT 1');
-ok(['status' => 'alive']);
+ok(dbPing());

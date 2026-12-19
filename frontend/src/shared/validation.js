@@ -9,7 +9,8 @@ export const LIMITS = {
   nameMax: 50,
   phoneMin: 10,
   phoneMax: 15,
-  cardDigits: 16,
+  cardDigitsMin: 13,
+  cardDigits: 19,
   expiryDigits: 4,
   isbnDigits: 13,
   yearMin: 1450,
@@ -38,8 +39,8 @@ const RE_NAME_ALLOWED = /[^A-Za-z '.-]/g
 const RE_NAME_FULL = /^[A-Za-z '.-]+$/
 const RE_TEXT_ALLOWED = /[^A-Za-z0-9 .,:;'"!?&()\-/#+]/g
 const RE_TEXT_FULL = /^[A-Za-z0-9 .,:;'"!?&()\-/#+]+$/
-const RE_SEARCH_ALLOWED = /[^A-Za-z0-9 .,:;'"!?&()\-/#+@_]/g
-const RE_SEARCH_FULL = /^[A-Za-z0-9 .,:;'"!?&()\-/#+@_]+$/
+const RE_SEARCH_ALLOWED = /[^A-Za-z0-9 .,:;'"!?&()\-/#+@_%]/g
+const RE_SEARCH_FULL = /^[A-Za-z0-9 .,:;'"!?&()\-/#+@_%]+$/
 const RE_DIGITS = /\D/g
 const RE_DATE = /^\d{4}-\d{2}-\d{2}$/
 const RE_PRICE = /^\d+(\.\d{1,2})?$/
@@ -245,7 +246,9 @@ export function validateCartQuantity(qty, stock) {
 export function validateCardNumber(raw) {
   const digits = String(raw ?? '').replace(RE_DIGITS, '')
   if (!digits) return 'Card number is required.'
-  if (digits.length !== LIMITS.cardDigits) return `Enter all ${LIMITS.cardDigits} card digits.`
+  if (digits.length < LIMITS.cardDigitsMin || digits.length > LIMITS.cardDigits) {
+    return `Enter ${LIMITS.cardDigitsMin} to ${LIMITS.cardDigits} card digits.`
+  }
   return ''
 }
 

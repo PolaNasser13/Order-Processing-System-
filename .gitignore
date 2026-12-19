@@ -4,5 +4,9 @@ dist/
 *.log
 uploads/users/*
 !uploads/users/.gitkeep
+!uploads/users/.htaccess
 uploads/books/*
 !uploads/books/.gitkeep
+!uploads/books/.htaccess
+database/backup_before_integration.sql
+NOTES_integration.txt

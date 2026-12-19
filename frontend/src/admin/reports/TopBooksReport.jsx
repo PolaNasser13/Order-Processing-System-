@@ -21,8 +21,10 @@ export function TopBooksReport() {
   }, [category, reloadTick])
 
   const changeCategory = (e) => {
+    const next = e.target.value
+    if (!CATEGORIES.includes(next)) return
     setLoading(true)
-    setCategory(e.target.value)
+    setCategory(next)
   }
 
   return (

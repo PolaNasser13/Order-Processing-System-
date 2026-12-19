@@ -35,6 +35,7 @@
   --auth-seg-border: #6B52C8;
   --auth-btn-bg: linear-gradient(135deg, #7C9BFF, #A47DFF);
   --auth-btn-text: #0D0820;
+  --auth-error: #FF9EAA;
 
   position: relative;
   width: min(clamp(440px, 28.5vw, 560px), 100%);
@@ -323,9 +324,21 @@
   color: var(--auth-text);
 }
 
+.obs-auth__card .obs-field.is-invalid .obs-field__control {
+  border-color: var(--auth-error);
+}
+
+.obs-auth__card .obs-field__error {
+  color: var(--auth-error);
+}
+
+.obs-auth__card .obs-field__hint {
+  color: var(--auth-muted);
+}
+
 .obs-auth__card .obs-alert--error {
-  border-color: var(--danger);
-  background-color: rgba(255, 122, 138, 0.14);
+  border-color: var(--auth-error);
+  background-color: rgba(255, 158, 170, 0.14);
 }
 
 @media (min-width: 1000px) {

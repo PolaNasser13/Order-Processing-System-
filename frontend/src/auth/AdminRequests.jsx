@@ -7,15 +7,20 @@ import { Field } from '../shared/Field'
 import { formatDate } from '../shared/format'
 import { PageHeader } from '../shared/PageHeader'
 import { useToast } from '../shared/Toast'
+import { useHintFlash } from '../shared/useHintFlash'
+import { LIMITS, sanitizeText, validateText } from '../shared/validation'
 import { decideAdminRequest, listAdminRequests } from './api'
 
 export function AdminRequests() {
   const { showToast } = useToast()
+  const { hints, sanitizeEvent } = useHintFlash()
   const [rows, setRows] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [reviewing, setReviewing] = useState(null)
   const [note, setNote] = useState('')
+  const [noteError, setNoteError] = useState('')
+  const [noteTouched, setNoteTouched] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [dialogError, setDialogError] = useState('')
   const [reloadTick, setReloadTick] = useState(0)
@@ -32,18 +37,42 @@ export function AdminRequests() {
   const openDecision = (row, decision) => {
     setReviewing({ row, decision })
     setNote('')
+    setNoteError('')
+    setNoteTouched(false)
     setDialogError('')
+  }
+
+  const onNoteChange = (e) => {
+    const next = sanitizeEvent('note', e, (v) => sanitizeText(v, LIMITS.textMax))
+    setNote(next)
+    if (noteTouched) setNoteError(validateText(next, 'Decision note', { required: false, max: LIMITS.textMax }))
+  }
+
+  const onNoteBlur = () => {
+    const clean = note.trim()
+    setNote(clean)
+    setNoteTouched(true)
+    setNoteError(validateText(clean, 'Decision note', { required: false, max: LIMITS.textMax }))
   }
 
   const confirmDecision = async () => {
     if (!reviewing) return
+    const clean = note.trim()
+    setNote(clean)
+    const err = validateText(clean, 'Decision note', { required: false, max: LIMITS.textMax })
+    setNoteTouched(true)
+    setNoteError(err)
+    if (err) {
+      document.getElementById('decision-note')?.focus()
+      return
+    }
     setSubmitting(true)
     setDialogError('')
     try {
       await decideAdminRequest({
         requestId: reviewing.row.requestId,
         decision: reviewing.decision,
-        decisionNote: note.trim(),
+        decisionNote: clean,
       })
       setRows((prev) => prev.filter((r) => r.requestId !== reviewing.row.requestId))
       showToast(`Request ${reviewing.decision.toLowerCase()}.`)
@@ -123,12 +152,16 @@ export function AdminRequests() {
       >
         <div className="d-flex flex-column gap-3">
           <Field
+            id="decision-note"
             as="textarea"
             label="Decision note (optional)"
-            maxLength={500}
+            maxLength={LIMITS.textMax}
             value={note}
-            onChange={(e) => setNote(e.target.value)}
-            placeholder="Optional note up to 500 characters"
+            onChange={onNoteChange}
+            onBlur={onNoteBlur}
+            error={noteError}
+            hint={hints.note}
+            placeholder={`Optional note up to ${LIMITS.textMax} characters`}
           />
           {dialogError && <div className="obs-alert obs-alert--error" role="alert">{dialogError}</div>}
         </div>

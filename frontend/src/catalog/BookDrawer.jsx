@@ -9,6 +9,7 @@ import { formatPrice } from '../shared/format'
 import { Icon } from '../shared/Icon'
 import { useSession } from '../shared/Session'
 import { useToast } from '../shared/Toast'
+import { validateCartQuantity } from '../shared/validation'
 
 export function BookDrawer({ book, onClose, onAddItem }) {
   const { user } = useSession()
@@ -17,6 +18,7 @@ export function BookDrawer({ book, onClose, onAddItem }) {
   const [cachedBook, setCachedBook] = useState(book)
   const [prevBook, setPrevBook] = useState(book)
   const [qty, setQty] = useState(1)
+  const [qtyError, setQtyError] = useState('')
   const [adding, setAdding] = useState(false)
   const [added, setAdded] = useState(false)
   const coverWrapRef = useRef(null)
@@ -27,6 +29,7 @@ export function BookDrawer({ book, onClose, onAddItem }) {
     if (book) {
       setCachedBook(book)
       setQty(1)
+      setQtyError('')
       setAdded(false)
     }
   }
@@ -38,6 +41,9 @@ export function BookDrawer({ book, onClose, onAddItem }) {
 
   const handleAdd = async () => {
     if (!shown) return
+    const msg = validateCartQuantity(qty, shown.stockQuantity)
+    if (msg) { setQtyError(msg); return }
+    setQtyError('')
     setAdding(true)
     try {
       await onAddItem(shown, qty)
@@ -100,11 +106,12 @@ export function BookDrawer({ book, onClose, onAddItem }) {
                     -
                   </Button>
                   <span className="tabular px-2" style={{ minWidth: '32px', textAlign: 'center' }}>{qty}</span>
-                  <Button size="sm" variant="secondary" aria-label="Increase quantity" disabled={out || qty >= shown.stockQuantity} onClick={() => setQty((q) => q + 1)}>
+                  <Button size="sm" variant="secondary" aria-label="Increase quantity" disabled={out || qty >= shown.stockQuantity} onClick={() => { setQtyError(''); setQty((q) => q + 1) }}>
                     +
                   </Button>
                 </div>
               </div>
+              {qtyError && <div className="obs-field__error" aria-live="polite">{qtyError}</div>}
               <Button variant="primary" className="w-100" disabled={out} loading={adding} onClick={handleAdd}>
                 {added ? <><Icon name="check" size={16} /> Added</> : 'Add to cart'}
               </Button>

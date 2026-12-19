@@ -6,6 +6,8 @@ import { Field } from '../shared/Field'
 import { Icon } from '../shared/Icon'
 import { PageHeader } from '../shared/PageHeader'
 import { useSession } from '../shared/Session'
+import { useHintFlash } from '../shared/useHintFlash'
+import { LIMITS, focusFirstInvalid, sanitizeDigits, sanitizeText, validateIsbn, validateText } from '../shared/validation'
 import { addToCart } from '../shopping/api'
 import { BookCard } from './BookCard'
 import { BookDrawer } from './BookDrawer'
@@ -34,8 +36,12 @@ export function BookSearch() {
   const { user } = useSession()
   const navigate = useNavigate()
   const gridRef = useRef(null)
+  const formRef = useRef(null)
+  const { hints, sanitizeEvent } = useHintFlash()
   const [colCount, setColCount] = useState(5)
   const [filters, setFilters] = useState(EMPTY_FILTERS)
+  const [errors, setErrors] = useState({})
+  const [touched, setTouched] = useState({})
   const [submitted, setSubmitted] = useState(EMPTY_FILTERS)
   const [books, setBooks] = useState([])
   const [loading, setLoading] = useState(true)
@@ -65,7 +71,25 @@ export function BookSearch() {
     return () => ro.disconnect()
   }, [loading, books.length])
 
-  const setField = (k) => (e) => setFilters((prev) => ({ ...prev, [k]: e.target.value }))
+  const checkFilter = (k, val) => (
+    k === 'isbn'
+      ? validateIsbn(val, { required: false, exact: false })
+      : validateText(val, k[0].toUpperCase() + k.slice(1), { required: false, max: LIMITS.searchTextMax })
+  )
+
+  const setField = (k) => (e) => {
+    const san = k === 'isbn' ? (v) => sanitizeDigits(v, LIMITS.isbnDigits) : (v) => sanitizeText(v, LIMITS.searchTextMax)
+    const next = sanitizeEvent(k, e, san)
+    setFilters((prev) => ({ ...prev, [k]: next }))
+    if (touched[k]) setErrors((p) => ({ ...p, [k]: checkFilter(k, next) }))
+  }
+
+  const onBlur = (k) => () => {
+    const clean = filters[k].trim()
+    setFilters((prev) => ({ ...prev, [k]: clean }))
+    setTouched((p) => ({ ...p, [k]: true }))
+    setErrors((p) => ({ ...p, [k]: checkFilter(k, clean) }))
+  }
 
   const selectCategory = (category) => {
     const next = { ...filters, category }
@@ -76,12 +100,30 @@ export function BookSearch() {
 
   const handleSearch = (e) => {
     e.preventDefault()
+    const keys = ['isbn', 'title', 'author', 'publisher']
+    const cleaned = { ...filters }
+    const nextErrs = {}
+    let hasErr = false
+    keys.forEach((k) => {
+      cleaned[k] = cleaned[k].trim()
+      nextErrs[k] = checkFilter(k, cleaned[k])
+      if (nextErrs[k]) hasErr = true
+    })
+    setFilters(cleaned)
+    setErrors(nextErrs)
+    setTouched({ isbn: true, title: true, author: true, publisher: true })
+    if (hasErr) {
+      queueMicrotask(() => focusFirstInvalid(formRef.current))
+      return
+    }
     setLoading(true)
-    setSubmitted({ ...filters })
+    setSubmitted(cleaned)
   }
 
   const handleReset = () => {
     setFilters(EMPTY_FILTERS)
+    setErrors({})
+    setTouched({})
     setLoading(true)
     setSubmitted(EMPTY_FILTERS)
   }
@@ -102,14 +144,14 @@ export function BookSearch() {
 
       <div className="obs-catalog-filter">
         <CategoryTabs selected={submitted.category} onSelect={selectCategory} />
-        <form onSubmit={handleSearch} className="obs-search-panel">
-          <div className="row g-3">
-            <div className="col-sm-6 col-md-3"><Field label="ISBN" value={filters.isbn} onChange={setField('isbn')} placeholder="978..." /></div>
-            <div className="col-sm-6 col-md-3"><Field label="Title" value={filters.title} onChange={setField('title')} placeholder="Book title" /></div>
-            <div className="col-sm-6 col-md-3"><Field label="Author" value={filters.author} onChange={setField('author')} placeholder="Author" /></div>
-            <div className="col-sm-6 col-md-3"><Field label="Publisher" value={filters.publisher} onChange={setField('publisher')} placeholder="Publisher" /></div>
+        <form ref={formRef} onSubmit={handleSearch} className="obs-search-panel" noValidate>
+          <div className="row g-2">
+            <div className="col-sm-6 col-md-3"><Field label="ISBN" inputMode="numeric" maxLength={LIMITS.isbnDigits} value={filters.isbn} onChange={setField('isbn')} onBlur={onBlur('isbn')} error={errors.isbn} hint={hints.isbn} placeholder="978..." /></div>
+            <div className="col-sm-6 col-md-3"><Field label="Title" maxLength={LIMITS.searchTextMax} value={filters.title} onChange={setField('title')} onBlur={onBlur('title')} error={errors.title} hint={hints.title} placeholder="Book title" /></div>
+            <div className="col-sm-6 col-md-3"><Field label="Author" maxLength={LIMITS.searchTextMax} value={filters.author} onChange={setField('author')} onBlur={onBlur('author')} error={errors.author} hint={hints.author} placeholder="Author" /></div>
+            <div className="col-sm-6 col-md-3"><Field label="Publisher" maxLength={LIMITS.searchTextMax} value={filters.publisher} onChange={setField('publisher')} onBlur={onBlur('publisher')} error={errors.publisher} hint={hints.publisher} placeholder="Publisher" /></div>
           </div>
-          <div className="d-flex flex-wrap gap-2 mt-3">
+          <div className="d-flex flex-wrap gap-2 mt-2">
             <Button type="submit" variant="primary"><Icon name="search" size={16} /> Search</Button>
             <Button variant="quiet" onClick={handleReset}>Clear</Button>
           </div>

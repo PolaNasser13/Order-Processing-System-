@@ -102,12 +102,17 @@ select.obs-field__control {
   animation: obs-nudge var(--dur-base) var(--ease-in-out) 1;
 }
 
+.obs-field__error,
+.obs-field__hint {
+  min-height: 20px;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
 .obs-field__error {
-  font-size: 14px;
   color: var(--danger);
 }
 
 .obs-field__hint {
-  font-size: 14px;
   color: var(--text-3);
 }

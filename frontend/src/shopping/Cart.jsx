@@ -8,6 +8,7 @@ import { Icon } from '../shared/Icon'
 import { prefersReducedMotion } from '../shared/motion'
 import { PageHeader } from '../shared/PageHeader'
 import { useToast } from '../shared/Toast'
+import { validateCartQuantity } from '../shared/validation'
 import { removeCartItem, updateCartItem, viewCart } from './api'
 import './Cart.css'
 
@@ -18,6 +19,7 @@ export function Cart() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [removingIsbn, setRemovingIsbn] = useState('')
+  const [qtyErrors, setQtyErrors] = useState({})
   const [reloadTick, setReloadTick] = useState(0)
   const removeTimerRef = useRef(0)
 
@@ -32,9 +34,15 @@ export function Cart() {
     return () => { active = false }
   }, [reloadTick])
 
-  const changeQty = async (isbn, quantity) => {
+  const changeQty = async (item, quantity) => {
+    const msg = validateCartQuantity(quantity, item.stockQuantity)
+    if (msg) {
+      setQtyErrors((p) => ({ ...p, [item.isbn]: msg }))
+      return
+    }
+    setQtyErrors((p) => ({ ...p, [item.isbn]: '' }))
     try {
-      const next = await updateCartItem({ isbn, quantity })
+      const next = await updateCartItem({ isbn: item.isbn, quantity })
       setCart(next)
     } catch (err) {
       showToast(err.message, 'error')
@@ -87,10 +95,17 @@ export function Cart() {
                       <div className="obs-cart-row__title font-display">{item.title}</div>
                       <div className="obs-cart-row__unit font-mono-data">Unit: {formatPrice(item.unitPrice)}</div>
                     </div>
-                    <div className="d-inline-flex align-items-center gap-2">
-                      <Button size="sm" variant="secondary" aria-label="Decrease quantity" disabled={item.quantity <= 1} onClick={() => changeQty(item.isbn, item.quantity - 1)}>-</Button>
-                      <span className="tabular px-2" style={{ minWidth: '28px', textAlign: 'center' }}>{item.quantity}</span>
-                      <Button size="sm" variant="secondary" aria-label="Increase quantity" disabled={item.quantity >= item.stockQuantity} onClick={() => changeQty(item.isbn, item.quantity + 1)}>+</Button>
+                    <div className="d-flex flex-column align-items-center">
+                      <div className="d-inline-flex align-items-center gap-2">
+                        <Button size="sm" variant="secondary" aria-label="Decrease quantity" disabled={item.quantity <= 1} onClick={() => changeQty(item, item.quantity - 1)}>-</Button>
+                        <span className="tabular px-2" style={{ minWidth: '28px', textAlign: 'center' }}>{item.quantity}</span>
+                        <Button size="sm" variant="secondary" aria-label="Increase quantity" disabled={item.quantity >= item.stockQuantity} onClick={() => changeQty(item, item.quantity + 1)}>+</Button>
+                      </div>
+                      {(qtyErrors[item.isbn] || item.quantity > item.stockQuantity) && (
+                        <div className="obs-field__error mt-1" aria-live="polite">
+                          {qtyErrors[item.isbn] || `Only ${item.stockQuantity} in stock`}
+                        </div>
+                      )}
                     </div>
                     <div className="obs-cart-row__total font-mono-data">{formatPrice(item.lineTotal)}</div>
                     <Button size="sm" variant="quiet" aria-label={`Remove ${item.title}`} onClick={() => removeItem(item.isbn)}>

@@ -44,3 +44,35 @@ All modules currently run with `useMocks = true` in each module's `api.js` until
 4. Currency is not specified in the documentation, so `formatPrice()` in `frontend/src/shared/format.js` displays two decimal digits without a currency symbol.
 5. `Profile.jsx` uses the `/uploads` Vite proxy (`/OrderProcessingSystem/uploads/...`) for `Users.ProfileImage` files saved under `uploads/users/`.
 6. **Book cover image (Person 2):** add a nullable cover column/path for books, accept an optional `cover` file upload via `multipart/form-data` (`FormData`) on create/update (JPEG/PNG/WebP, max 2 MB; keep the existing cover when omitted on edit), and return `coverUrl` (`string | null`) in every book response (catalog list/search, book details, cart items, and order items).
+
+## Validation Rules the Backend Must Repeat
+
+Frontend validation in `frontend/src/shared/validation.js` provides immediate feedback only. **The backend stays the sole authority and must repeat every rule below** (no frontend-only validation). All typed text is English/ASCII only; non-Latin text (such as Arabic) is rejected.
+
+| Field | Owner | Rule |
+| :--- | :--- | :--- |
+| Username (sign-up) | Person 1 | Required, 3–20 chars, starts with ASCII letter, `[A-Za-z0-9_.-]` |
+| Username (sign-in) | Person 1 | Required, starts with ASCII letter, `[A-Za-z0-9_.-]`, max 20 chars |
+| Password (sign-up / profile) | Person 1 | Printable ASCII only (`0x21–0x7E`, no spaces), 8–64 chars (optional when blank on profile) |
+| Password (sign-in) | Person 1 | Required, printable ASCII only (`0x21–0x7E`, no spaces), max 64 chars (`signInMinLength = 0`) |
+| Email | Person 1 | Required, ASCII only, max 254 chars, one `@`, local 1–64 `[A-Za-z0-9._%+-]` (no leading/trailing/`..`), domain labels `[A-Za-z0-9-]` (no leading/trailing `-`), ≥ 1 dot, TLD letters ≥ 2 |
+| First / Last name | Person 1 | Required, max 50 chars, `[A-Za-z '.-]`, collapse repeated spaces |
+| Phone (user / publisher) | Person 1, 2 | Required, digits only, 10–15 digits |
+| Shipping address / publisher address | Person 1, 2 | Required, 5–200 chars, `[A-Za-z0-9 .,:;'"!?&()\-/#+]` |
+| Profile image / book cover | Person 1, 2 | Optional, `image/jpeg`, `image/png`, or `image/webp`, max 2 MB |
+| Admin decision note | Person 1 | Optional, max 200 chars, `[A-Za-z0-9 .,:;'"!?&()\-/#+]` |
+| Book ISBN (form / report) | Person 2, 4 | Required, digits only, exactly 13 digits |
+| Book ISBN (search) | Person 2 | Optional, digits only, max 13 digits |
+| Book title / publisher name | Person 2 | Required, max 200 chars, `[A-Za-z0-9 .,:;'"!?&()\-/#+]` |
+| Book search title / author / publisher | Person 2 | Optional, trimmed, max 100 chars, `[A-Za-z0-9 .,:;'"!?&()\-/#+]` |
+| Book author(s) | Person 2 | At least 1 non-empty author, each max 50 chars, `[A-Za-z '.-]`, collapse repeated spaces |
+| Book category / publisher select | Person 2 | Required; category in allowed set (`Science`, `Art`, `Religion`, `History`, `Geography`), valid `publisherId` |
+| Publication year | Person 2 | Optional, 4 digits, `1450` to `currentYear + 1` |
+| Price | Person 2 | Required, numeric `> 0`, `<= 99999.99`, max 2 decimals |
+| Stock quantity / threshold | Person 2 | Required, integer `>= 0` and `<= 100000` |
+| Cart quantity | Person 3 | Integer `>= 1`, `<= 100000`, and `<= stockQuantity` (`Only n in stock`) |
+| Card number (checkout) | Person 3 | Client checks 16 digits only (grouped `4-4-4-4` for display, never persisted); **server performs Luhn/card validation** |
+| Expiry (checkout) | Person 3 | Client checks 4 digits only (`MM/YY`, never persisted); **server validates month range and non-past date** |
+| Customers search | Person 4 | Optional, trimmed, max 100 chars, `[A-Za-z0-9 .,:;'"!?&()\-/#+@_]` |
+| Sales report dates | Person 4 | Valid `YYYY-MM-DD` start and end dates, `endDate >= startDate` |
+| Top books report category | Person 4 | Must match allowed category list |

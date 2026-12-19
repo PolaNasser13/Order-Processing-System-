@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getProfile } from '../auth/api'
 import { BookCover } from '../shared/BookCover'
@@ -7,19 +7,41 @@ import { DataState } from '../shared/DataState'
 import { Field } from '../shared/Field'
 import { formatPrice } from '../shared/format'
 import { PageHeader } from '../shared/PageHeader'
+import { useHintFlash } from '../shared/useHintFlash'
+import {
+  LIMITS,
+  focusFirstInvalid,
+  formatCardDisplay,
+  formatExpiryDisplay,
+  sanitizeDigits,
+  validateCardNumber,
+  validateExpiry,
+} from '../shared/validation'
 import { checkoutOrder, viewCart } from './api'
 import './Checkout.css'
 
+const sanitizeCard = (raw) => sanitizeDigits(String(raw ?? '').replace(/ /g, ''), LIMITS.cardDigits)
+const sanitizeExpiry = (raw) => sanitizeDigits(String(raw ?? '').replace(/\//g, ''), LIMITS.expiryDigits)
+
 export function Checkout() {
   const navigate = useNavigate()
+  const formRef = useRef(null)
+  const { hints, sanitizeEvent } = useHintFlash()
   const [cart, setCart] = useState({ items: [], totalAmount: 0 })
   const [address, setAddress] = useState('')
   const [cardNumber, setCardNumber] = useState('')
   const [expiry, setExpiry] = useState('')
+  const [touched, setTouched] = useState({})
+  const [errors, setErrors] = useState({})
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState('')
+
+  useEffect(() => () => {
+    setCardNumber('')
+    setExpiry('')
+  }, [])
 
   useEffect(() => {
     let active = true
@@ -34,20 +56,51 @@ export function Checkout() {
     return () => { active = false }
   }, [])
 
+  const onCardChange = (e) => {
+    const next = sanitizeEvent('cardNumber', e, sanitizeCard, formatCardDisplay)
+    setCardNumber(next)
+    if (touched.cardNumber) setErrors((p) => ({ ...p, cardNumber: validateCardNumber(next) }))
+  }
+
+  const onExpiryChange = (e) => {
+    const next = sanitizeEvent('expiry', e, sanitizeExpiry, formatExpiryDisplay)
+    setExpiry(next)
+    if (touched.expiry) setErrors((p) => ({ ...p, expiry: validateExpiry(next) }))
+  }
+
+  const onBlur = (k) => () => {
+    setTouched((p) => ({ ...p, [k]: true }))
+    setErrors((p) => ({
+      ...p,
+      [k]: k === 'cardNumber' ? validateCardNumber(cardNumber) : validateExpiry(expiry),
+    }))
+  }
+
   const handleSubmit = async (e) => {
     e.preventDefault()
     setSubmitError('')
+    const nextErrors = {
+      cardNumber: validateCardNumber(cardNumber),
+      expiry: validateExpiry(expiry),
+    }
+    setTouched({ cardNumber: true, expiry: true })
+    setErrors(nextErrors)
+    if (nextErrors.cardNumber || nextErrors.expiry) {
+      queueMicrotask(() => focusFirstInvalid(formRef.current))
+      return
+    }
     setSubmitting(true)
-    const num = cardNumber
-    const exp = expiry
+    const num = cardNumber.replace(/ /g, '')
+    const exp = expiry.trim()
     try {
       const order = await checkoutOrder({ cardNumber: num, expiry: exp })
-      setCardNumber('')
-      setExpiry('')
       navigate(`/order-confirmation/${order.orderId}`, { state: { order }, replace: true })
     } catch (err) {
       setSubmitError(err.message)
     } finally {
+      setCardNumber('')
+      setExpiry('')
+      setTouched({})
       setSubmitting(false)
     }
   }
@@ -89,30 +142,42 @@ export function Checkout() {
             </div>
           </div>
 
-          <form onSubmit={handleSubmit} className="obs-panel d-flex flex-column gap-3" noValidate>
-            <h2 className="font-display" style={{ fontSize: '1.25rem' }}>Payment</h2>
+          <form ref={formRef} onSubmit={handleSubmit} className="obs-panel d-flex flex-column gap-2" noValidate>
+            <h2 className="font-display mb-2" style={{ fontSize: '1.25rem' }}>Payment</h2>
             <Field
               label="Card number"
+              name="cardNumber"
               className="obs-card-input"
               inputMode="numeric"
               autoComplete="cc-number"
+              spellCheck={false}
+              maxLength={19}
               required
               value={cardNumber}
-              onChange={(e) => setCardNumber(e.target.value)}
-              placeholder="4532015112830366"
+              onChange={onCardChange}
+              onBlur={onBlur('cardNumber')}
+              error={errors.cardNumber}
+              hint={hints.cardNumber}
+              placeholder="4532 0151 1283 0366"
             />
             <Field
               label="Expiry (MM/YY)"
+              name="expiry"
               className="obs-card-input"
+              inputMode="numeric"
               autoComplete="cc-exp"
-              required
+              spellCheck={false}
               maxLength={5}
+              required
               value={expiry}
-              onChange={(e) => setExpiry(e.target.value)}
+              onChange={onExpiryChange}
+              onBlur={onBlur('expiry')}
+              error={errors.expiry}
+              hint={hints.expiry}
               placeholder="12/28"
             />
             {submitError && <div className="obs-alert obs-alert--error" role="alert" aria-live="polite">{submitError}</div>}
-            <Button type="submit" variant="primary" loading={submitting} className="mt-1">
+            <Button type="submit" variant="primary" loading={submitting} className="mt-2">
               Place order
             </Button>
           </form>

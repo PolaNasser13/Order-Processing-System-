@@ -6,22 +6,29 @@ import { Field } from '../shared/Field'
 import { Icon } from '../shared/Icon'
 import { PageHeader } from '../shared/PageHeader'
 import { useToast } from '../shared/Toast'
+import { useHintFlash } from '../shared/useHintFlash'
+import { LIMITS, collapseSpaces, focusFirstInvalid, validateImageFile, validateName } from '../shared/validation'
 import { getBookByIsbn, listPublishers, saveBook } from './api'
 import { BookCoverInput } from './BookCoverInput'
+import { BOOK_SANITIZERS, buildBookPayload, checkBookField, validateAllBookFields } from './bookFormRules'
 import { CATEGORIES } from './mocks'
 import './BookForm.css'
 
 const EMPTY = { isbn: '', title: '', publisherId: '', publicationYear: '', price: '', category: 'Science', stockQuantity: '0', threshold: '5', authors: [''] }
-const COVER_TYPES = ['image/jpeg', 'image/png', 'image/webp']
-const COVER_MAX_BYTES = 2 * 1024 * 1024
 
 export function BookForm() {
   const { isbn } = useParams()
   const isEdit = Boolean(isbn)
   const navigate = useNavigate()
   const { showToast } = useToast()
+  const { hints, sanitizeEvent } = useHintFlash()
+  const formRef = useRef(null)
+  const blobUrlRef = useRef('')
 
   const [form, setForm] = useState(EMPTY)
+  const [touched, setTouched] = useState({})
+  const [errors, setErrors] = useState({})
+  const [authorErrors, setAuthorErrors] = useState([''])
   const [publishers, setPublishers] = useState([])
   const [coverFile, setCoverFile] = useState(null)
   const [existingCover, setExistingCover] = useState('')
@@ -31,11 +38,8 @@ export function BookForm() {
   const [saving, setSaving] = useState(false)
   const [loadError, setLoadError] = useState('')
   const [submitError, setSubmitError] = useState('')
-  const blobUrlRef = useRef('')
 
-  useEffect(() => () => {
-    if (blobUrlRef.current) URL.revokeObjectURL(blobUrlRef.current)
-  }, [])
+  useEffect(() => () => { if (blobUrlRef.current) URL.revokeObjectURL(blobUrlRef.current) }, [])
 
   useEffect(() => {
     let active = true
@@ -44,17 +48,14 @@ export function BookForm() {
         if (!active) return
         setPublishers(pubs)
         if (book) {
+          const auths = book.authors?.length ? book.authors : ['']
           setForm({
-            isbn: book.isbn,
-            title: book.title,
-            publisherId: String(book.publisherId),
+            isbn: book.isbn, title: book.title, publisherId: String(book.publisherId),
             publicationYear: book.publicationYear ? String(book.publicationYear) : '',
-            price: String(book.price),
-            category: book.category,
-            stockQuantity: String(book.stockQuantity),
-            threshold: String(book.threshold),
-            authors: book.authors?.length ? book.authors : [''],
+            price: String(book.price), category: book.category,
+            stockQuantity: String(book.stockQuantity), threshold: String(book.threshold), authors: auths,
           })
+          setAuthorErrors(auths.map(() => ''))
           setExistingCover(book.coverUrl || '')
           setCoverPreview(book.coverUrl || '')
         } else if (pubs[0]) {
@@ -66,21 +67,38 @@ export function BookForm() {
     return () => { active = false }
   }, [isbn, isEdit])
 
-  const setField = (k) => (e) => setForm((prev) => ({ ...prev, [k]: e.target.value }))
-  const setAuthor = (idx, val) => setForm((prev) => ({
-    ...prev,
-    authors: prev.authors.map((a, i) => (i === idx ? val : a)),
-  }))
+  const onField = (k) => (e) => {
+    const san = BOOK_SANITIZERS[k]
+    const next = san ? sanitizeEvent(k, e, san) : e.target.value
+    setForm((prev) => ({ ...prev, [k]: next }))
+    if (touched[k]) setErrors((p) => ({ ...p, [k]: checkBookField(k, next) }))
+  }
+
+  const onBlur = (k) => () => {
+    const clean = String(form[k] ?? '').trim()
+    setForm((prev) => ({ ...prev, [k]: clean }))
+    setTouched((p) => ({ ...p, [k]: true }))
+    setErrors((p) => ({ ...p, [k]: checkBookField(k, clean) }))
+  }
+
+  const onAuthor = (idx) => (e) => {
+    const next = sanitizeEvent(`author-${idx}`, e, BOOK_SANITIZERS.author)
+    setForm((prev) => ({ ...prev, authors: prev.authors.map((a, i) => (i === idx ? next : a)) }))
+    if (touched[`author-${idx}`]) {
+      setAuthorErrors((p) => p.map((err, i) => (i === idx ? validateName(next, 'Author', { required: idx === 0 }) : err)))
+    }
+  }
+
+  const onAuthorBlur = (idx) => () => {
+    const clean = collapseSpaces(form.authors[idx])
+    setForm((prev) => ({ ...prev, authors: prev.authors.map((a, i) => (i === idx ? clean : a)) }))
+    setTouched((p) => ({ ...p, [`author-${idx}`]: true }))
+    setAuthorErrors((p) => p.map((err, i) => (i === idx ? validateName(clean, 'Author', { required: idx === 0 && !form.authors.some((x, j) => j !== idx && x.trim()) }) : err)))
+  }
 
   const handleCoverPick = (file) => {
-    if (!COVER_TYPES.includes(file.type)) {
-      setCoverError('Cover must be a JPEG, PNG, or WebP image.')
-      return
-    }
-    if (file.size > COVER_MAX_BYTES) {
-      setCoverError('Cover image must be 2 MB or smaller.')
-      return
-    }
+    const msg = validateImageFile(file, 'Cover image')
+    if (msg) { setCoverError(msg); return }
     setCoverError('')
     if (blobUrlRef.current) URL.revokeObjectURL(blobUrlRef.current)
     const nextUrl = URL.createObjectURL(file)
@@ -90,10 +108,7 @@ export function BookForm() {
   }
 
   const handleCoverRemove = () => {
-    if (blobUrlRef.current) {
-      URL.revokeObjectURL(blobUrlRef.current)
-      blobUrlRef.current = ''
-    }
+    if (blobUrlRef.current) { URL.revokeObjectURL(blobUrlRef.current); blobUrlRef.current = '' }
     setCoverFile(null)
     setCoverError('')
     setCoverPreview(existingCover)
@@ -102,31 +117,18 @@ export function BookForm() {
   const handleSubmit = async (e) => {
     e.preventDefault()
     setSubmitError('')
-    const cleanAuthors = form.authors.map((a) => a.trim()).filter(Boolean)
-    if (!form.isbn.trim() || !form.title.trim() || !form.publisherId || cleanAuthors.length === 0) {
-      setSubmitError('ISBN, title, publisher, and at least one author are required.')
+    const { cleaned, errors: nextErrs, authorErrors: nextAuthErrs, hasErr } = validateAllBookFields(form)
+    setForm(cleaned)
+    setErrors(nextErrs)
+    setAuthorErrors(nextAuthErrs)
+    setTouched(Object.fromEntries([...Object.keys(nextErrs), ...cleaned.authors.map((_, i) => `author-${i}`)].map((k) => [k, true])))
+    if (hasErr || coverError) {
+      queueMicrotask(() => focusFirstInvalid(formRef.current))
       return
     }
-    if (coverError) return
     setSaving(true)
     try {
-      let payload
-      if (coverFile) {
-        payload = new FormData()
-        payload.append('isbn', form.isbn.trim())
-        payload.append('title', form.title.trim())
-        payload.append('publisherId', String(form.publisherId))
-        if (form.publicationYear) payload.append('publicationYear', String(form.publicationYear).trim())
-        payload.append('price', String(form.price).trim())
-        payload.append('category', form.category)
-        payload.append('stockQuantity', String(form.stockQuantity).trim())
-        payload.append('threshold', String(form.threshold).trim())
-        cleanAuthors.forEach((a) => payload.append('authors', a))
-        payload.append('cover', coverFile)
-      } else {
-        payload = { ...form, isbn: form.isbn.trim(), title: form.title.trim(), authors: cleanAuthors }
-      }
-      await saveBook(payload, isEdit)
+      await saveBook(buildBookPayload(cleaned, coverFile), isEdit)
       showToast(isEdit ? 'Book updated.' : 'Book added.')
       navigate('/books')
     } catch (err) {
@@ -136,64 +138,48 @@ export function BookForm() {
     }
   }
 
+  const f = (k) => ({ value: form[k], onChange: onField(k), onBlur: onBlur(k), error: errors[k], hint: hints[k] })
+
   return (
     <div>
-      <PageHeader
-        title={isEdit ? 'Edit book' : 'Add book'}
-        subtitle={isEdit ? `ISBN ${isbn}` : 'Register a new volume in the catalog'}
-        action={<Button variant="quiet" onClick={() => navigate('/books')}>Back to books</Button>}
-      />
+      <PageHeader title={isEdit ? 'Edit book' : 'Add book'} subtitle={isEdit ? `ISBN ${isbn}` : 'Register a new volume in the catalog'} action={<Button variant="quiet" onClick={() => navigate('/books')}>Back to books</Button>} />
       <DataState loading={loading} error={loadError}>
-        <form onSubmit={handleSubmit} className="obs-panel obs-book-form" noValidate>
-          <div className="row g-3">
-            <div className="col-md-4"><Field label="ISBN" maxLength={20} readOnly={isEdit} required value={form.isbn} onChange={setField('isbn')} /></div>
-            <div className="col-md-8"><Field label="Title" maxLength={200} required value={form.title} onChange={setField('title')} /></div>
+        <form ref={formRef} onSubmit={handleSubmit} className="obs-panel obs-book-form" noValidate>
+          <div className="row g-2">
+            <div className="col-md-4"><Field label="ISBN" name="isbn" inputMode="numeric" maxLength={LIMITS.isbnDigits} readOnly={isEdit} required {...f('isbn')} /></div>
+            <div className="col-md-8"><Field label="Title" name="title" maxLength={LIMITS.textMax} required {...f('title')} /></div>
             <div className="col-md-6">
-              <Field as="select" label="Publisher" required value={form.publisherId} onChange={setField('publisherId')}>
+              <Field as="select" label="Publisher" name="publisherId" required {...f('publisherId')}>
                 {publishers.map((p) => <option key={p.publisherId} value={p.publisherId}>{p.publisherName}</option>)}
               </Field>
             </div>
             <div className="col-md-3">
-              <Field as="select" label="Category" required value={form.category} onChange={setField('category')}>
+              <Field as="select" label="Category" name="category" required {...f('category')}>
                 {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
               </Field>
             </div>
-            <div className="col-md-3"><Field label="Publication year" type="number" value={form.publicationYear} onChange={setField('publicationYear')} /></div>
-            <div className="col-md-4"><Field label="Price" type="number" step="0.01" required value={form.price} onChange={setField('price')} /></div>
-            <div className="col-md-4"><Field label="Stock quantity" type="number" required value={form.stockQuantity} onChange={setField('stockQuantity')} /></div>
-            <div className="col-md-4"><Field label="Threshold" type="number" min={0} required value={form.threshold} onChange={setField('threshold')} /></div>
+            <div className="col-md-3"><Field label="Publication year" name="publicationYear" inputMode="numeric" maxLength={4} placeholder={`${LIMITS.yearMin}-${LIMITS.yearMax}`} {...f('publicationYear')} /></div>
+            <div className="col-md-4"><Field label="Price" name="price" inputMode="decimal" required placeholder="0.00" {...f('price')} /></div>
+            <div className="col-md-4"><Field label="Stock quantity" name="stockQuantity" inputMode="numeric" maxLength={6} required {...f('stockQuantity')} /></div>
+            <div className="col-md-4"><Field label="Threshold" name="threshold" inputMode="numeric" maxLength={6} required {...f('threshold')} /></div>
           </div>
-
           <div className="obs-authors-block">
             <div className="d-flex justify-content-between align-items-center mb-2">
               <span className="obs-field__label">Authors</span>
-              <Button size="sm" variant="secondary" onClick={() => setForm((p) => ({ ...p, authors: [...p.authors, ''] }))}>
-                <Icon name="plus" size={14} /> Add author
-              </Button>
+              <Button size="sm" variant="secondary" onClick={() => { setForm((p) => ({ ...p, authors: [...p.authors, ''] })); setAuthorErrors((p) => [...p, '']) }}><Icon name="plus" size={14} /> Add author</Button>
             </div>
             <div className="d-flex flex-column gap-2">
               {form.authors.map((author, idx) => (
                 <div key={idx} className="obs-author-row">
-                  <Field aria-label={`Author ${idx + 1}`} value={author} onChange={(e) => setAuthor(idx, e.target.value)} placeholder="Author full name" />
+                  <Field aria-label={`Author ${idx + 1}`} maxLength={LIMITS.nameMax} value={author} onChange={onAuthor(idx)} onBlur={onAuthorBlur(idx)} error={authorErrors[idx] || ''} hint={hints[`author-${idx}`] || ''} placeholder="Author full name" />
                   {form.authors.length > 1 && (
-                    <Button size="sm" variant="quiet" aria-label="Remove author" onClick={() => setForm((p) => ({ ...p, authors: p.authors.filter((_, i) => i !== idx) }))}>
-                      <Icon name="x" size={16} />
-                    </Button>
+                    <Button size="sm" variant="quiet" aria-label="Remove author" onClick={() => { setForm((p) => ({ ...p, authors: p.authors.filter((_, i) => i !== idx) })); setAuthorErrors((p) => p.filter((_, i) => i !== idx)) }}><Icon name="x" size={16} /></Button>
                   )}
                 </div>
               ))}
             </div>
           </div>
-
-          <BookCoverInput
-            previewUrl={coverPreview}
-            hasNewFile={Boolean(coverFile)}
-            hasExisting={Boolean(existingCover)}
-            error={coverError}
-            onPick={handleCoverPick}
-            onRemove={handleCoverRemove}
-          />
-
+          <BookCoverInput previewUrl={coverPreview} hasNewFile={Boolean(coverFile)} hasExisting={Boolean(existingCover)} error={coverError} onPick={handleCoverPick} onRemove={handleCoverRemove} />
           {submitError && <div className="obs-alert obs-alert--error" role="alert" aria-live="polite">{submitError}</div>}
           <div className="d-flex gap-2">
             <Button type="submit" variant="primary" loading={saving}>{isEdit ? 'Save changes' : 'Add book'}</Button>

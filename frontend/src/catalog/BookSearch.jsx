@@ -1,21 +1,33 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { BookCover } from '../shared/BookCover'
 import { Button } from '../shared/Button'
-import { CategoryChip } from '../shared/Chip'
+import { CATEGORY_LIST, getCategoryMeta } from '../shared/categories'
 import { DataState } from '../shared/DataState'
 import { Field } from '../shared/Field'
-import { formatPrice } from '../shared/format'
 import { Icon } from '../shared/Icon'
 import { PageHeader } from '../shared/PageHeader'
 import { useSession } from '../shared/Session'
 import { addToCart } from '../shopping/api'
+import { BookCard } from './BookCard'
 import { BookDrawer } from './BookDrawer'
 import { searchBooks } from './api'
-import { CATEGORIES } from './mocks'
 import './BookSearch.css'
 
 const EMPTY_FILTERS = { isbn: '', title: '', author: '', publisher: '', category: '' }
+
+function SkeletonGrid() {
+  return (
+    <div className="obs-book-grid" aria-busy="true" aria-label="Loading books">
+      {Array.from({ length: 8 }, (_, i) => (
+        <div key={i} className="obs-book-skel">
+          <div className="obs-book-skel__cover" />
+          <div className="obs-book-skel__line" />
+          <div className="obs-book-skel__line is-short" />
+        </div>
+      ))}
+    </div>
+  )
+}
 
 export function BookSearch() {
   const { user } = useSession()
@@ -39,6 +51,13 @@ export function BookSearch() {
 
   const setField = (k) => (e) => setFilters((prev) => ({ ...prev, [k]: e.target.value }))
 
+  const selectCategory = (category) => {
+    const next = { ...filters, category }
+    setFilters(next)
+    setLoading(true)
+    setSubmitted(next)
+  }
+
   const handleSearch = (e) => {
     e.preventDefault()
     setLoading(true)
@@ -57,7 +76,7 @@ export function BookSearch() {
     <div>
       <PageHeader
         title="Books"
-        subtitle="Search catalog by ISBN, title, author, publisher, or category"
+        subtitle="Browse by category or search by ISBN, title, author, and publisher"
         action={user?.role === 'Admin' && (
           <Button variant="primary" onClick={() => navigate('/admin/books/new')}>
             <Icon name="plus" size={16} /> Add book
@@ -65,18 +84,42 @@ export function BookSearch() {
         )}
       />
 
-      <form onSubmit={handleSearch} className="obs-panel mb-4">
+      <div className="obs-cat-strip" role="group" aria-label="Book categories">
+        <button
+          type="button"
+          className={`obs-cat-chip ${submitted.category === '' ? 'is-selected' : ''}`}
+          style={{ '--cat-accent': 'var(--blue)' }}
+          aria-pressed={submitted.category === ''}
+          onClick={() => selectCategory('')}
+        >
+          <Icon name="book" size={16} className="obs-cat-chip__icon" />
+          <span>All</span>
+        </button>
+        {CATEGORY_LIST.map((cat) => {
+          const meta = getCategoryMeta(cat)
+          const active = submitted.category === cat
+          return (
+            <button
+              key={cat}
+              type="button"
+              className={`obs-cat-chip ${active ? 'is-selected' : ''}`}
+              style={{ '--cat-accent': meta.color }}
+              aria-pressed={active}
+              onClick={() => selectCategory(cat)}
+            >
+              <Icon name={meta.icon} size={16} className="obs-cat-chip__icon" />
+              <span>{cat}</span>
+            </button>
+          )
+        })}
+      </div>
+
+      <form onSubmit={handleSearch} className="obs-panel obs-search-panel">
         <div className="row g-3">
-          <div className="col-md-4 col-lg-2"><Field label="ISBN" value={filters.isbn} onChange={setField('isbn')} placeholder="978..." /></div>
-          <div className="col-md-4 col-lg-3"><Field label="Title" value={filters.title} onChange={setField('title')} placeholder="Book title" /></div>
-          <div className="col-md-4 col-lg-2"><Field label="Author" value={filters.author} onChange={setField('author')} placeholder="Author name" /></div>
-          <div className="col-md-6 col-lg-3"><Field label="Publisher" value={filters.publisher} onChange={setField('publisher')} placeholder="Publisher" /></div>
-          <div className="col-md-6 col-lg-2">
-            <Field as="select" label="Category" value={filters.category} onChange={setField('category')}>
-              <option value="">All categories</option>
-              {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
-            </Field>
-          </div>
+          <div className="col-sm-6 col-md-3"><Field label="ISBN" value={filters.isbn} onChange={setField('isbn')} placeholder="978..." /></div>
+          <div className="col-sm-6 col-md-3"><Field label="Title" value={filters.title} onChange={setField('title')} placeholder="Book title" /></div>
+          <div className="col-sm-6 col-md-3"><Field label="Author" value={filters.author} onChange={setField('author')} placeholder="Author" /></div>
+          <div className="col-sm-6 col-md-3"><Field label="Publisher" value={filters.publisher} onChange={setField('publisher')} placeholder="Publisher" /></div>
         </div>
         <div className="d-flex flex-wrap gap-2 mt-3">
           <Button type="submit" variant="primary"><Icon name="search" size={16} /> Search</Button>
@@ -84,36 +127,24 @@ export function BookSearch() {
         </div>
       </form>
 
-      <DataState
-        loading={loading}
-        error={error}
-        empty={books.length === 0}
-        emptyTitle="No books matched your search criteria."
-        emptyAction={<Button variant="secondary" onClick={handleReset}>Show all books</Button>}
-        onRetry={() => { setLoading(true); setReloadTick((t) => t + 1) }}
-      >
-        <div className="obs-book-list">
-          {books.map((book) => {
-            const out = book.stockQuantity <= 0
-            return (
-              <button key={book.isbn} type="button" className="obs-book-row" onClick={() => setSelected(book)}>
-                <BookCover title={book.title} category={book.category} size="sm" />
-                <div className="obs-book-row__main">
-                  <div className="obs-book-row__title font-display">{book.title}</div>
-                  <div className="obs-book-row__meta">
-                    {book.authors.join(', ')} · {book.publisherName} · {book.publicationYear || '—'}
-                  </div>
-                </div>
-                <CategoryChip category={book.category} />
-                <span className="obs-book-row__stock" style={{ color: out ? 'var(--danger)' : 'var(--success)' }}>
-                  {out ? 'Out of stock' : `In stock (${book.stockQuantity})`}
-                </span>
-                <span className="obs-book-row__price font-mono-data">{formatPrice(book.price)}</span>
-              </button>
-            )
-          })}
-        </div>
-      </DataState>
+      {loading ? (
+        <SkeletonGrid />
+      ) : (
+        <DataState
+          loading={false}
+          error={error}
+          empty={books.length === 0}
+          emptyTitle="No books matched your search criteria."
+          emptyAction={<Button variant="secondary" onClick={handleReset}>Show all books</Button>}
+          onRetry={() => { setLoading(true); setReloadTick((t) => t + 1) }}
+        >
+          <div className="obs-book-grid">
+            {books.map((book) => (
+              <BookCard key={book.isbn} book={book} onSelect={setSelected} />
+            ))}
+          </div>
+        </DataState>
+      )}
 
       <BookDrawer book={selected} onClose={() => setSelected(null)} onAddItem={handleAddItem} />
     </div>

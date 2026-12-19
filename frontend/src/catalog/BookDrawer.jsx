@@ -59,7 +59,7 @@ export function BookDrawer({ book, onClose, onAddItem }) {
         <div className="d-flex flex-column gap-4">
           <div ref={coverWrapRef} className="d-flex justify-content-center">
             <div style={{ width: '180px' }}>
-              <BookCover title={shown.title} author={shown.authors.join(', ')} category={shown.category} size="lg" />
+              <BookCover title={shown.title} author={shown.authors.join(', ')} category={shown.category} />
             </div>
           </div>
 

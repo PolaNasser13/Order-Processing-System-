@@ -8,5 +8,3 @@ uploads/users/*
 uploads/books/*
 !uploads/books/.gitkeep
 !uploads/books/.htaccess
-database/backup_before_integration.sql
-NOTES_integration.txt

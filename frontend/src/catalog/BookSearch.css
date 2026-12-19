@@ -54,8 +54,10 @@
 
 .obs-book-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
-  gap: 24px 20px;
+  grid-template-columns: repeat(auto-fill, minmax(188px, 1fr));
+  column-gap: 28px;
+  row-gap: 56px;
+  padding-bottom: 32px;
 }
 
 .obs-book-skel {
@@ -94,9 +96,3 @@
   animation: obs-shimmer 1.4s infinite;
 }
 
-@media (max-width: 479px) {
-  .obs-book-grid {
-    grid-template-columns: repeat(auto-fill, minmax(144px, 1fr));
-    gap: 20px 14px;
-  }
-}

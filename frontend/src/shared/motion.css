@@ -147,19 +147,21 @@
   animation-play-state: paused !important;
 }
 
-html[data-motion='off'] *:not(.space):not(.space *),
-html[data-motion='off'] *:not(.space):not(.space *)::before,
-html[data-motion='off'] *:not(.space):not(.space *)::after {
-  animation-duration: 0.001ms !important;
-  animation-iteration-count: 1 !important;
-  transition-duration: 0.001ms !important;
-  scroll-behavior: auto !important;
-}
+@media (prefers-reduced-motion: reduce) {
+  *:not(.space):not(.space *),
+  *:not(.space):not(.space *)::before,
+  *:not(.space):not(.space *)::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
 
-html[data-motion='off'] .space,
-html[data-motion='off'] .space *,
-html[data-motion='off'] .space *::before,
-html[data-motion='off'] .space *::after {
-  animation-play-state: paused !important;
-  transition-duration: 0.001ms !important;
+  .space,
+  .space *,
+  .space *::before,
+  .space *::after {
+    animation-play-state: paused !important;
+    transition-duration: 0.001ms !important;
+  }
 }

@@ -99,11 +99,13 @@ export function Space() {
       lastTs = 0
     }
 
+    const mq = window.matchMedia?.('(prefers-reduced-motion: reduce)')
+
     const sync = () => {
-      const off = document.documentElement.dataset.motion === 'off'
-      if (off || document.hidden) {
+      const reduced = Boolean(mq?.matches)
+      if (reduced || document.hidden) {
         stop()
-        if (off) drawStatic()
+        if (reduced) drawStatic()
         return
       }
       if (!rafId && active) {
@@ -114,12 +116,12 @@ export function Space() {
 
     drawStatic()
     sync()
-    window.addEventListener('motion-change', sync)
+    mq?.addEventListener('change', sync)
     document.addEventListener('visibilitychange', sync)
     return () => {
       active = false
       stop()
-      window.removeEventListener('motion-change', sync)
+      mq?.removeEventListener('change', sync)
       document.removeEventListener('visibilitychange', sync)
     }
   }, [])

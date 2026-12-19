@@ -193,21 +193,6 @@
   opacity: 0.85;
 }
 
-html[data-motion='off'] .cb-book,
-html[data-motion='off'] .cb-book__lift,
-html[data-motion='off'] .cb-book__3d,
-html[data-motion='off'] .cb-book__shadow,
-html[data-motion='off'] .cb-book__glow,
-html[data-motion='off'] .cb-book__caption {
-  animation: none !important;
-  transition: none !important;
-}
-
-html[data-motion='off'] .cb-led::before {
-  animation: none !important;
-  opacity: 0;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .cb-book,
   .cb-book__lift,
@@ -223,3 +208,4 @@ html[data-motion='off'] .cb-led::before {
     opacity: 0;
   }
 }
+

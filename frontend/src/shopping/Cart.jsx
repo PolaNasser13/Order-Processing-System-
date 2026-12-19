@@ -5,6 +5,7 @@ import { Button } from '../shared/Button'
 import { DataState } from '../shared/DataState'
 import { formatPrice } from '../shared/format'
 import { Icon } from '../shared/Icon'
+import { prefersReducedMotion } from '../shared/motion'
 import { PageHeader } from '../shared/PageHeader'
 import { useToast } from '../shared/Toast'
 import { removeCartItem, updateCartItem, viewCart } from './api'
@@ -42,7 +43,7 @@ export function Cart() {
 
   const removeItem = (isbn) => {
     setRemovingIsbn(isbn)
-    const off = document.documentElement.dataset.motion === 'off'
+    const off = prefersReducedMotion()
     const run = async () => {
       try {
         const next = await removeCartItem({ isbn })

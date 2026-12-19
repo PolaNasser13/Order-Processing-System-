@@ -1,7 +1,7 @@
-import { getMotion } from './motion'
+import { prefersReducedMotion } from './motion'
 
 export function launchFlyToCart(sourceEl) {
-  if (!sourceEl || typeof document === 'undefined' || getMotion() === 'off') return
+  if (!sourceEl || typeof document === 'undefined' || prefersReducedMotion()) return
   const target = document.querySelector('[data-cart-target="true"]')
   if (!target) return
 

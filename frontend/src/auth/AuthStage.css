@@ -130,11 +130,6 @@
   animation: obs-mote-rise var(--m-dur, 12s) var(--ease-in-out) var(--m-delay, 0s) infinite;
 }
 
-html[data-motion='off'] .obs-auth__mote {
-  animation: none !important;
-  opacity: 0;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .obs-auth__mote {
     animation: none !important;

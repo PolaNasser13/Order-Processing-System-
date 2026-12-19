@@ -14,7 +14,6 @@ function isbnThickness(isbn = '') {
 
 function canTilt(event) {
   if (event.pointerType === 'touch') return false
-  if (document.documentElement.dataset.motion === 'off') return false
   if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false
   return true
 }

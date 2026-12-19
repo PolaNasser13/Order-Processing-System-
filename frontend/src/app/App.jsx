@@ -4,7 +4,6 @@ import catalogRoutes from '../catalog/routes.jsx'
 import shoppingRoutes from '../shopping/routes.jsx'
 import adminRoutes from '../admin/routes.jsx'
 import { CoverDefs } from '../shared/coverMarks'
-import { MotionToggle } from '../shared/MotionToggle'
 import { SessionProvider, useSession } from '../shared/Session'
 import { Space } from '../shared/space/Space'
 import { ToastProvider } from '../shared/Toast'
@@ -40,7 +39,6 @@ function AppRoutes() {
         </Route>
         <Route path="*" element={<NotFound />} />
       </Routes>
-      <MotionToggle />
     </>
   )
 }

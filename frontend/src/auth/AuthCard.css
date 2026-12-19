@@ -341,13 +341,6 @@
   }
 }
 
-html[data-motion='off'] .obs-auth__card,
-html[data-motion='off'] .obs-auth__card::before,
-html[data-motion='off'] .obs-auth__card .obs-auth__submit::after {
-  animation: none !important;
-  transition: none !important;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .obs-auth__card,
   .obs-auth__card::before,

@@ -182,23 +182,6 @@
   }
 }
 
-html[data-motion='off'] .obs-book3d__body,
-html[data-motion='off'] .obs-book3d__shadow {
-  transition: none !important;
-}
-
-html[data-motion='off'] .obs-book-card:hover .obs-book3d__body,
-html[data-motion='off'] .obs-book-card:focus-visible .obs-book3d__body,
-html[data-motion='off'] .obs-drawer .obs-book3d:hover .obs-book3d__body {
-  transform: translate3d(0, 0, 0) rotateY(16deg) rotateX(2deg);
-}
-
-html[data-motion='off'] .obs-book-card:hover .obs-book3d__shadow,
-html[data-motion='off'] .obs-book-card:focus-visible .obs-book3d__shadow {
-  transform: none;
-  opacity: 1;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .obs-book3d__body,
   .obs-book3d__shadow {

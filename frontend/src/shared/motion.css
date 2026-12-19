@@ -141,12 +141,6 @@
   animation: obs-route-in var(--dur-slow) var(--ease-out) both;
 }
 
-.is-tab-hidden *,
-.is-tab-hidden *::before,
-.is-tab-hidden *::after {
-  animation-play-state: paused !important;
-}
-
 @media (prefers-reduced-motion: reduce) {
   *:not(.space):not(.space *),
   *:not(.space):not(.space *)::before,

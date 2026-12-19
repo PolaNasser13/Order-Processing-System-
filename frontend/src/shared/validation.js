@@ -267,7 +267,7 @@ export function validateImageFile(file, label = 'Image') {
   return ''
 }
 
-export function validateDate(raw, label = 'Date', { required = true } = {}) {
+function validateDate(raw, label = 'Date', { required = true } = {}) {
   const v = String(raw ?? '').trim()
   if (!v) return required ? `${label} is required.` : ''
   if (!RE_DATE.test(v)) return `Enter a valid ${label.toLowerCase()}.`

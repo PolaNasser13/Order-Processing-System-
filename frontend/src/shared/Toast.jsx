@@ -27,13 +27,8 @@ export function ToastProvider({ children }) {
   }, [])
 
   const dismiss = useCallback((id) => {
-    const off = document.documentElement.dataset.motion === 'off'
     const existing = timersRef.current.get(id)
     if (existing) window.clearTimeout(existing)
-    if (off) {
-      removeNow(id)
-      return
-    }
     setItems((prev) => prev.map((item) => (item.id === id ? { ...item, leaving: true } : item)))
     const exitId = window.setTimeout(() => removeNow(id), EXIT_MS)
     timersRef.current.set(id, exitId)

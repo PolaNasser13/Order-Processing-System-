@@ -25,8 +25,7 @@ export function Dialog({ open, onClose, title, children, footer = null }) {
 
   useEffect(() => {
     if (open || !rendered) return undefined
-    const off = document.documentElement.dataset.motion === 'off'
-    const id = window.setTimeout(() => setRendered(false), off ? 0 : EXIT_MS)
+    const id = window.setTimeout(() => setRendered(false), EXIT_MS)
     return () => window.clearTimeout(id)
   }, [open, rendered])
 

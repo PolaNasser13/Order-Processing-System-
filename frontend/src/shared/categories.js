@@ -1,7 +1,7 @@
 export const CATEGORIES = ['Science', 'Art', 'Religion', 'History', 'Geography']
 export const CATEGORY_LIST = CATEGORIES
 
-export const CATEGORY_META = {
+const CATEGORY_META = {
   Science: {
     color: 'var(--cyan)',
     hex: '#5CD6E6',

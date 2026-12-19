@@ -24,6 +24,15 @@ const ADMIN_LINKS = [
   { to: '/profile', label: 'Profile', icon: 'user' },
 ]
 
+function isLinkActive(to, pathname) {
+  if (pathname === to || pathname.startsWith(`${to}/`)) return true
+  if (to === '/books' && pathname.startsWith('/admin/books/')) return true
+  if (to === '/cart' && (pathname === '/checkout' || pathname.startsWith('/checkout/'))) return true
+  if (to === '/orders' && pathname.startsWith('/order-confirmation/')) return true
+  if (to === '/admin/customers' && pathname.startsWith('/admin/orders/')) return true
+  return false
+}
+
 export function Shell({ children }) {
   const { user, signOut } = useSession()
   const { pathname } = useLocation()
@@ -94,7 +103,7 @@ export function Shell({ children }) {
     }
   }, [navOpen])
 
-  const activeIdx = links.findIndex((item) => pathname === item.to || pathname.startsWith(`${item.to}/`) || (item.to === '/admin/customers' && pathname.startsWith('/admin/orders')))
+  const activeIdx = links.findIndex((item) => isLinkActive(item.to, pathname))
 
   const handleSignOut = async () => {
     await logoutUser().catch(() => {})
@@ -112,8 +121,8 @@ export function Shell({ children }) {
         {activeIdx >= 0 && (
           <span className="obs-nav__indicator" aria-hidden="true" style={{ transform: `translateY(${activeIdx * 48}px)` }} />
         )}
-        {links.map((item) => (
-          <NavLink key={item.to} to={item.to} data-cart-target={item.badge ? 'true' : undefined} className={({ isActive }) => `obs-nav__item ${isActive ? 'is-active' : ''}`}>
+        {links.map((item, idx) => (
+          <NavLink key={item.to} to={item.to} data-cart-target={item.badge ? 'true' : undefined} aria-current={idx === activeIdx ? 'page' : undefined} className={`obs-nav__item ${idx === activeIdx ? 'is-active' : ''}`}>
             <span className="obs-nav__left"><Icon name={item.icon} size={20} /><span>{item.label}</span></span>
             {item.badge && <span className={`obs-nav__badge tabular ${bumping ? 'is-bumping' : ''}`}>{cartCount}</span>}
           </NavLink>

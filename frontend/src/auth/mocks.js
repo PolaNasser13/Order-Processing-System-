@@ -2,7 +2,7 @@ export function delay(ms = 300) {
   return new Promise((resolve) => setTimeout(resolve, ms))
 }
 
-const CLIENT_PROFILE_KEY = 'alexandria_mock_client_profile'
+const CLIENT_PROFILE_KEY = 'alexbook_mock_client_profile'
 
 export const mockProfiles = {
   Client: {
@@ -10,9 +10,9 @@ export const mockProfiles = {
     role: 'Client',
     firstName: 'Ahmed',
     lastName: 'Ali',
-    email: 'ahmed.ali@alexandria.edu',
+    email: 'ahmed.ali@alexbook.edu',
     phone: '01012345678',
-    shippingAddress: '14 El-Horreya Avenue, Alexandria',
+    shippingAddress: '14 El-Horreya Avenue, Cairo',
     profileImage: '',
   },
   Admin: {
@@ -20,7 +20,7 @@ export const mockProfiles = {
     role: 'Admin',
     firstName: 'Sara',
     lastName: 'Hassan',
-    email: 'sara.hassan@alexandria.edu',
+    email: 'sara.hassan@alexbook.edu',
     phone: '01098765432',
     shippingAddress: null,
     profileImage: '',
@@ -53,7 +53,7 @@ export const mockAdminRequests = [
     firstName: 'Omar',
     lastName: 'Fathy',
     username: 'omar.fathy',
-    email: 'omar.fathy@alexandria.edu',
+    email: 'omar.fathy@alexbook.edu',
     phone: '01122334455',
     status: 'Pending',
     decisionNote: '',
@@ -64,7 +64,7 @@ export const mockAdminRequests = [
     firstName: 'Salma',
     lastName: 'Nabil',
     username: 'salma.n',
-    email: 'salma.n@alexandria.edu',
+    email: 'salma.n@alexbook.edu',
     phone: '01234567890',
     status: 'Pending',
     decisionNote: '',
@@ -75,7 +75,7 @@ export const mockAdminRequests = [
     firstName: 'Karim',
     lastName: 'Adel',
     username: 'karim.adel',
-    email: 'karim.adel@alexandria.edu',
+    email: 'karim.adel@alexbook.edu',
     phone: '01555667788',
     status: 'Pending',
     decisionNote: '',

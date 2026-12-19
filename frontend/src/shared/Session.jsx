@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
-const STORAGE_KEY = 'alexandria_user'
+const STORAGE_KEY = 'alexbook_user'
 const SessionContext = createContext(null)
 
 function readStoredUser() {

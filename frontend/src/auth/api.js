@@ -33,7 +33,7 @@ export async function signInUser({ accountType, username, password }) {
 export async function logoutUser() {
   if (useMocks) {
     await delay(100)
-    window.sessionStorage.removeItem('alexandria_mock_cart')
+    window.sessionStorage.removeItem('alexbook_mock_cart')
     writeMockClientProfile(null)
     return {}
   }

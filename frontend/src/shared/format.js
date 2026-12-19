@@ -1,4 +1,4 @@
-export const siteName = 'Alexandria'
+export const siteName = 'AlexBook'
 
 export function formatPrice(value) {
   const num = Number(value)

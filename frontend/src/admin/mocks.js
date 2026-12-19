@@ -3,10 +3,10 @@ export function delay(ms = 300) {
 }
 
 export const mockCustomers = [
-  { userId: 15, username: 'ahmed.ali', firstName: 'Ahmed', lastName: 'Ali', email: 'ahmed.ali@alexandria.edu', phone: '01012345678' },
-  { userId: 16, username: 'mona.youssef', firstName: 'Mona', lastName: 'Youssef', email: 'mona.y@alexandria.edu', phone: '01087654321' },
-  { userId: 17, username: 'khaled.m', firstName: 'Khaled', lastName: 'Mansour', email: 'khaled.m@alexandria.edu', phone: '01144556677' },
-  { userId: 18, username: 'nour.din', firstName: 'Nour', lastName: 'El-Din', email: 'nour.din@alexandria.edu', phone: '01299887766' },
+  { userId: 15, username: 'ahmed.ali', firstName: 'Ahmed', lastName: 'Ali', email: 'ahmed.ali@alexbook.edu', phone: '01012345678' },
+  { userId: 16, username: 'mona.youssef', firstName: 'Mona', lastName: 'Youssef', email: 'mona.y@alexbook.edu', phone: '01087654321' },
+  { userId: 17, username: 'khaled.m', firstName: 'Khaled', lastName: 'Mansour', email: 'khaled.m@alexbook.edu', phone: '01144556677' },
+  { userId: 18, username: 'nour.din', firstName: 'Nour', lastName: 'El-Din', email: 'nour.din@alexbook.edu', phone: '01299887766' },
 ]
 
 export const mockAdminOrders = [
@@ -15,7 +15,7 @@ export const mockAdminOrders = [
     customerId: 15,
     customerName: 'Ahmed Ali',
     orderDate: '2026-12-03 18:10:00',
-    shippingAddress: '14 El-Horreya Avenue, Alexandria',
+    shippingAddress: '14 El-Horreya Avenue, Cairo',
     totalAmount: 72.50,
     items: [
       { isbn: '9780345539434', title: 'Cosmos', category: 'Science', quantity: 1, unitPrice: 28.00, lineTotal: 28.00 },
@@ -27,7 +27,7 @@ export const mockAdminOrders = [
     customerId: 16,
     customerName: 'Mona Youssef',
     orderDate: '2026-12-05 14:20:00',
-    shippingAddress: '8 Stanley Bay Street, Alexandria',
+    shippingAddress: '8 Stanley Bay Street, Cairo',
     totalAmount: 98.00,
     items: [
       { isbn: '9780714832470', title: 'The Story of Art', category: 'Art', quantity: 2, unitPrice: 49.00, lineTotal: 98.00 },
@@ -38,7 +38,7 @@ export const mockAdminOrders = [
     customerId: 17,
     customerName: 'Khaled Mansour',
     orderDate: '2026-12-08 09:45:00',
-    shippingAddress: '31 Smouha Gardens, Alexandria',
+    shippingAddress: '31 Smouha Gardens, Cairo',
     totalAmount: 105.00,
     items: [
       { isbn: '9780262510875', title: 'Structure and Interpretation of Computer Programs', category: 'Science', quantity: 1, unitPrice: 58.00, lineTotal: 58.00 },
@@ -50,7 +50,7 @@ export const mockAdminOrders = [
     customerId: 15,
     customerName: 'Ahmed Ali',
     orderDate: '2026-12-10 11:25:00',
-    shippingAddress: '14 El-Horreya Avenue, Alexandria',
+    shippingAddress: '14 El-Horreya Avenue, Cairo',
     totalAmount: 43.50,
     items: [
       { isbn: '9780140135152', title: 'Ways of Seeing', category: 'Art', quantity: 1, unitPrice: 19.50, lineTotal: 19.50 },
@@ -62,7 +62,7 @@ export const mockAdminOrders = [
     customerId: 18,
     customerName: 'Nour El-Din',
     orderDate: '2026-12-11 16:00:00',
-    shippingAddress: '5 Roushdy Boulevard, Alexandria',
+    shippingAddress: '5 Roushdy Boulevard, Cairo',
     totalAmount: 82.00,
     items: [
       { isbn: '9780140437645', title: 'The Decline and Fall of the Roman Empire', category: 'History', quantity: 1, unitPrice: 54.00, lineTotal: 54.00 },
@@ -74,7 +74,7 @@ export const mockAdminOrders = [
     customerId: 16,
     customerName: 'Mona Youssef',
     orderDate: '2026-12-12 19:30:00',
-    shippingAddress: '8 Stanley Bay Street, Alexandria',
+    shippingAddress: '8 Stanley Bay Street, Cairo',
     totalAmount: 65.00,
     items: [
       { isbn: '9781888009194', title: 'The Thirteen Books of Euclid Elements', category: 'Science', quantity: 1, unitPrice: 42.00, lineTotal: 42.00 },
@@ -86,7 +86,7 @@ export const mockAdminOrders = [
     customerId: 17,
     customerName: 'Khaled Mansour',
     orderDate: '2026-12-14 12:15:00',
-    shippingAddress: '31 Smouha Gardens, Alexandria',
+    shippingAddress: '31 Smouha Gardens, Cairo',
     totalAmount: 79.50,
     items: [
       { isbn: '9780300179354', title: 'Interaction of Color', category: 'Art', quantity: 2, unitPrice: 26.00, lineTotal: 52.00 },
@@ -98,7 +98,7 @@ export const mockAdminOrders = [
     customerId: 15,
     customerName: 'Ahmed Ali',
     orderDate: '2026-12-15 17:05:00',
-    shippingAddress: '14 El-Horreya Avenue, Alexandria',
+    shippingAddress: '14 El-Horreya Avenue, Cairo',
     totalAmount: 36.00,
     items: [
       { isbn: '9781732265103', title: 'The Art of Doing Science and Engineering', category: 'Science', quantity: 1, unitPrice: 36.00, lineTotal: 36.00 },
@@ -109,7 +109,7 @@ export const mockAdminOrders = [
     customerId: 17,
     customerName: 'Khaled Mansour',
     orderDate: '2026-11-22 10:10:00',
-    shippingAddress: '31 Smouha Gardens, Alexandria',
+    shippingAddress: '31 Smouha Gardens, Cairo',
     totalAmount: 68.00,
     items: [
       { isbn: '9780345539434', title: 'Cosmos', category: 'Science', quantity: 2, unitPrice: 28.00, lineTotal: 56.00 },
@@ -121,7 +121,7 @@ export const mockAdminOrders = [
     customerId: 18,
     customerName: 'Nour El-Din',
     orderDate: '2026-12-16 15:40:00',
-    shippingAddress: '5 Roushdy Boulevard, Alexandria',
+    shippingAddress: '5 Roushdy Boulevard, Cairo',
     totalAmount: 46.00,
     items: [
       { isbn: '9781783962433', title: 'Prisoners of Geography', category: 'Geography', quantity: 2, unitPrice: 23.00, lineTotal: 46.00 },

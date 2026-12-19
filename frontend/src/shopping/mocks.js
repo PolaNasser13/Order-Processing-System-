@@ -5,14 +5,14 @@ export function delay(ms = 300) {
   return new Promise((resolve) => setTimeout(resolve, ms))
 }
 
-export const CART_KEY = 'alexandria_mock_cart'
+export const CART_KEY = 'alexbook_mock_cart'
 
 export const mockOrders = [
   {
     orderId: 1001,
     customerId: 15,
     orderDate: '2026-12-03 18:10:00',
-    shippingAddress: '14 El-Horreya Avenue, Alexandria',
+    shippingAddress: '14 El-Horreya Avenue, Cairo',
     totalAmount: 72.50,
     items: [
       { isbn: '9780345539434', title: 'Cosmos', quantity: 1, unitPrice: 28.00, lineTotal: 28.00 },
@@ -23,7 +23,7 @@ export const mockOrders = [
     orderId: 1004,
     customerId: 15,
     orderDate: '2026-12-10 11:25:00',
-    shippingAddress: '14 El-Horreya Avenue, Alexandria',
+    shippingAddress: '14 El-Horreya Avenue, Cairo',
     totalAmount: 43.50,
     items: [
       { isbn: '9780140135152', title: 'Ways of Seeing', quantity: 1, unitPrice: 19.50, lineTotal: 19.50 },

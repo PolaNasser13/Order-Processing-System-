@@ -1,5 +1,4 @@
 <?php
-
 function getPublisherOrders($status)
 {
     $sql = 'SELECT PublisherOrderID AS publisherOrderId, ISBN AS isbn, Quantity AS quantity,
@@ -30,7 +29,6 @@ function getPublisherOrder($publisherOrderId)
     return $order ? showPublisherOrder($order) : null;
 }
 
-// the trigger adds the quantity to the book stock
 function confirmPublisherOrder($publisherOrderId)
 {
     $query = db()->prepare("UPDATE Publisher_Orders SET Status = 'Confirmed', ConfirmedAt = CURRENT_TIMESTAMP
@@ -38,7 +36,10 @@ function confirmPublisherOrder($publisherOrderId)
     $query->execute([$publisherOrderId]);
 
     if ($query->rowCount() === 0) {
-        return null;
+        if (!getPublisherOrder($publisherOrderId)) {
+            abort('Order not found.', 404);
+        }
+        abort('Order is already confirmed.', 409);
     }
 
     return getPublisherOrder($publisherOrderId);

@@ -5,7 +5,8 @@ require __DIR__ . '/../../queries/books.php';
 requireMethod('GET');
 requireLogin();
 
-$book = getBook($_GET['isbn'] ?? '');
+$isbn = cleanIsbn($_GET['isbn'] ?? '', true, true);
+$book = getBook($isbn);
 
 if (!$book) {
     fail('Book not found.', 404);

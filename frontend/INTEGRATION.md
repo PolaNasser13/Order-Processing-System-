@@ -12,7 +12,15 @@ All modules currently run with `useMocks = true` in each module's `api.js` until
 | `auth` | `getProfile` | `GET /api/profile/view.php` | Person 1 | MOCK (pending owner confirmation) |
 | `auth` | `updateProfile` | `POST /api/profile/update.php` | Person 1 | MOCK (pending owner confirmation) |
 | `auth` | `listAdminRequests` | `GET /api/admin-requests/list.php` | Person 1 | MOCK (pending owner confirmation) |
-| `auth` | `decideAdminRequest` | `POST /api/admin-requests/decide.php` | Person 1 | MOCK (pending owner confirmation) |
+| `auth` | `decideAdminRequest` | `POST /api/admin-requests/decide.php` | Person 1 | LIVE |
+| `catalog` | `searchBooks` | `GET /api/books/search.php` | Person 2 | LIVE |
+| `catalog` | `getBookByIsbn` | `GET /api/books/detail.php` | Person 2 | LIVE |
+| `catalog` | `saveBook` (create) | `POST /api/books/create.php` | Person 2 | LIVE |
+| `catalog` | `saveBook` (update) | `POST /api/books/update.php` | Person 2 | LIVE |
+| `catalog` | `listPublishers` | `GET /api/publishers/list.php` | Person 2 | LIVE |
+| `catalog` | `savePublisher` | `POST /api/publishers/save.php` | Person 2 | LIVE |
+| `catalog` | `listPublisherOrders` | `GET /api/publisher-orders/list.php` | Person 2 | LIVE |
+| `catalog` | `confirmPublisherOrder` | `POST /api/publisher-orders/confirm.php` | Person 2 | LIVE |
 | `shopping` | `viewCart` | `GET /api/cart/view.php` | Person 3 | MOCK (P3 contract frozen; PHP next) |
 | `shopping` | `addToCart` | `POST /api/cart/add.php` | Person 3 | MOCK (P3 contract frozen; PHP next) |
 | `shopping` | `updateCartItem` | `POST /api/cart/update.php` | Person 3 | MOCK (P3 contract frozen; PHP next) |
@@ -35,7 +43,7 @@ All modules currently run with `useMocks = true` in each module's `api.js` until
 3. No "current user" endpoint exists in the documentation, so `{ userId, role, firstName, lastName }` is kept in `sessionStorage` for routing convenience only; PHP remains the sole authority via session cookies.
 4. Currency is not specified in the documentation, so `formatPrice()` in `frontend/src/shared/format.js` displays two decimal digits without a currency symbol.
 5. `Profile.jsx` uses the `/uploads` Vite proxy (`/OrderProcessingSystem/uploads/...`) for `Users.ProfileImage` files saved under `uploads/users/`.
-6. **Book cover image (Person 2):** no database column (the schema cannot change). The cover is stored as `uploads/books/<isbn>.<jpg|png|webp>`. Responses carry `coverUrl` (`"/uploads/books/<isbn>.<ext>"` or `null`) in every book response (catalog list/search, book details, cart items, and order items). Upload via multipart `POST` (key `cover`, max 2 MB; keep the existing cover when omitted on edit). The backend validates `^\d{13}$` before building the path and checks the real MIME type; the ISBN is read-only on edit.
+6. **Book cover image (Person 2):** stored in the `Books.CoverImage` column as a path relative to `uploads/`, such as `books/<isbn>_<rand>.<jpg|png|webp>` (same convention as `Users.ProfileImage`). Every response containing a book returns `coverUrl` computed by `bookCoverUrl()` (`"/uploads/books/<isbn>_<rand>.<ext>?v=<mtime>"` or `null` when empty or missing). Upload via multipart `POST` (key `cover`, max 2 MB; keep the existing cover when omitted on edit). The backend validates MIME with `finfo` and `getimagesize` and derives the extension from the MIME type; the ISBN is read-only on edit.
 
 ## Validation Rules the Backend Must Repeat
 

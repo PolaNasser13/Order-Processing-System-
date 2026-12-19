@@ -5,4 +5,7 @@ require __DIR__ . '/../../queries/publisherOrders.php';
 requireMethod('GET');
 requireAdmin();
 
-ok(getPublisherOrders($_GET['status'] ?? ''));
+$rawStatus = $_GET['status'] ?? '';
+$status = ($rawStatus === '') ? '' : cleanEnum($rawStatus, ['Pending', 'Confirmed'], 'Status');
+
+ok(getPublisherOrders($status));

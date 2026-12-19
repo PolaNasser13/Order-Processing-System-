@@ -50,7 +50,16 @@ export function validateAllBookFields(form) {
   const errors = {}
   const keys = ['isbn', 'title', 'publisherId', 'category', 'publicationYear', 'price', 'stockQuantity', 'threshold']
   keys.forEach((k) => { errors[k] = checkBookField(k, cleaned[k]) })
-  const authorErrors = cleaned.authors.map((a) => (a ? validateName(a, 'Author', { required: false }) : ''))
+  const seen = new Set()
+  const authorErrors = cleaned.authors.map((a) => {
+    if (!a) return ''
+    const err = validateName(a, 'Author', { required: false })
+    if (err) return err
+    const key = a.toLowerCase()
+    if (seen.has(key)) return 'Duplicate author name.'
+    seen.add(key)
+    return ''
+  })
   const nonEmpty = cleaned.authors.filter(Boolean)
   if (nonEmpty.length === 0) authorErrors[0] = 'At least one author is required.'
   const hasErr = keys.some((k) => Boolean(errors[k])) || authorErrors.some(Boolean)
@@ -59,8 +68,11 @@ export function validateAllBookFields(form) {
 
 export function buildBookPayload(cleaned, coverFile) {
   const cleanAuthors = cleaned.authors.filter(Boolean)
+  const hasOriginalStock = cleaned.originalStockQuantity !== undefined && cleaned.originalStockQuantity !== ''
   if (!coverFile) {
-    return { ...cleaned, authors: cleanAuthors }
+    const payload = { ...cleaned, authors: cleanAuthors }
+    if (!hasOriginalStock) delete payload.originalStockQuantity
+    return payload
   }
   const fd = new FormData()
   fd.append('isbn', cleaned.isbn)
@@ -70,6 +82,7 @@ export function buildBookPayload(cleaned, coverFile) {
   fd.append('price', cleaned.price)
   fd.append('category', cleaned.category)
   fd.append('stockQuantity', cleaned.stockQuantity)
+  if (hasOriginalStock) fd.append('originalStockQuantity', String(cleaned.originalStockQuantity))
   fd.append('threshold', cleaned.threshold)
   cleanAuthors.forEach((a) => fd.append('authors[]', a))
   fd.append('cover', coverFile)

@@ -5,28 +5,17 @@ require __DIR__ . '/../../queries/publishers.php';
 requireMethod('POST');
 requireAdmin();
 
-$input = jsonInput();
-$publisherId = (int) ($input['publisherId'] ?? 0);
+$input = requestInput();
+$rawId = array_key_exists('publisherId', $input) ? $input['publisherId'] : null;
+$publisherId = ($rawId === null) ? null : cleanInt($rawId, 'Publisher ID', 1, 4294967295);
+
 $publisher = [
-    'publisherName' => trim((string) ($input['publisherName'] ?? '')),
-    'address' => trim((string) ($input['address'] ?? '')),
-    'phone' => trim((string) ($input['phone'] ?? '')),
+    'publisherName' => cleanText($input['publisherName'] ?? '', 'Publisher name', true, 150),
+    'address' => cleanAddress($input['address'] ?? '', 'Address'),
+    'phone' => cleanPhone($input['phone'] ?? ''),
 ];
-$text = "/^[A-Za-z0-9 .,:;'\"!?&()\\-\\/#+]+$/";
 
-if (!preg_match($text, $publisher['publisherName']) || strlen($publisher['publisherName']) > 150) {
-    fail('Publisher name is required, English characters only, 150 characters or fewer.');
-}
-
-if (!preg_match($text, $publisher['address']) || strlen($publisher['address']) < 5 || strlen($publisher['address']) > 200) {
-    fail('Address must be 5 to 200 English characters.');
-}
-
-if (!preg_match('/^\d{10,15}$/', $publisher['phone'])) {
-    fail('Enter 10 to 15 digits.');
-}
-
-if ($publisherId) {
+if ($publisherId !== null) {
     if (!getPublisher($publisherId)) {
         fail('Publisher not found.', 404);
     }

@@ -14,7 +14,7 @@ import { BOOK_SANITIZERS, buildBookPayload, checkBookField, validateAllBookField
 import { CATEGORIES } from '../shared/categories'
 import './BookForm.css'
 
-const EMPTY = { isbn: '', title: '', publisherId: '', publicationYear: '', price: '', category: 'Science', stockQuantity: '0', threshold: '5', authors: [''] }
+const EMPTY = { isbn: '', title: '', publisherId: '', publicationYear: '', price: '', category: 'Science', stockQuantity: '0', originalStockQuantity: '', threshold: '5', authors: [''] }
 
 export function BookForm() {
   const { isbn } = useParams()
@@ -53,7 +53,7 @@ export function BookForm() {
             isbn: book.isbn, title: book.title, publisherId: String(book.publisherId),
             publicationYear: book.publicationYear ? String(book.publicationYear) : '',
             price: String(book.price), category: book.category,
-            stockQuantity: String(book.stockQuantity), threshold: String(book.threshold), authors: auths,
+            stockQuantity: String(book.stockQuantity), originalStockQuantity: String(book.stockQuantity), threshold: String(book.threshold), authors: auths,
           })
           setAuthorErrors(auths.map(() => ''))
           setExistingCover(book.coverUrl || '')

@@ -1,5 +1,4 @@
 <?php
-
 function bookSelect()
 {
     return "SELECT b.ISBN AS isbn, b.Title AS title, b.PublisherID AS publisherId,
@@ -27,7 +26,7 @@ function showBook($row)
         'category' => $row['category'],
         'stockQuantity' => (int) $row['stockQuantity'],
         'threshold' => (int) $row['threshold'],
-        'coverUrl' => $row['coverImage'] ? '/' . $row['coverImage'] : null,
+        'coverUrl' => bookCoverUrl($row['coverImage']),
     ];
 }
 
@@ -49,17 +48,22 @@ function searchBooks($filters)
     $values = [];
 
     foreach ($rules as $key => $rule) {
-        $text = isset($filters[$key]) && is_string($filters[$key]) ? trim($filters[$key]) : '';
-
-        if ($text === '') {
+        $raw = $filters[$key] ?? '';
+        if ($raw === '' || $raw === null) {
             continue;
         }
 
         $sql .= ' AND ' . $rule;
-        $values[] = in_array($key, $exact) ? $text : '%' . $text . '%';
+        if (in_array($key, $exact, true)) {
+            $values[] = $raw;
+        } elseif ($key === 'isbn') {
+            $values[] = likeEscape($raw) . '%';
+        } else {
+            $values[] = '%' . likeEscape($raw) . '%';
+        }
     }
 
-    $query = db()->prepare($sql . ' ORDER BY b.Title');
+    $query = db()->prepare($sql . ' ORDER BY b.Title, b.ISBN');
     $query->execute($values);
 
     return array_map('showBook', $query->fetchAll());
@@ -72,6 +76,15 @@ function getBook($isbn)
     $row = $query->fetch();
 
     return $row ? showBook($row) : null;
+}
+
+function getBookCoverPath($isbn)
+{
+    $query = db()->prepare('SELECT CoverImage FROM Books WHERE ISBN = ?');
+    $query->execute([$isbn]);
+    $val = $query->fetchColumn();
+
+    return $val ?: null;
 }
 
 function bookExists($isbn)
@@ -94,37 +107,67 @@ function createBook($book)
 {
     db()->beginTransaction();
 
-    $query = db()->prepare('INSERT INTO Books (ISBN, Title, PublisherID, PublicationYear, Price,
-                                               Category, StockQuantity, Threshold, CoverImage)
-                            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)');
-    $query->execute([
-        $book['isbn'], $book['title'], $book['publisherId'], $book['publicationYear'], $book['price'],
-        $book['category'], $book['stockQuantity'], $book['threshold'], $book['cover'],
-    ]);
+    try {
+        $query = db()->prepare('INSERT INTO Books (ISBN, Title, PublisherID, PublicationYear, Price,
+                                                   Category, StockQuantity, Threshold, CoverImage)
+                                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)');
+        $query->execute([
+            $book['isbn'], $book['title'], $book['publisherId'], $book['publicationYear'], $book['price'],
+            $book['category'], $book['stockQuantity'], $book['threshold'], $book['cover'],
+        ]);
 
-    saveBookAuthors($book['isbn'], $book['authors']);
-    db()->commit();
+        saveBookAuthors($book['isbn'], $book['authors']);
+        db()->commit();
+    } catch (Throwable $e) {
+        if (db()->inTransaction()) {
+            db()->rollBack();
+        }
+        throw $e;
+    }
 }
 
-// a new cover replaces the old one, no cover keeps the old one
 function updateBook($book)
 {
+    $skipStock = array_key_exists('originalStockQuantity', $book)
+        && $book['originalStockQuantity'] !== null
+        && $book['originalStockQuantity'] === $book['stockQuantity'];
+
     db()->beginTransaction();
 
-    $query = db()->prepare('UPDATE Books
-                            SET Title = ?, PublisherID = ?, PublicationYear = ?, Price = ?, Category = ?,
-                                StockQuantity = ?, Threshold = ?, CoverImage = COALESCE(?, CoverImage)
-                            WHERE ISBN = ?');
-    $query->execute([
-        $book['title'], $book['publisherId'], $book['publicationYear'], $book['price'], $book['category'],
-        $book['stockQuantity'], $book['threshold'], $book['cover'], $book['isbn'],
-    ]);
+    try {
+        if ($skipStock) {
+            $query = db()->prepare('UPDATE Books
+                                    SET Title = ?, PublisherID = ?, PublicationYear = ?, Price = ?, Category = ?,
+                                        Threshold = ?, CoverImage = COALESCE(?, CoverImage)
+                                    WHERE ISBN = ?');
+            $params = [
+                $book['title'], $book['publisherId'], $book['publicationYear'], $book['price'], $book['category'],
+                $book['threshold'], $book['cover'], $book['isbn'],
+            ];
+        } else {
+            $query = db()->prepare('UPDATE Books
+                                    SET Title = ?, PublisherID = ?, PublicationYear = ?, Price = ?, Category = ?,
+                                        StockQuantity = ?, Threshold = ?, CoverImage = COALESCE(?, CoverImage)
+                                    WHERE ISBN = ?');
+            $params = [
+                $book['title'], $book['publisherId'], $book['publicationYear'], $book['price'], $book['category'],
+                $book['stockQuantity'], $book['threshold'], $book['cover'], $book['isbn'],
+            ];
+        }
 
-    $query = db()->prepare('DELETE FROM Book_Authors WHERE ISBN = ?');
-    $query->execute([$book['isbn']]);
+        $query->execute($params);
 
-    saveBookAuthors($book['isbn'], $book['authors']);
-    db()->commit();
+        $del = db()->prepare('DELETE FROM Book_Authors WHERE ISBN = ?');
+        $del->execute([$book['isbn']]);
+
+        saveBookAuthors($book['isbn'], $book['authors']);
+        db()->commit();
+    } catch (Throwable $e) {
+        if (db()->inTransaction()) {
+            db()->rollBack();
+        }
+        throw $e;
+    }
 }
 
 function saveBookAuthors($isbn, $names)

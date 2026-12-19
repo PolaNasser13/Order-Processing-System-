@@ -1,13 +1,17 @@
 <?php
-
 function getPublishers()
 {
     $sql = 'SELECT PublisherID AS publisherId, PublisherName AS publisherName,
                    Address AS address, Phone AS phone
             FROM Publishers
             ORDER BY PublisherName';
+    $rows = db()->query($sql)->fetchAll();
 
-    return db()->query($sql)->fetchAll();
+    foreach ($rows as $i => $row) {
+        $rows[$i]['publisherId'] = (int) $row['publisherId'];
+    }
+
+    return $rows;
 }
 
 function getPublisher($publisherId)
@@ -17,8 +21,14 @@ function getPublisher($publisherId)
                             FROM Publishers
                             WHERE PublisherID = ?');
     $query->execute([$publisherId]);
+    $row = $query->fetch();
 
-    return $query->fetch() ?: null;
+    if (!$row) {
+        return null;
+    }
+
+    $row['publisherId'] = (int) $row['publisherId'];
+    return $row;
 }
 
 function addPublisher($publisher)

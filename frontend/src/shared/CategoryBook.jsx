@@ -94,8 +94,8 @@ export function CategoryBook({ category, index = 0 }) {
           <div className="cb-face cb-face--top" />
           {category === 'Religion' && <span className="cb-ribbon" />}
           <div className="cb-face cb-face--front">
-            <span className="cb-grain" />
             <span className="cb-led" />
+            <span className="cb-material" />
             <span className="cb-frame" />
             {category === 'History' && (
               <>

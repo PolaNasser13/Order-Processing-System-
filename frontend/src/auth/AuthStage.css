@@ -1,3 +1,20 @@
+@keyframes obs-mote-rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0);
+  }
+  18% {
+    opacity: 0.34;
+  }
+  75% {
+    opacity: 0.22;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--m-drift, 10px), calc(-1 * var(--m-rise, 100px)), 0);
+  }
+}
+
 .obs-auth {
   position: relative;
   z-index: 1;
@@ -8,6 +25,15 @@
   justify-content: flex-start;
   gap: var(--s-5);
   padding: calc(var(--galaxy-y, 20vh) + var(--galaxy-h, 202px) / 2 + 16px) 16px 76px;
+}
+
+.obs-auth::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(ellipse 80% 78% at 38% 46%, transparent 66%, rgba(3, 5, 14, 0.48) 100%);
+  pointer-events: none;
+  z-index: 0;
 }
 
 .obs-auth__brand-bar {
@@ -59,12 +85,60 @@
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(124, 155, 255, 0.32) 16%,
-    rgba(190, 210, 255, 0.52) 50%,
-    rgba(124, 155, 255, 0.32) 84%,
+    rgba(176, 198, 255, 0.36) 14%,
+    rgba(210, 224, 255, 0.54) 50%,
+    rgba(176, 198, 255, 0.36) 86%,
     transparent 100%
   );
   box-shadow: 0 0 12px rgba(124, 155, 255, 0.28);
+}
+
+.obs-auth__shelf-line::after {
+  content: '';
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  top: 4px;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(170, 179, 202, 0.16) 24%,
+    rgba(170, 179, 202, 0.16) 76%,
+    transparent 100%
+  );
+}
+
+.obs-auth__motes {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 14px;
+  height: 160px;
+  pointer-events: none;
+  overflow: visible;
+  z-index: 3;
+}
+
+.obs-auth__mote {
+  position: absolute;
+  bottom: 0;
+  border-radius: 50%;
+  background: rgba(241, 231, 208, 0.9);
+  opacity: 0;
+  animation: obs-mote-rise var(--m-dur, 12s) var(--ease-in-out) var(--m-delay, 0s) infinite;
+}
+
+html[data-motion='off'] .obs-auth__mote {
+  animation: none !important;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .obs-auth__mote {
+    animation: none !important;
+    opacity: 0;
+  }
 }
 
 .obs-auth__panel-wrap {

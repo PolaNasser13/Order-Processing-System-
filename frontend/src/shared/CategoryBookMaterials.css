@@ -1,24 +1,83 @@
-.cb-book--religion .cb-face--pages,
-.cb-book--religion .cb-face--top {
-  background: repeating-linear-gradient(
-    90deg,
-    #f0ce7c 0px,
-    #f0ce7c 1px,
-    #b18432 1px,
-    #976d26 1.8px,
-    #e2b95c 2.4px
-  );
+@keyframes cb-led-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
 
-.cb-book--religion .cb-face--top {
-  background: repeating-linear-gradient(
-    0deg,
-    #f0ce7c 0px,
-    #f0ce7c 1px,
-    #9f742b 1px,
-    #9f742b 1.9px,
-    #dfb559 2.4px
+.cb-led {
+  position: absolute;
+  inset: -1.5px;
+  padding: 2px;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 4;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  transition: filter var(--dur-base) var(--ease-out);
+}
+
+.cb-led::before {
+  content: '';
+  position: absolute;
+  left: -60%;
+  top: -60%;
+  width: 220%;
+  height: 220%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    transparent 292deg,
+    color-mix(in srgb, var(--cb-accent) 72%, white 18%) 328deg,
+    transparent 356deg
   );
+  opacity: 0.72;
+  transition: opacity var(--dur-base) var(--ease-out);
+  animation: cb-led-spin 8s linear infinite;
+  animation-delay: var(--cb-delay, 0s);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cb-book:hover .cb-led {
+    filter: brightness(1.45);
+  }
+  .cb-book:hover .cb-led::before {
+    opacity: 1;
+  }
+}
+
+.cb-material {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  border-radius: inherit;
+}
+
+.cb-book--science .cb-material {
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.045) 0px,
+      rgba(255, 255, 255, 0.045) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(4, 16, 20, 0.16) 0px,
+      rgba(4, 16, 20, 0.16) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+  opacity: 0.85;
+}
+
+.cb-book--history .cb-material {
+  filter: url(#obs-paper-grain);
+  background-color: rgba(255, 240, 210, 0.08);
+  opacity: 0.22;
+  mix-blend-mode: overlay;
 }
 
 .cb-frame {
@@ -27,6 +86,7 @@
   border: 1px solid color-mix(in srgb, var(--cb-accent) 34%, transparent);
   border-radius: 2px;
   pointer-events: none;
+  z-index: 2;
 }
 
 .cb-book--religion .cb-frame {
@@ -35,20 +95,11 @@
     inset 0 0 0 calc(4px * var(--book-scale, 1)) rgba(240, 180, 90, 0.42);
 }
 
-/* Cloth buckram weave on Science */
 .cb-book--science .cb-face--front {
   background:
-    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.035) 0px, rgba(255, 255, 255, 0.035) 1px, transparent 1px, transparent 3px),
-    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.14) 0px, rgba(0, 0, 0, 0.14) 1px, transparent 1px, transparent 3px),
     linear-gradient(color-mix(in srgb, var(--cb-accent) 10%, transparent) 1px, transparent 1px) 0 54% / calc(10px * var(--book-scale, 1)) calc(10px * var(--book-scale, 1)),
     linear-gradient(90deg, color-mix(in srgb, var(--cb-accent) 10%, transparent) 1px, transparent 1px) 0 54% / calc(10px * var(--book-scale, 1)) calc(10px * var(--book-scale, 1)),
     linear-gradient(155deg, #133844 0%, #0a1f28 100%);
-}
-
-.cb-book--science .cb-grain {
-  opacity: 0.18;
-  mix-blend-mode: soft-light;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85 0.18' numOctaves='2' seed='7'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23w)' opacity='0.8'/%3E%3C/svg%3E");
 }
 
 .cb-book--science .cb-face--front::before {
@@ -58,22 +109,15 @@
   right: 0;
   top: 0;
   height: 50%;
-  background: linear-gradient(155deg, rgba(22, 68, 82, 0.85) 0%, rgba(14, 42, 51, 0.78) 100%);
+  background: linear-gradient(155deg, #123642 0%, #0e2a33 100%);
   pointer-events: none;
 }
 
-/* Leather grain on History */
 .cb-book--history .cb-face--front {
   background:
-    radial-gradient(ellipse at 30% 20%, rgba(183, 156, 255, 0.1) 0%, transparent 60%),
-    repeating-linear-gradient(12deg, rgba(255, 255, 255, 0.024) 0px, rgba(255, 255, 255, 0.024) 1px, transparent 1px, transparent 5px),
+    radial-gradient(ellipse at 25% 18%, rgba(165, 139, 255, 0.14), transparent 62%),
+    repeating-linear-gradient(16deg, rgba(255, 255, 255, 0.025) 0px, rgba(255, 255, 255, 0.025) 1px, transparent 1px, transparent 4px),
     linear-gradient(155deg, #2d2450 0%, #17122b 100%);
-}
-
-.cb-book--history .cb-grain {
-  opacity: 0.24;
-  mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128'%3E%3Cfilter id='l'%3E%3CfeTurbulence type='turbulence' baseFrequency='0.65' numOctaves='3' seed='11'/%3E%3C/filter%3E%3Crect width='128' height='128' filter='url(%23l)' opacity='0.85'/%3E%3C/svg%3E");
 }
 
 .cb-corner {
@@ -82,7 +126,7 @@
   height: calc(9px * var(--book-scale, 1));
   border-color: rgba(196, 186, 224, 0.6);
   border-style: solid;
-  z-index: 2;
+  z-index: 3;
 }
 
 .cb-corner--tl { top: 4px; left: 4px; border-width: 2px 0 0 2px; }
@@ -115,38 +159,18 @@
 .cb-emblem--religion { width: 58%; margin-top: calc(14px * var(--book-scale, 1)); }
 .cb-emblem--history { width: 54%; margin-top: calc(14px * var(--book-scale, 1)); }
 
-.cb-art-wash {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-.cb-art-wash__c {
-  position: absolute;
-  border-radius: 50%;
-}
-
+.cb-art-wash { position: absolute; inset: 0; pointer-events: none; }
+.cb-art-wash__c { position: absolute; border-radius: 50%; }
 .cb-art-wash__c--1 {
-  width: 78%;
-  height: 82%;
-  left: -18%;
-  top: -16%;
+  width: 78%; height: 82%; left: -18%; top: -16%;
   background: radial-gradient(circle, rgba(232, 115, 198, 0.48) 0%, rgba(232, 115, 198, 0.14) 55%, transparent 74%);
 }
-
 .cb-art-wash__c--2 {
-  width: 76%;
-  height: 80%;
-  right: -20%;
-  top: 6%;
+  width: 76%; height: 80%; right: -20%; top: 6%;
   background: radial-gradient(circle, rgba(165, 139, 255, 0.42) 0%, rgba(165, 139, 255, 0.12) 55%, transparent 74%);
 }
-
 .cb-art-wash__c--3 {
-  width: 72%;
-  height: 76%;
-  left: 8%;
-  bottom: -26%;
+  width: 72%; height: 76%; left: 8%; bottom: -26%;
   background: radial-gradient(circle, rgba(240, 180, 90, 0.36) 0%, rgba(240, 180, 90, 0.1) 55%, transparent 74%);
 }
 
@@ -169,29 +193,33 @@
   opacity: 0.85;
 }
 
-.cb-label {
-  position: relative;
-  z-index: 2;
-  color: var(--text-1);
-  font-size: max(8px, calc(var(--cb-label-sz) * var(--book-scale, 1)));
-  font-weight: 500;
-  line-height: 1;
-  white-space: nowrap;
-  letter-spacing: 0.01em;
+html[data-motion='off'] .cb-book,
+html[data-motion='off'] .cb-book__lift,
+html[data-motion='off'] .cb-book__3d,
+html[data-motion='off'] .cb-book__shadow,
+html[data-motion='off'] .cb-book__glow,
+html[data-motion='off'] .cb-book__caption {
+  animation: none !important;
+  transition: none !important;
 }
 
-.cb-book--art .cb-label {
-  margin-top: auto;
-  margin-bottom: auto;
+html[data-motion='off'] .cb-led::before {
+  animation: none !important;
+  opacity: 0;
 }
 
-.cb-book--history .cb-label {
-  padding: calc(4px * var(--book-scale, 1)) calc(12px * var(--book-scale, 1));
-  border-top: 1px solid color-mix(in srgb, var(--cb-accent) 45%, transparent);
-  border-bottom: 1px solid color-mix(in srgb, var(--cb-accent) 45%, transparent);
-  background: rgba(165, 139, 255, 0.14);
-}
-
-.cb-book--geography .cb-label {
-  margin-top: auto;
+@media (prefers-reduced-motion: reduce) {
+  .cb-book,
+  .cb-book__lift,
+  .cb-book__3d,
+  .cb-book__shadow,
+  .cb-book__glow,
+  .cb-book__caption {
+    animation: none !important;
+    transition: none !important;
+  }
+  .cb-led::before {
+    animation: none !important;
+    opacity: 0;
+  }
 }

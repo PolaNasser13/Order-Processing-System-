@@ -122,9 +122,12 @@ export function Space() {
   const starDrawRef = useRef(null)
   const galaxyDrawRef = useRef(null)
   const elapsedRef = useRef(0)
+  const pointerRef = useRef({ tx: 0, ty: 0, x: 0, y: 0 })
   const layout = useMemo(() => computeLayout(vp.w, vp.h, mode), [vp.w, vp.h, mode])
+  const isCornerRef = useRef(Boolean(layout.isCorner))
 
   useLayoutEffect(() => {
+    isCornerRef.current = Boolean(layout.isCorner)
     const root = document.documentElement.style
     root.setProperty('--galaxy-x', `${Math.round(layout.cx)}px`)
     root.setProperty('--galaxy-y', `${Math.round(layout.cy)}px`)
@@ -135,7 +138,7 @@ export function Space() {
     root.setProperty('--shelf-top', `${layout.shelfTop}px`)
     root.setProperty('--book-scale', layout.bookScale.toFixed(4))
     root.setProperty('--book-gap', `${layout.bookGap}px`)
-    galaxyDrawRef.current?.(elapsedRef.current)
+    galaxyDrawRef.current?.(elapsedRef.current, { isCorner: Boolean(layout.isCorner), animate: false })
   }, [layout])
 
   useEffect(() => {
@@ -145,14 +148,39 @@ export function Space() {
   }, [])
 
   useEffect(() => {
+    const fine = window.matchMedia?.('(pointer: fine)').matches
+    if (!fine) return undefined
+    const onMove = (e) => {
+      const vw = Math.max(1, window.innerWidth)
+      const vh = Math.max(1, window.innerHeight)
+      pointerRef.current.tx = Math.max(-1, Math.min(1, (e.clientX / vw) * 2 - 1))
+      pointerRef.current.ty = Math.max(-1, Math.min(1, (e.clientY / vh) * 2 - 1))
+    }
+    const onLeave = () => {
+      pointerRef.current.tx = 0
+      pointerRef.current.ty = 0
+    }
+    window.addEventListener('pointermove', onMove, { passive: true })
+    document.addEventListener('pointerleave', onLeave)
+    return () => {
+      window.removeEventListener('pointermove', onMove)
+      document.removeEventListener('pointerleave', onLeave)
+    }
+  }, [])
+
+  useEffect(() => {
     let rafId = 0
     let lastTs = 0
-    let frame = 0
     let active = true
+    const rootStyle = document.documentElement.style
 
     const drawStatic = () => {
+      pointerRef.current.x = 0
+      pointerRef.current.y = 0
+      rootStyle.setProperty('--book-px', '0px')
+      rootStyle.setProperty('--book-py', '0px')
       starDrawRef.current?.(0, elapsedRef.current, false)
-      galaxyDrawRef.current?.(elapsedRef.current)
+      galaxyDrawRef.current?.(elapsedRef.current, { isCorner: isCornerRef.current, px: 0, py: 0, animate: false })
     }
 
     const step = (ts) => {
@@ -160,9 +188,24 @@ export function Space() {
       const dt = lastTs ? Math.min(0.05, Math.max(0, (ts - lastTs) / 1000)) : 0
       lastTs = ts
       elapsedRef.current += dt
+      const p = pointerRef.current
+      if (!isCornerRef.current) {
+        const dx = p.tx - p.x
+        const dy = p.ty - p.y
+        if (Math.abs(dx) > 0.001 || Math.abs(dy) > 0.001) {
+          p.x += dx * 0.08
+          p.y += dy * 0.08
+          rootStyle.setProperty('--book-px', `${(-p.x * 6).toFixed(2)}px`)
+          rootStyle.setProperty('--book-py', `${(-p.y * 6).toFixed(2)}px`)
+        }
+      } else if (p.x !== 0 || p.y !== 0) {
+        p.x = 0
+        p.y = 0
+        rootStyle.setProperty('--book-px', '0px')
+        rootStyle.setProperty('--book-py', '0px')
+      }
       starDrawRef.current?.(dt, elapsedRef.current, true)
-      if (frame % 2 === 0) galaxyDrawRef.current?.(elapsedRef.current)
-      frame += 1
+      galaxyDrawRef.current?.(elapsedRef.current, { isCorner: isCornerRef.current, px: p.x, py: p.y, animate: true })
       rafId = window.requestAnimationFrame(step)
     }
 

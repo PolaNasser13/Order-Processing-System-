@@ -1,43 +1,74 @@
-# OrderProcessingSystem
+# OrderProcessingSystem (AlexBook)
 
-Online bookstore for a database course.
+Online bookstore built for a database course.
 
 ## Stack
 
-- Frontend: React + Vite (JavaScript) + Bootstrap
-- Backend: PHP 8 + PDO (plain functions only, no Composer, no framework, no classes)
-- Database: MySQL (XAMPP)
+- Frontend: React 19 + Vite (JavaScript), dev server on port 5173 proxying `/api` and `/uploads`
+- Backend: plain PHP 8.2 + PDO (plain functions only, no Composer, no framework, no classes)
+- Database: MariaDB 10.4 (XAMPP), 12 InnoDB tables, 5 triggers
 
 ## Setup
 
 1. Clone into `C:\xampp\htdocs\OrderProcessingSystem`
-2. Start Apache and MySQL in XAMPP
-3. Import `database/OrderProcessingSystem_Schema.sql` in phpMyAdmin
-4. Run `cd frontend`, `npm install`, `npm run dev`
-5. Open http://localhost:5173
+2. Start Apache and MariaDB in XAMPP
+3. Run `database\reset_demo.bat` to create the schema and load demo seeds (or `database\reset_empty.bat` for an empty database where the first Admin signup creates the initial Admin directly)
+4. Dev password for all seeded users in `database/seeds/01_users.sql`: `Password@123`
+5. Run `cd frontend`, `npm install`, `npm run dev`
+6. Open http://localhost:5173
 
-## Ownership
+## Ownership and Integration Status
 
-| Person | Backend API | Queries | Frontend |
-| --- | --- | --- | --- |
-| Person 1 | `backend/api/auth`, `backend/api/profile`, `backend/api/admin-requests` | `backend/queries/users.php` | `frontend/src/auth` |
-| Person 2 | `backend/api/books`, `backend/api/publishers`, `backend/api/publisher-orders` | `backend/queries/books.php`, `backend/queries/publishers.php`, `backend/queries/publisherOrders.php` | `frontend/src/catalog` |
-| Person 3 | `backend/api/cart`, `backend/api/orders` | `backend/queries/cart.php`, `backend/queries/orders.php` | `frontend/src/shopping`, `frontend/src/app`, `frontend/src/shared` |
-| Person 4 | `backend/api/admin`, `backend/api/reports` | `backend/queries/adminOrders.php`, `backend/queries/reports.php` | `frontend/src/admin` |
+| Person | Backend API | Queries | Frontend | Status |
+| --- | --- | --- | --- | --- |
+| Person 1 | `backend/api/auth`, `backend/api/profile`, `backend/api/admin-requests` | `backend/queries/users.php` | `frontend/src/auth` | LIVE |
+| Person 2 | `backend/api/books`, `backend/api/publishers`, `backend/api/publisher-orders` | `backend/queries/books.php`, `backend/queries/bookInput.php`, `backend/queries/publishers.php`, `backend/queries/publisherOrders.php` | `frontend/src/catalog` | LIVE |
+| Person 3 | `backend/api/cart`, `backend/api/orders` | `backend/queries/cart.php`, `backend/queries/orders.php` | `frontend/src/shopping`, `frontend/src/app`, `frontend/src/shared` | LIVE |
+| Person 4 | `backend/api/admin`, `backend/api/reports` | `backend/queries/adminOrders.php`, `backend/queries/reports.php` | `frontend/src/admin` | MOCK (not started) |
 
-## PROJECT RULES (apply to every future task too)
+## Shared Core Helpers
 
-1. No SQL inside backend/api/. All SQL lives in backend/queries/*.php as plain functions that call db().
-2. Always PDO prepared statements.
-3. Every JSON response is {success, message, data}, with camelCase keys.
-4. Never edit files owned by another person.
+- `backend/config/database.php`: `db()` PDO singleton with strict SQL mode (`STRICT_ALL_TABLES,NO_ZERO_DATE,NO_ZERO_IN_DATE,NO_ENGINE_SUBSTITUTION`).
+- `backend/core/bootstrap.php`: timezone (`Africa/Cairo`), JSON header, strict session cookie settings (`HttpOnly`, `SameSite=Lax`, `use_strict_mode=1`), error-to-exception conversion, and global exception mapping (rollback open tx; `45000`, `1062`, `1213`, `1205` -> 409; `RuntimeException` 400..499 -> matching code; others -> 500).
+- `backend/core/http.php`: `send()`, `ok()`, `fail()`, `abort()`, `requireMethod()`, `jsonInput()`, `requestInput()`, `toInt()`, `toCents()`, `fromCents()`.
+- `backend/core/auth.php`: `currentUserId()`, `currentRole()`, `loginSession()`, `logoutSession()`, `requireLogin()`, `requireClient()`, `requireAdmin()`.
+- `backend/core/validation.php`: `cleanUsername()`, `cleanPassword()`, `cleanEmail()`, `cleanName()`, `cleanPhone()`, `cleanAddress()`, `cleanText()`, `cleanIsbn()`, `cleanYear()`, `cleanPrice()`, `cleanInt()`, `cleanEnum()`, `cleanCategory()`, `cleanDate()`, `cleanDateRange()`, `cleanCardNumber()`, `cleanExpiry()`, `likeEscape()`.
+- `backend/core/upload.php`: `saveUploadedImage()`, `deleteFileQuietly()`, `bookCoverUrl()`.
+- `backend/queries/system.php`: `dbPing()`.
 
-## CODE STYLE (apply to every future task too)
+## Status Codes and Response Contract
 
-The code must look like a human student wrote it by hand: short, plain, easy to explain line by line in an oral exam.
-- No docblocks, no @param/@return, no banner or separator comments, no TODO, no emojis.
-- Comment only when the reason is not obvious: one short lowercase line.
-- No unused code, no extra abstraction layers, no "helper" for something used once, no defensive checks that nothing needs.
-- Name things by what they are (getCart, addItem, checkout), never generic names like processData or handleItems.
-- PHP: plain functions, camelCase, 4 spaces, single quotes, no type hints unless needed, no classes.
-- React: function components, one component per file, PascalCase file names for components, hooks only useState/useEffect/useContext unless truly needed, plain .css file next to its component, no TypeScript, no PropTypes, no console.log left behind.
+- Envelope: `{ "success": true|false, "message": "...", "data": ... }` with camelCase keys. Empty object responses and errors send `data: {}`; lists stay `[]`.
+- `200`: success.
+- `400`: invalid input or malformed JSON.
+- `401`: no active session (or deleted user session).
+- `403`: wrong role, wrong credentials at sign-in (`Invalid username, password or account type`), or self-review attempt.
+- `404`: resource not found.
+- `405`: wrong HTTP method.
+- `409`: duplicate, insufficient stock, trigger rejection (`45000`), already decided/confirmed, deadlock/lock timeout.
+- `500`: unexpected server error.
+
+## Cover and Profile Image Contract
+
+- `Books.CoverImage` stores a path relative to `uploads/`, such as `books/<isbn>_<rand>.<jpg|png|webp>`.
+- Every book response (`search`, `detail`, `cart/view`, `orders/my-orders`) computes `coverUrl` via `bookCoverUrl($row['CoverImage'])`, returning `"/uploads/books/<file>?v=<mtime>"` or `null` when empty or missing.
+- `Users.ProfileImage` stores a path relative to `uploads/`, such as `users/u<userId>_<rand>.<jpg|png|webp>`, returned in `profileImage` (or `""` when empty).
+- Both `uploads/books/.htaccess` and `uploads/users/.htaccess` disable directory listing and script execution.
+
+## Database and Tests
+
+- `database\reset_empty.bat`: resets the database with schema only.
+- `database\reset_demo.bat`: resets the database with schema and all seed files (`01_users.sql`, `02_catalog.sql`, `03_orders.sql`).
+- `C:\xampp\php\php.exe tests\php\validation_test.php`: runs validation boundary tests (93 assertions).
+- `C:\xampp\php\php.exe tests\php\run_all.php`: runs the full G1 to G19 automated test suite (5,171 assertions) and writes `tests/RESULTS.md`.
+- `Get-Content -Raw database\tests\triggers.sql | C:\xampp\mysql\bin\mysql.exe -u root --force OrderProcessingSystem`: runs all database trigger checks inside a rolled-back transaction.
+- `Get-Content -Raw tests\p3_checks.sql | C:\xampp\mysql\bin\mysql.exe -u root OrderProcessingSystem`: prints verification queries for carts, stock, publisher orders, orders, and negative-stock count.
+- REST Client collections live in `tests/http/p1_auth.http`, `tests/http/p2_catalog.http`, and `tests/http/p3_cart_orders.http`.
+
+## Project Rules
+
+1. No SQL inside `backend/api/`. All SQL lives in `backend/queries/*.php` as plain functions calling `db()`.
+2. Always PDO prepared statements with `?` placeholders.
+3. All validation lives in `backend/core/validation.php`.
+4. Never return `PasswordHash`, never store or log card data, regenerate session ID on sign-in.
+5. Do not edit files owned by Person 4 while Person 4 is in progress.

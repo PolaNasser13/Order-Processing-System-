@@ -1,99 +1,154 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import galaxyUrl from '../../assets/galaxy/milky-way.webp'
-import { createFallbackGalaxy } from './galaxyFallback'
+import { useEffect, useLayoutEffect, useRef } from 'react'
+import { buildBulgeLayer, buildDiskLayer, buildHaloLayer, buildNearDustLayer, buildStarSprites } from './galaxyLayers'
+import { GALAXY_CFG, PROJ, createGalaxyModel } from './galaxyModel'
 
-function canUseWebGL() {
-  try {
-    const probe = document.createElement('canvas')
-    return Boolean(probe.getContext('webgl2') || probe.getContext('webgl'))
-  } catch {
-    return false
+function drawStarSet(ctx, stars, sprites, cx, cy, drawR, scaleY, elapsed, baseAlpha = 1) {
+  const { count, r, theta0, omega, size, alpha, twPhase, twSpeed, tint } = stars
+  const { cosPA, sinPA } = PROJ
+  for (let i = 0; i < count; i += 1) {
+    const ang = theta0[i] + omega[i] * elapsed
+    const dx = Math.cos(ang) * r[i]
+    const dy = Math.sin(ang) * r[i] * scaleY
+    const sx = cx + (dx * cosPA - dy * sinPA) * drawR
+    const sy = cy + (dx * sinPA + dy * cosPA) * drawR
+    let a = alpha[i] * baseAlpha
+    if (twSpeed[i] > 0) a *= 0.7 + 0.3 * Math.sin(twSpeed[i] * elapsed + twPhase[i])
+    const sz = size[i]
+    const tier = sz < 0.65 ? 0 : (sz < 1.15 ? 1 : 2)
+    const sprite = sprites[tint[i]][tier]
+    const drawSz = tier === 0 ? 2.4 + sz * 1.1 : (tier === 1 ? 3.8 + sz * 1.6 : 5.8 + sz * 2.2)
+    ctx.globalAlpha = a
+    ctx.drawImage(sprite, sx - drawSz * 0.5, sy - drawSz * 0.5, drawSz, drawSz)
   }
 }
 
-function loadImage(src) {
-  return new Promise((resolve, reject) => {
-    const img = new Image()
-    img.decoding = 'async'
-    img.onload = () => resolve(img)
-    img.onerror = () => reject(new Error('Galaxy image failed to load'))
-    img.src = src
-  })
+function drawFlares(ctx, flares, sprites, cx, cy, baseW, elapsed) {
+  ctx.globalCompositeOperation = 'screen'
+  ctx.strokeStyle = 'rgba(220, 236, 255, 0.75)'
+  ctx.lineWidth = 0.85
+  for (let i = 0; i < flares.length; i += 1) {
+    const f = flares[i]
+    const pulse = 0.5 + 0.5 * Math.sin((elapsed * Math.PI * 2) / f.period + f.phase)
+    const glow = pulse * pulse * pulse
+    if (glow < 0.05) continue
+    const x = cx + f.x * baseW * 0.5
+    const y = cy + f.y * baseW * 0.36
+    const core = 9 * f.size
+    const arm = (8 + 14 * glow) * f.size
+    ctx.globalAlpha = 0.68 * glow
+    ctx.drawImage(sprites[2][2], x - core * 0.5, y - core * 0.5, core, core)
+    ctx.globalAlpha = 0.42 * glow
+    ctx.beginPath()
+    ctx.moveTo(x - arm, y)
+    ctx.lineTo(x + arm, y)
+    ctx.moveTo(x, y - arm * 0.82)
+    ctx.lineTo(x, y + arm * 0.82)
+    ctx.stroke()
+  }
+  ctx.globalAlpha = 1
+  ctx.globalCompositeOperation = 'source-over'
 }
 
 export function Galaxy({ layout, drawRef }) {
   const canvasRef = useRef(null)
-  const sizeRef = useRef({
-    w: layout.baseW,
-    h: layout.baseH,
-    mobile: layout.mobile,
-    isCorner: Boolean(layout.isCorner),
-  })
-  const [ready, setReady] = useState(false)
+  const sizeRef = useRef({ w: layout.baseW, h: layout.baseH, mobile: layout.mobile })
+  const assetsRef = useRef(null)
 
   useLayoutEffect(() => {
-    sizeRef.current = {
-      w: layout.baseW,
-      h: layout.baseH,
-      mobile: layout.mobile,
-      isCorner: Boolean(layout.isCorner),
-    }
-  }, [layout.baseW, layout.baseH, layout.mobile, layout.isCorner])
+    sizeRef.current = { w: layout.baseW, h: layout.baseH, mobile: layout.mobile }
+  }, [layout.baseW, layout.baseH, layout.mobile])
 
   useEffect(() => {
     const canvas = canvasRef.current
     if (!canvas) return undefined
-    let disposed = false
-    let engine = null
-    let lastElapsed = 0
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return undefined
 
-    const startFallback = () => {
-      if (disposed || engine) return
-      const fb = createFallbackGalaxy(canvas)
-      if (!fb) return
-      engine = fb
-      drawRef.current = (elapsed, opts) => {
-        lastElapsed = elapsed
-        fb.draw(elapsed, sizeRef.current, opts)
+    const ensureAssets = (mobile) => {
+      if (assetsRef.current && assetsRef.current.mobile === mobile) return assetsRef.current
+      const diskRes = mobile ? 384 : 512
+      const model = createGalaxyModel(mobile)
+      assetsRef.current = {
+        mobile,
+        diskRes,
+        model,
+        sprites: buildStarSprites(),
+        disk: buildDiskLayer(model, diskRes),
+        bulge: buildBulgeLayer(224),
+        halo: buildHaloLayer(224),
+        nearDust: buildNearDustLayer(260, 48),
       }
-      drawRef.current(lastElapsed, { isCorner: sizeRef.current.isCorner, animate: false })
-      setReady(true)
+      return assetsRef.current
     }
 
-    if (!canUseWebGL()) {
-      startFallback()
-      return () => {
-        disposed = true
-        drawRef.current = null
-        engine?.dispose()
+    const syncCanvasSize = () => {
+      const { w, h } = sizeRef.current
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5)
+      const pw = Math.round(w * dpr)
+      const ph = Math.round(h * dpr)
+      if (canvas.width !== pw || canvas.height !== ph) {
+        canvas.width = pw
+        canvas.height = ph
+        canvas.style.width = `${w}px`
+        canvas.style.height = `${h}px`
       }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     }
 
-    Promise.all([import('./galaxyWebGL'), loadImage(galaxyUrl)])
-      .then(([{ createWebGLGalaxy }, image]) => {
-        if (disposed) return
-        try {
-          const gl = createWebGLGalaxy(canvas, image, sizeRef.current)
-          engine = gl
-          drawRef.current = (elapsed, opts) => {
-            lastElapsed = elapsed
-            gl.draw(elapsed, sizeRef.current, opts)
-          }
-          drawRef.current(lastElapsed, { isCorner: sizeRef.current.isCorner, animate: false })
-          setReady(true)
-        } catch {
-          startFallback()
-        }
-      })
-      .catch(() => {
-        startFallback()
-      })
+    const draw = (elapsed) => {
+      const { w, h, mobile } = sizeRef.current
+      const assets = ensureAssets(mobile)
+      syncCanvasSize()
+      const cx = w * 0.5
+      const cy = h * 0.5
+      const drawR = w * 0.46
+      const diskSpan = drawR / 0.43
+      const patternAngle = PROJ.patternOmega * elapsed
 
-    return () => {
-      disposed = true
-      drawRef.current = null
-      engine?.dispose()
+      ctx.clearRect(0, 0, w, h)
+
+      ctx.save()
+      ctx.translate(cx, cy)
+      ctx.rotate(GALAXY_CFG.posAngle)
+      ctx.scale(1, PROJ.cosI)
+      const haloSpan = drawR * 2.4
+      ctx.drawImage(assets.halo, -haloSpan * 0.5, -haloSpan * 0.5, haloSpan, haloSpan)
+      ctx.rotate(patternAngle)
+      ctx.drawImage(assets.disk, -diskSpan * 0.5, -diskSpan * 0.5, diskSpan, diskSpan)
+      ctx.restore()
+
+      ctx.globalCompositeOperation = 'screen'
+      drawStarSet(ctx, assets.model.diskStars, assets.sprites, cx, cy, drawR, PROJ.cosI, elapsed, 0.94)
+      ctx.globalCompositeOperation = 'source-over'
+
+      const breathe = 0.96 + 0.04 * Math.sin(0.8 * elapsed)
+      const bulgeSpan = drawR * 0.6
+      ctx.save()
+      ctx.translate(cx, cy)
+      ctx.rotate(GALAXY_CFG.posAngle)
+      ctx.scale(1, PROJ.bulgeScaleY)
+      ctx.globalAlpha = breathe
+      ctx.drawImage(assets.bulge, -bulgeSpan * 0.5, -bulgeSpan * 0.5, bulgeSpan, bulgeSpan)
+      ctx.restore()
+
+      ctx.globalCompositeOperation = 'screen'
+      drawStarSet(ctx, assets.model.bulgeStars, assets.sprites, cx, cy, drawR, PROJ.bulgeScaleY, elapsed, breathe)
+      ctx.globalCompositeOperation = 'source-over'
+
+      ctx.save()
+      ctx.translate(cx, cy)
+      ctx.rotate(GALAXY_CFG.posAngle)
+      const ndW = drawR * 0.72
+      const ndH = drawR * 0.14
+      ctx.drawImage(assets.nearDust, -ndW * 0.5, drawR * 0.056 - ndH * 0.5, ndW, ndH)
+      ctx.restore()
+
+      drawFlares(ctx, assets.model.flares, assets.sprites, cx, cy, w, elapsed)
     }
+
+    drawRef.current = draw
+    draw(0)
+    return () => { drawRef.current = null }
   }, [drawRef])
 
   return (
@@ -106,7 +161,7 @@ export function Galaxy({ layout, drawRef }) {
         transform: `translate3d(${layout.tx}px, ${layout.ty}px, 0) scale(${layout.scale})`,
       }}
     >
-      <canvas ref={canvasRef} className={`space-galaxy__canvas ${ready ? 'is-ready' : ''}`} />
+      <canvas ref={canvasRef} className="space-galaxy__canvas" />
     </div>
   )
 }

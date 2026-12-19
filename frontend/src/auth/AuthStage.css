@@ -3,12 +3,15 @@
     opacity: 0;
     transform: translate3d(0, 0, 0);
   }
+
   18% {
     opacity: 0.34;
   }
+
   75% {
     opacity: 0.22;
   }
+
   100% {
     opacity: 0;
     transform: translate3d(var(--m-drift, 10px), calc(-1 * var(--m-rise, 100px)), 0);
@@ -83,14 +86,12 @@
   width: calc(100% + 24px);
   max-width: 100%;
   height: 1.5px;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(176, 198, 255, 0.36) 14%,
-    rgba(210, 224, 255, 0.54) 50%,
-    rgba(176, 198, 255, 0.36) 86%,
-    transparent 100%
-  );
+  background: linear-gradient(90deg,
+      transparent 0%,
+      rgba(176, 198, 255, 0.36) 14%,
+      rgba(210, 224, 255, 0.54) 50%,
+      rgba(176, 198, 255, 0.36) 86%,
+      transparent 100%);
   box-shadow: 0 0 12px rgba(124, 155, 255, 0.28);
 }
 
@@ -101,13 +102,11 @@
   right: 6%;
   top: 4px;
   height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(170, 179, 202, 0.16) 24%,
-    rgba(170, 179, 202, 0.16) 76%,
-    transparent 100%
-  );
+  background: linear-gradient(90deg,
+      transparent 0%,
+      rgba(170, 179, 202, 0.16) 24%,
+      rgba(170, 179, 202, 0.16) 76%,
+      transparent 100%);
 }
 
 .obs-auth__motes {
@@ -149,6 +148,7 @@
   .obs-auth__shelf-wrap {
     --book-scale: 0.68;
   }
+
   .obs-auth__shelf {
     gap: 12px;
   }
@@ -160,11 +160,13 @@
     padding: 0;
     overflow-x: clip;
   }
+
   .obs-auth__brand-bar {
     top: 28px;
     left: 32px;
     gap: var(--s-3);
   }
+
   .obs-auth__shelf-wrap {
     --book-scale: 0.78;
     position: absolute;
@@ -172,14 +174,17 @@
     top: calc(var(--galaxy-y, 40vh) + var(--galaxy-h, 400px) / 2 + 14px);
     transform: translateX(-50%);
   }
+
   .obs-auth__shelf {
     gap: 18px;
     padding-bottom: 20px;
   }
+
   .obs-auth__shelf-line {
     width: calc(100% + 56px);
     max-width: none;
   }
+
   .obs-auth__panel-wrap {
     position: fixed;
     top: 0;
@@ -197,6 +202,7 @@
   .obs-auth__shelf-wrap {
     --book-scale: 0.82;
   }
+
   .obs-auth__shelf {
     gap: 18px;
   }
@@ -206,6 +212,7 @@
   .obs-auth__shelf-wrap {
     --book-scale: 0.88;
   }
+
   .obs-auth__shelf {
     gap: 20px;
   }
@@ -215,6 +222,7 @@
   .obs-auth__shelf-wrap {
     --book-scale: 0.96;
   }
+
   .obs-auth__shelf {
     gap: 22px;
   }
@@ -224,6 +232,7 @@
   .obs-auth__shelf-wrap {
     --book-scale: 1.12;
   }
+
   .obs-auth__shelf {
     gap: 24px;
   }
@@ -233,6 +242,7 @@
   .obs-auth__shelf-wrap {
     --book-scale: 1.24;
   }
+
   .obs-auth__shelf {
     gap: 26px;
   }

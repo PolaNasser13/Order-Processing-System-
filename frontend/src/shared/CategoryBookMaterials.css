@@ -1,6 +1,11 @@
 @keyframes cb-led-spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .cb-led {
@@ -24,13 +29,11 @@
   top: -60%;
   width: 220%;
   height: 220%;
-  background: conic-gradient(
-    from 0deg,
-    transparent 0deg,
-    transparent 292deg,
-    color-mix(in srgb, var(--cb-accent) 72%, white 18%) 328deg,
-    transparent 356deg
-  );
+  background: conic-gradient(from 0deg,
+      transparent 0deg,
+      transparent 292deg,
+      color-mix(in srgb, var(--cb-accent) 72%, white 18%) 328deg,
+      transparent 356deg);
   opacity: 0.72;
   transition: opacity var(--dur-base) var(--ease-out);
   animation: cb-led-spin 8s linear infinite;
@@ -41,6 +44,7 @@
   .cb-book:hover .cb-led {
     filter: brightness(1.45);
   }
+
   .cb-book:hover .cb-led::before {
     opacity: 1;
   }
@@ -56,20 +60,16 @@
 
 .cb-book--science .cb-material {
   background-image:
-    repeating-linear-gradient(
-      0deg,
+    repeating-linear-gradient(0deg,
       rgba(255, 255, 255, 0.045) 0px,
       rgba(255, 255, 255, 0.045) 1px,
       transparent 1px,
-      transparent 3px
-    ),
-    repeating-linear-gradient(
-      90deg,
+      transparent 3px),
+    repeating-linear-gradient(90deg,
       rgba(4, 16, 20, 0.16) 0px,
       rgba(4, 16, 20, 0.16) 1px,
       transparent 1px,
-      transparent 3px
-    );
+      transparent 3px);
   opacity: 0.85;
 }
 
@@ -129,10 +129,29 @@
   z-index: 3;
 }
 
-.cb-corner--tl { top: 4px; left: 4px; border-width: 2px 0 0 2px; }
-.cb-corner--tr { top: 4px; right: 4px; border-width: 2px 2px 0 0; }
-.cb-corner--bl { bottom: 4px; left: 4px; border-width: 0 0 2px 2px; }
-.cb-corner--br { bottom: 4px; right: 4px; border-width: 0 2px 2px 0; }
+.cb-corner--tl {
+  top: 4px;
+  left: 4px;
+  border-width: 2px 0 0 2px;
+}
+
+.cb-corner--tr {
+  top: 4px;
+  right: 4px;
+  border-width: 2px 2px 0 0;
+}
+
+.cb-corner--bl {
+  bottom: 4px;
+  left: 4px;
+  border-width: 0 0 2px 2px;
+}
+
+.cb-corner--br {
+  bottom: 4px;
+  right: 4px;
+  border-width: 0 2px 2px 0;
+}
 
 .cb-ribbon {
   position: absolute;
@@ -156,21 +175,48 @@
   opacity: 0.9;
 }
 
-.cb-emblem--religion { width: 58%; margin-top: calc(14px * var(--book-scale, 1)); }
-.cb-emblem--history { width: 54%; margin-top: calc(14px * var(--book-scale, 1)); }
+.cb-emblem--religion {
+  width: 58%;
+  margin-top: calc(14px * var(--book-scale, 1));
+}
 
-.cb-art-wash { position: absolute; inset: 0; pointer-events: none; }
-.cb-art-wash__c { position: absolute; border-radius: 50%; }
+.cb-emblem--history {
+  width: 54%;
+  margin-top: calc(14px * var(--book-scale, 1));
+}
+
+.cb-art-wash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.cb-art-wash__c {
+  position: absolute;
+  border-radius: 50%;
+}
+
 .cb-art-wash__c--1 {
-  width: 78%; height: 82%; left: -18%; top: -16%;
+  width: 78%;
+  height: 82%;
+  left: -18%;
+  top: -16%;
   background: radial-gradient(circle, rgba(232, 115, 198, 0.48) 0%, rgba(232, 115, 198, 0.14) 55%, transparent 74%);
 }
+
 .cb-art-wash__c--2 {
-  width: 76%; height: 80%; right: -20%; top: 6%;
+  width: 76%;
+  height: 80%;
+  right: -20%;
+  top: 6%;
   background: radial-gradient(circle, rgba(165, 139, 255, 0.42) 0%, rgba(165, 139, 255, 0.12) 55%, transparent 74%);
 }
+
 .cb-art-wash__c--3 {
-  width: 72%; height: 76%; left: 8%; bottom: -26%;
+  width: 72%;
+  height: 76%;
+  left: 8%;
+  bottom: -26%;
   background: radial-gradient(circle, rgba(240, 180, 90, 0.36) 0%, rgba(240, 180, 90, 0.1) 55%, transparent 74%);
 }
 
@@ -194,6 +240,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .cb-book,
   .cb-book__lift,
   .cb-book__3d,
@@ -203,9 +250,9 @@
     animation: none !important;
     transition: none !important;
   }
+
   .cb-led::before {
     animation: none !important;
     opacity: 0;
   }
 }
-

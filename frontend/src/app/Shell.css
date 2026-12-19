@@ -3,6 +3,7 @@
   z-index: 1;
   min-height: 100vh;
   display: flex;
+  overflow-x: clip;
 }
 
 .obs-sidebar {
@@ -194,6 +195,7 @@
   position: relative;
   flex: 1;
   min-width: 0;
+  overflow-x: clip;
 }
 
 .obs-loading-bar {

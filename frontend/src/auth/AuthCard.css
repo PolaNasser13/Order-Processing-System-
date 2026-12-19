@@ -37,7 +37,7 @@
   --auth-btn-text: #0D0820;
 
   position: relative;
-  width: min(clamp(440px, 28.5vw, 560px), calc(100vw - 32px));
+  width: min(clamp(440px, 28.5vw, 560px), 100%);
   background: var(--auth-bg);
   border: 1.5px solid var(--auth-line);
   border-radius: 16px;

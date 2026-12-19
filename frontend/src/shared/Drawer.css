@@ -16,7 +16,7 @@
 }
 
 .obs-drawer {
-  width: min(440px, 100vw);
+  width: min(440px, 100%);
   height: 100%;
   background-color: var(--bg-1);
   border-left: 1px solid var(--line-strong);

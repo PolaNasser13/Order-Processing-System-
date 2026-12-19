@@ -2,12 +2,35 @@
 require __DIR__ . '/../../core/bootstrap.php';
 require __DIR__ . '/../../queries/orders.php';
 
+function parseOrderId($value)
+{
+    if (is_int($value)) {
+        return ($value >= 1 && $value <= 4294967295) ? $value : null;
+    }
+
+    if (is_string($value) && preg_match('/\A[1-9][0-9]*\z/', $value)) {
+        if (strlen($value) > 10) {
+            return null;
+        }
+        $intValue = (int) $value;
+        if ((string) $intValue !== $value) {
+            return null;
+        }
+        return ($intValue >= 1 && $intValue <= 4294967295) ? $intValue : null;
+    }
+
+    return null;
+}
+
 requireMethod('GET');
 $userId = requireClient();
 
-$orderId = (int) ($_GET['orderId'] ?? 0);
+if (array_key_exists('orderId', $_GET)) {
+    $orderId = parseOrderId($_GET['orderId']);
+    if ($orderId === null) {
+        fail('Order ID must be a positive integer', 400);
+    }
 
-if ($orderId > 0) {
     $order = getClientOrder($orderId, $userId);
     if (!$order) {
         fail('Order not found', 404);

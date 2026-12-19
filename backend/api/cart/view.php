@@ -5,6 +5,19 @@ require __DIR__ . '/../../queries/cart.php';
 requireMethod('GET');
 $userId = requireClient();
 
+$validUserId = parseCartInt($userId, 1, 4294967295);
+if ($validUserId === null) {
+    fail('Please sign in first', 401);
+}
+$userRole = getCartUserRole($validUserId);
+if ($userRole === false) {
+    fail('Please sign in first', 401);
+}
+if ($userRole !== 'Client') {
+    fail('Clients only', 403);
+}
+$userId = $validUserId;
+
 $cartId = getCartId($userId);
 $rows = getCartItems($cartId);
 

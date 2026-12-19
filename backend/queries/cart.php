@@ -1,10 +1,50 @@
 <?php
-function createCartIfMissing($userId)
+function parseCartInt($value, $min, $max)
 {
-    $sql = 'INSERT IGNORE INTO Carts (UserID)
-            VALUES (?)';
+    if (is_int($value)) {
+        return ($value >= $min && $value <= $max) ? $value : null;
+    }
+
+    if (is_string($value) && preg_match('/\A[1-9][0-9]*\z/', $value)) {
+        $maxStr = (string) $max;
+        if (strlen($value) > strlen($maxStr)) {
+            return null;
+        }
+        $intValue = (int) $value;
+        if ((string) $intValue !== $value) {
+            return null;
+        }
+        return ($intValue >= $min && $intValue <= $max) ? $intValue : null;
+    }
+
+    return null;
+}
+
+function getCartUserRole($userId)
+{
+    $sql = 'SELECT Users.Role
+            FROM Users
+            WHERE Users.UserID = ?';
     $stmt = db()->prepare($sql);
     $stmt->execute([$userId]);
+    return $stmt->fetchColumn();
+}
+
+function createCartIfMissing($userId)
+{
+    $sql = 'INSERT INTO Carts (UserID)
+            VALUES (?)';
+    $stmt = db()->prepare($sql);
+
+    try {
+        $stmt->execute([$userId]);
+    } catch (PDOException $e) {
+        $driverCode = $e->errorInfo[1] ?? null;
+        if ($e->getCode() === '23000' && $driverCode === 1062) {
+            return;
+        }
+        throw $e;
+    }
 }
 
 function findCartId($userId)
@@ -19,8 +59,31 @@ function findCartId($userId)
 
 function getCartId($userId)
 {
-    createCartIfMissing($userId);
-    return findCartId($userId);
+    $validUserId = parseCartInt($userId, 1, 4294967295);
+    if ($validUserId === null) {
+        throw new RuntimeException('Invalid session user', 401);
+    }
+
+    $role = getCartUserRole($validUserId);
+    if ($role === false) {
+        throw new RuntimeException('User not found', 401);
+    }
+    if ($role !== 'Client') {
+        throw new RuntimeException('Clients only', 403);
+    }
+
+    $cartId = findCartId($validUserId);
+    if ($cartId > 0) {
+        return $cartId;
+    }
+
+    createCartIfMissing($validUserId);
+    $cartId = findCartId($validUserId);
+    if ($cartId <= 0) {
+        throw new RuntimeException('Unable to create cart', 500);
+    }
+
+    return $cartId;
 }
 
 function getCartItems($cartId)

@@ -48,6 +48,20 @@ function expiryIsValid($expiry)
 
 requireMethod('POST');
 $userId = requireClient();
+
+$validUserId = parseCartInt($userId, 1, 4294967295);
+if ($validUserId === null) {
+    fail('Please sign in first', 401);
+}
+$userRole = getCartUserRole($validUserId);
+if ($userRole === false) {
+    fail('Please sign in first', 401);
+}
+if ($userRole !== 'Client') {
+    fail('Clients only', 403);
+}
+$userId = $validUserId;
+
 $input = jsonInput();
 
 $cardNumber = trim((string) ($input['cardNumber'] ?? ''));
@@ -66,8 +80,9 @@ $cartId = getCartId($userId);
 $pdo->beginTransaction();
 
 try {
-    $address = getClientShippingAddress($userId);
-    if (!$address) {
+    $rawAddress = getClientShippingAddress($userId);
+    $address = is_string($rawAddress) ? trim($rawAddress) : '';
+    if ($address === '') {
         throw new Exception('Please add a shipping address to your profile first', 400);
     }
 

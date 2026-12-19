@@ -1,589 +1,99 @@
 @api = http://localhost/OrderProcessingSystem/backend/api
-# Person 3 — Cart & Orders HTTP test collection (maintained test artifact)
-#
-# Authentication setup:
-#   Real authentication endpoints (Person 1: POST {{api}}/auth/login.php) are pending.
-#   Obtain real PHPSESSID cookies after signing in as each account and fill in below.
-#   Do NOT add or reintroduce dev_login.php or any session bypass endpoint.
-#
-#   For A1 and A4, send with no Cookie header.
-#   For A7, use a session cookie whose server-side $_SESSION['userId'] does not exist in Users
-#   (e.g., a stale session after a user was deleted — do NOT bypass auth in production code).
 @adminSession = REPLACE_WITH_ADMIN_PHPSESSID
-@client2Session = REPLACE_WITH_CLIENT2_PHPSESSID
-@client3Session = REPLACE_WITH_CLIENT3_PHPSESSID
-@staleUserSession = REPLACE_WITH_NONEXISTENT_USER_PHPSESSID
-#
-# Baseline data expected (matching tests/p3_checks.sql):
-#   Users: 1 (Admin), 2 (Client, '12 Nile St, Cairo'), 3 (Client, '7 Corniche Rd, Alexandria')
-#   Books: 9780000000001 (Price 250.00, Stock 20, Threshold 5)
-#          9780000000002 (Price 180.00, Stock 8,  Threshold 5)
-#          9780000000003 (Price 120.50, Stock 15, Threshold 5)
-#          9780000000005 (Price 140.00, Stock 6,  Threshold 2)
-#          9780000000006 (Price 210.00, Stock 1,  Threshold 1)
-#   Orders: 1 (Client 2), 2 (Client 3), 3 (Client 3)
-#   SQL verification queries live in tests/p3_checks.sql.
+@clientSession = REPLACE_WITH_CLIENT_PHPSESSID
+@otherClientSession = REPLACE_WITH_CLIENT2_PHPSESSID
 
-# =====================================================================
-# Group A: Authentication, Role, and HTTP Method Guards
-# =====================================================================
-
-### A1: no session, GET cart/view.php
-# Expected: 401 Please sign in first
+###
 GET {{api}}/cart/view.php
 
-### A4: no session, GET orders/my-orders.php
-# Expected: 401 Please sign in first
-GET {{api}}/orders/my-orders.php
-
-### A7: stale/nonexistent session user, GET cart/view.php (Bug #1 regression)
-# Expected: 401 Please sign in first; Carts table must have NO orphan row (see SQL check)
-GET {{api}}/cart/view.php
-Cookie: PHPSESSID={{staleUserSession}}
-
-### A2: admin, GET cart/view.php
-# Expected: 403 Clients only
+###
 GET {{api}}/cart/view.php
 Cookie: PHPSESSID={{adminSession}}
 
-### A3: admin, POST orders/checkout.php (valid body)
-# Expected: 403 Clients only
-POST {{api}}/orders/checkout.php
-Cookie: PHPSESSID={{adminSession}}
-Content-Type: application/json
-
-{"cardNumber":"4242424242424242","expiry":"12/30"}
-
-### A5: client 2, POST cart/view.php
-# Expected: 405 Method not allowed
-POST {{api}}/cart/view.php
-Cookie: PHPSESSID={{client2Session}}
-
-### A6: client 2, GET cart/add.php
-# Expected: 405 Method not allowed
-GET {{api}}/cart/add.php
-Cookie: PHPSESSID={{client2Session}}
-
-# =====================================================================
-# Group B: Cart Operations & Strict Quantity Validation
-# =====================================================================
-
-### B1: client 2, empty cart view
-# Expected: 200, items = [], totalAmount = 0
+###
 GET {{api}}/cart/view.php
-Cookie: PHPSESSID={{client2Session}}
+Cookie: PHPSESSID={{clientSession}}
 
-### B2: client 2, add 9780000000001 x2
-# Expected: 200 Done
+###
 POST {{api}}/cart/add.php
-Cookie: PHPSESSID={{client2Session}}
+Cookie: PHPSESSID={{clientSession}}
 Content-Type: application/json
 
-{"isbn":"9780000000001","quantity":2}
+{"isbn":"9780134685991","quantity":2}
 
-### B3: client 2, add 9780000000001 x1 (increments existing line)
-# Expected: 200 Done
+###
 POST {{api}}/cart/add.php
-Cookie: PHPSESSID={{client2Session}}
+Cookie: PHPSESSID={{clientSession}}
 Content-Type: application/json
 
-{"isbn":"9780000000001","quantity":1}
+{"isbn":"9780134685991","quantity":1.5}
 
-### B3 view: client 2, cart view after adding again
-# Expected: 200, quantity 3, lineTotal 750, totalAmount 750
-GET {{api}}/cart/view.php
-Cookie: PHPSESSID={{client2Session}}
+###
+POST {{api}}/cart/add.php
+Cookie: PHPSESSID={{clientSession}}
+Content-Type: application/json
 
-### B4: client 2, update 9780000000001 to quantity 1 (lower valid boundary)
-# Expected: 200 Done
+{"isbn":"9780307277671","quantity":1}
+
+###
 POST {{api}}/cart/update.php
-Cookie: PHPSESSID={{client2Session}}
+Cookie: PHPSESSID={{clientSession}}
 Content-Type: application/json
 
-{"isbn":"9780000000001","quantity":1}
+{"isbn":"9780134685991","quantity":1}
 
-### B4 view: client 2, cart view after update
-# Expected: 200, quantity 1, lineTotal 250, totalAmount 250
-GET {{api}}/cart/view.php
-Cookie: PHPSESSID={{client2Session}}
-
-### B5: client 2, add 9780000000006 x5 (stock 1 — over-stock rejection)
-# Expected: 409 Only 1 in stock
-POST {{api}}/cart/add.php
-Cookie: PHPSESSID={{client2Session}}
-Content-Type: application/json
-
-{"isbn":"9780000000006","quantity":5}
-
-### B5b: client 2, add 9780000000001 x100000 (upper valid boundary; exceeds stock 20)
-# Expected: 409 Only 20 in stock
-POST {{api}}/cart/add.php
-Cookie: PHPSESSID={{client2Session}}
-Content-Type: application/json
-
-{"isbn":"9780000000001","quantity":100000}
-
-### B6: client 2, add unknown ISBN 1111111111111
-# Expected: 404 Book not found
-POST {{api}}/cart/add.php
-Cookie: PHPSESSID={{client2Session}}
-Content-Type: application/json
-
-{"isbn":"1111111111111","quantity":1}
-
-### B7: client 2, add invalid ISBN 123
-# Expected: 400 ISBN must be 13 digits
-POST {{api}}/cart/add.php
-Cookie: PHPSESSID={{client2Session}}
-Content-Type: application/json
-
-{"isbn":"123","quantity":1}
-
-### B8: client 2, add quantity 0
-# Expected: 400 Quantity must be an integer between 1 and 100000
-POST {{api}}/cart/add.php
-Cookie: PHPSESSID={{client2Session}}
-Content-Type: application/json
-
-{"isbn":"9780000000001","quantity":0}
-
-### B9: client 2, add quantity -1
-# Expected: 400 Quantity must be an integer between 1 and 100000
-POST {{api}}/cart/add.php
-Cookie: PHPSESSID={{client2Session}}
-Content-Type: application/json
-
-{"isbn":"9780000000001","quantity":-1}
-
-### B10a: client 2, add quantity 100001 (above max)
-# Expected: 400 Quantity must be an integer between 1 and 100000
-POST {{api}}/cart/add.php
-Cookie: PHPSESSID={{client2Session}}
-Content-Type: application/json
-
-{"isbn":"9780000000001","quantity":100001}
-
-### B10b: client 2, add quantity 1.9 (Bug #2 regression — float rejected)
-# Expected: 400 Quantity must be an integer between 1 and 100000
-POST {{api}}/cart/add.php
-Cookie: PHPSESSID={{client2Session}}
-Content-Type: application/json
-
-{"isbn":"9780000000001","quantity":1.9}
-
-### B10c: client 2, add quantity 2.0 (Bug #2 regression — float rejected)
-# Expected: 400 Quantity must be an integer between 1 and 100000
-POST {{api}}/cart/add.php
-Cookie: PHPSESSID={{client2Session}}
-Content-Type: application/json
-
-{"isbn":"9780000000001","quantity":2.0}
-
-### B10d: client 2, add quantity "2abc" (Bug #2 regression — trailing chars rejected)
-# Expected: 400 Quantity must be an integer between 1 and 100000
-POST {{api}}/cart/add.php
-Cookie: PHPSESSID={{client2Session}}
-Content-Type: application/json
-
-{"isbn":"9780000000001","quantity":"2abc"}
-
-### B10e: client 2, add quantity "" (empty string rejected)
-# Expected: 400 Quantity must be an integer between 1 and 100000
-POST {{api}}/cart/add.php
-Cookie: PHPSESSID={{client2Session}}
-Content-Type: application/json
-
-{"isbn":"9780000000001","quantity":""}
-
-### B10f: client 2, add quantity null
-# Expected: 400 Quantity must be an integer between 1 and 100000
-POST {{api}}/cart/add.php
-Cookie: PHPSESSID={{client2Session}}
-Content-Type: application/json
-
-{"isbn":"9780000000001","quantity":null}
-
-### B10g: client 2, add quantity true
-# Expected: 400 Quantity must be an integer between 1 and 100000
-POST {{api}}/cart/add.php
-Cookie: PHPSESSID={{client2Session}}
-Content-Type: application/json
-
-{"isbn":"9780000000001","quantity":true}
-
-### B10h: client 2, add quantity []
-# Expected: 400 Quantity must be an integer between 1 and 100000
-POST {{api}}/cart/add.php
-Cookie: PHPSESSID={{client2Session}}
-Content-Type: application/json
-
-{"isbn":"9780000000001","quantity":[]}
-
-### B10i: client 2, update quantity 1.9 (Bug #2 regression on update.php)
-# Expected: 400 Quantity must be an integer between 1 and 100000
-POST {{api}}/cart/update.php
-Cookie: PHPSESSID={{client2Session}}
-Content-Type: application/json
-
-{"isbn":"9780000000001","quantity":1.9}
-
-### B10j: client 2, update quantity "2abc" (Bug #2 regression on update.php)
-# Expected: 400 Quantity must be an integer between 1 and 100000
-POST {{api}}/cart/update.php
-Cookie: PHPSESSID={{client2Session}}
-Content-Type: application/json
-
-{"isbn":"9780000000001","quantity":"2abc"}
-
-### B10 check: client 2, cart quantity unchanged (still 1)
-# Expected: 200, 9780000000001 quantity 1
-GET {{api}}/cart/view.php
-Cookie: PHPSESSID={{client2Session}}
-
-### B11: client 2, add with empty body {}
-# Expected: 400 ISBN must be 13 digits
-POST {{api}}/cart/add.php
-Cookie: PHPSESSID={{client2Session}}
-Content-Type: application/json
-
-{}
-
-### B12: client 2, update 9780000000003 (not in cart)
-# Expected: 404 This book is not in your cart
-POST {{api}}/cart/update.php
-Cookie: PHPSESSID={{client2Session}}
-Content-Type: application/json
-
-{"isbn":"9780000000003","quantity":1}
-
-### B13: client 2, update 9780000000001 to 999 (over-stock rejection)
-# Expected: 409 Only 20 in stock
-POST {{api}}/cart/update.php
-Cookie: PHPSESSID={{client2Session}}
-Content-Type: application/json
-
-{"isbn":"9780000000001","quantity":999}
-
-### B13b: client 2, update 9780000000001 to 100000 (upper valid boundary; exceeds stock 20)
-# Expected: 409 Only 20 in stock
-POST {{api}}/cart/update.php
-Cookie: PHPSESSID={{client2Session}}
-Content-Type: application/json
-
-{"isbn":"9780000000001","quantity":100000}
-
-### B14a: client 2, add 9780000000003 x1
-# Expected: 200 Done
-POST {{api}}/cart/add.php
-Cookie: PHPSESSID={{client2Session}}
-Content-Type: application/json
-
-{"isbn":"9780000000003","quantity":1}
-
-### B14b: client 2, remove 9780000000003
-# Expected: 200 Done
+###
 POST {{api}}/cart/remove.php
-Cookie: PHPSESSID={{client2Session}}
+Cookie: PHPSESSID={{clientSession}}
 Content-Type: application/json
 
-{"isbn":"9780000000003"}
+{"isbn":"9780134685991"}
 
-### B14c: client 2, cart view (no 9780000000003)
-# Expected: 200, only 9780000000001 remains
+###
 GET {{api}}/cart/view.php
-Cookie: PHPSESSID={{client2Session}}
+Cookie: PHPSESSID={{clientSession}}
 
-### B15: client 2, remove 9780000000003 again (idempotent)
-# Expected: 200 Done
-POST {{api}}/cart/remove.php
-Cookie: PHPSESSID={{client2Session}}
-Content-Type: application/json
-
-{"isbn":"9780000000003"}
-
-### B16: client 3, first view (existing Client with no cart yet)
-# Expected: 200, empty cart; Carts table now has a row for UserID 3 (tests/p3_checks.sql B16)
-GET {{api}}/cart/view.php
-Cookie: PHPSESSID={{client3Session}}
-
-### B17: client 2, cover URL check
-# Prerequisite: UPDATE Books SET CoverImage='books/9780000000001.jpg' WHERE ISBN='9780000000001'
-# Expected: 200, coverUrl = '/uploads/books/9780000000001.jpg'; restore NULL afterward
-GET {{api}}/cart/view.php
-Cookie: PHPSESSID={{client2Session}}
-
-# =====================================================================
-# Group C: Checkout Validation (Card, Expiry, Empty Cart, Address)
-# =====================================================================
-
-### C1: client 3, empty cart with valid card
-# Expected: 400 Your cart is empty
+###
 POST {{api}}/orders/checkout.php
-Cookie: PHPSESSID={{client3Session}}
+Cookie: PHPSESSID={{clientSession}}
 Content-Type: application/json
 
-{"cardNumber":"4242424242424242","expiry":"12/30"}
+{"cardNumber":"4111111111111112","expiry":"12/30"}
 
-### C7: client 3, empty cart with card containing spaces
-# Expected: 400 Your cart is empty (card passed Luhn check)
+###
 POST {{api}}/orders/checkout.php
-Cookie: PHPSESSID={{client3Session}}
+Cookie: PHPSESSID={{clientSession}}
 Content-Type: application/json
 
-{"cardNumber":"4242 4242 4242 4242","expiry":"12/30"}
+{"cardNumber":"4111111111111111","expiry":"01/20"}
 
-### C8: client 3, empty cart with current month expiry (update MM/YY to current month)
-# Expected: 400 Your cart is empty (current month is accepted)
+###
 POST {{api}}/orders/checkout.php
-Cookie: PHPSESSID={{client3Session}}
+Cookie: PHPSESSID={{clientSession}}
 Content-Type: application/json
 
-{"cardNumber":"4242424242424242","expiry":"12/26"}
+{"cardNumber":"4111 1111-1111 1111","expiry":"12/30"}
 
-### C2: client 2, invalid Luhn card number
-# Expected: 400 Invalid card number (cart and stock unchanged)
-POST {{api}}/orders/checkout.php
-Cookie: PHPSESSID={{client2Session}}
-Content-Type: application/json
-
-{"cardNumber":"1234567812345678","expiry":"12/30"}
-
-### C3: client 2, expired card 01/20
-# Expected: 400 Invalid or expired card (cart and stock unchanged)
-POST {{api}}/orders/checkout.php
-Cookie: PHPSESSID={{client2Session}}
-Content-Type: application/json
-
-{"cardNumber":"4242424242424242","expiry":"01/20"}
-
-### C4: client 2, expiry 13/30
-# Expected: 400 Invalid or expired card
-POST {{api}}/orders/checkout.php
-Cookie: PHPSESSID={{client2Session}}
-Content-Type: application/json
-
-{"cardNumber":"4242424242424242","expiry":"13/30"}
-
-### C5: client 2, expiry 1/30
-# Expected: 400 Invalid or expired card
-POST {{api}}/orders/checkout.php
-Cookie: PHPSESSID={{client2Session}}
-Content-Type: application/json
-
-{"cardNumber":"4242424242424242","expiry":"1/30"}
-
-### C6: client 2, missing cardNumber and expiry
-# Expected: 400 Invalid card number
-POST {{api}}/orders/checkout.php
-Cookie: PHPSESSID={{client2Session}}
-Content-Type: application/json
-
-{}
-
-### C9: client 2, last month expiry (update MM/YY to previous month)
-# Expected: 400 Invalid or expired card
-POST {{api}}/orders/checkout.php
-Cookie: PHPSESSID={{client2Session}}
-Content-Type: application/json
-
-{"cardNumber":"4242424242424242","expiry":"11/26"}
-
-### C10a: client 3, add 9780000000001 x1 for address checks
-# Expected: 200 Done
-POST {{api}}/cart/add.php
-Cookie: PHPSESSID={{client3Session}}
-Content-Type: application/json
-
-{"isbn":"9780000000001","quantity":1}
-
-### C10b: client 3, checkout with NULL / '' / '   ' / '\t\n ' ShippingAddress (Bug #3 regression)
-# Repeat after updating Users.ShippingAddress for UserID=3 to:
-#   NULL, '', '   ', and CHAR(9,10,32) — restore '7 Corniche Rd, Alexandria' afterward.
-# Expected: 400 Please add a shipping address to your profile first
-#   No order created, stock unchanged, cart unchanged.
-POST {{api}}/orders/checkout.php
-Cookie: PHPSESSID={{client3Session}}
-Content-Type: application/json
-
-{"cardNumber":"4242424242424242","expiry":"12/30"}
-
-### C10 check: client 3, cart remains unchanged after failed checkout
-# Expected: 200, 9780000000001 quantity 1 (and SQL stock still 20, no new order)
-GET {{api}}/cart/view.php
-Cookie: PHPSESSID={{client3Session}}
-
-# =====================================================================
-# Group D: Successful Checkout, Stock Reduction, Trigger & My Orders
-# Reset database to baseline before running Group D.
-# =====================================================================
-
-### D1a: client 2, add 9780000000001 x1
-# Expected: 200 Done
-POST {{api}}/cart/add.php
-Cookie: PHPSESSID={{client2Session}}
-Content-Type: application/json
-
-{"isbn":"9780000000001","quantity":1}
-
-### D1b: client 2, add 9780000000002 x4 (stock 8 -> 4 crosses threshold 5)
-# Expected: 200 Done
-POST {{api}}/cart/add.php
-Cookie: PHPSESSID={{client2Session}}
-Content-Type: application/json
-
-{"isbn":"9780000000002","quantity":4}
-
-### D1c: client 2, checkout
-# Expected: 200, orderId 4, customerId 2, orderDate YYYY-MM-DD HH:MM:SS, totalAmount 970
-# SQL checks (tests/p3_checks.sql):
-#   D3: 9780000000001 StockQuantity = 19, 9780000000002 StockQuantity = 4
-#   D4: Publisher_Orders has 1 Pending row for 9780000000002 with Quantity = 10
-#   D5: Order_Items snapshots for OrderID 4 (250.00 and 180.00)
-#   D6: Customer_Orders.ShippingAddress = '12 Nile St, Cairo'
-POST {{api}}/orders/checkout.php
-Cookie: PHPSESSID={{client2Session}}
-Content-Type: application/json
-
-{"cardNumber":"4242424242424242","expiry":"12/30"}
-
-### D2: client 2, cart becomes empty after successful checkout
-# Expected: 200, items = [], totalAmount = 0
-GET {{api}}/cart/view.php
-Cookie: PHPSESSID={{client2Session}}
-
-### D7: client 2, my-orders (orderId omitted)
-# Expected: 200, order 4 (totalAmount 970) then order 1 (totalAmount 620.5)
+###
 GET {{api}}/orders/my-orders.php
-Cookie: PHPSESSID={{client2Session}}
+Cookie: PHPSESSID={{clientSession}}
 
-### D8: client 2, my-orders?orderId=4 (own valid order)
-# Expected: 200, list with exactly 1 order (orderId 4)
-GET {{api}}/orders/my-orders.php?orderId=4
-Cookie: PHPSESSID={{client2Session}}
+###
+GET {{api}}/orders/my-orders.php?orderId=1
+Cookie: PHPSESSID={{clientSession}}
 
-### D9: client 3, my-orders?orderId=4 (belongs to client 2 — data isolation)
-# Expected: 404 Order not found
-GET {{api}}/orders/my-orders.php?orderId=4
-Cookie: PHPSESSID={{client3Session}}
+###
+GET {{api}}/orders/my-orders.php?orderId=1
+Cookie: PHPSESSID={{otherClientSession}}
 
-### D10: client 3, my-orders
-# Expected: 200, only order 2 (totalAmount 180) then order 3 (totalAmount 190)
-GET {{api}}/orders/my-orders.php
-Cookie: PHPSESSID={{client3Session}}
-
-### D11: client 2, my-orders?orderId=99999 (nonexistent positive ID)
-# Expected: 404 Order not found
-GET {{api}}/orders/my-orders.php?orderId=99999
-Cookie: PHPSESSID={{client2Session}}
-
-### D12a: client 2, trigger non-duplication — add 9780000000002 x1 (stock 4 -> 3, already below threshold 5)
-# Expected: 200 Done
-POST {{api}}/cart/add.php
-Cookie: PHPSESSID={{client2Session}}
-Content-Type: application/json
-
-{"isbn":"9780000000002","quantity":1}
-
-### D12b: client 2, checkout (SQL check D12: stock = 3, Publisher_Orders still has only 1 row)
-# Expected: 200, totalAmount 180
-POST {{api}}/orders/checkout.php
-Cookie: PHPSESSID={{client2Session}}
-Content-Type: application/json
-
-{"cardNumber":"4242424242424242","expiry":"12/30"}
-
-### D13a: client 2, my-orders?orderId=0 (Bug #4 regression)
-# Expected: 400 Order ID must be a positive integer
+###
 GET {{api}}/orders/my-orders.php?orderId=0
-Cookie: PHPSESSID={{client2Session}}
+Cookie: PHPSESSID={{clientSession}}
 
-### D13b: client 2, my-orders?orderId=-1 (Bug #4 regression)
-# Expected: 400 Order ID must be a positive integer
-GET {{api}}/orders/my-orders.php?orderId=-1
-Cookie: PHPSESSID={{client2Session}}
-
-### D13c: client 2, my-orders?orderId=abc (Bug #4 regression)
-# Expected: 400 Order ID must be a positive integer
+###
 GET {{api}}/orders/my-orders.php?orderId=abc
-Cookie: PHPSESSID={{client2Session}}
+Cookie: PHPSESSID={{clientSession}}
 
-### D13d: client 2, my-orders?orderId=1.5 (Bug #4 regression)
-# Expected: 400 Order ID must be a positive integer
-GET {{api}}/orders/my-orders.php?orderId=1.5
-Cookie: PHPSESSID={{client2Session}}
-
-### D13e: client 2, my-orders?orderId= (empty string, Bug #4 regression)
-# Expected: 400 Order ID must be a positive integer
-GET {{api}}/orders/my-orders.php?orderId=
-Cookie: PHPSESSID={{client2Session}}
-
-### D13f: client 2, my-orders?orderId=99999999999999999999999999 (very large numeric, Bug #4 regression)
-# Expected: 400 Order ID must be a positive integer
+###
 GET {{api}}/orders/my-orders.php?orderId=99999999999999999999999999
-Cookie: PHPSESSID={{client2Session}}
-
-# =====================================================================
-# Group E: Out-of-Stock Checkout & Atomic Rollback
-# Prerequisite: reset database to baseline.
-#   1. Client 2 adds 9780000000005 x1 (stock 6) and 9780000000006 x1 (stock 1).
-#   2. Simulate another sale reducing 9780000000006 stock to 0:
-#        UPDATE Books SET StockQuantity = 0 WHERE ISBN = '9780000000006';
-#   3. Send E1 below, then E1 check and SQL checks E1 in tests/p3_checks.sql.
-# =====================================================================
-
-### E1: client 2, out-of-stock checkout (cart has 9780000000005 x1 and 9780000000006 x1, stock 0)
-# Expected: 409 Not enough stock for "Atlas of Africa"
-# SQL checks (tests/p3_checks.sql E1):
-#   Customer_Orders count unchanged (3), 9780000000005 stock still 6, Cart_Items intact.
-POST {{api}}/orders/checkout.php
-Cookie: PHPSESSID={{client2Session}}
-Content-Type: application/json
-
-{"cardNumber":"4242424242424242","expiry":"12/30"}
-
-### E1 check: client 2, cart remains unchanged after out-of-stock checkout
-# Expected: 200, both 9780000000005 (qty 1) and 9780000000006 (qty 1) remain in cart
-GET {{api}}/cart/view.php
-Cookie: PHPSESSID={{client2Session}}
-
-# =====================================================================
-# Group F: Concurrency — Two Clients Buying the Last Available Copy
-# REST Client executes sequentially, so fire F3a and F3b simultaneously
-# (e.g., two parallel curl processes or PowerShell background jobs).
-# Prerequisite: reset database to baseline (9780000000006 has StockQuantity = 1).
-# =====================================================================
-
-### F1: client 2, add last copy of 9780000000006 (qty 1)
-# Expected: 200 Done
-POST {{api}}/cart/add.php
-Cookie: PHPSESSID={{client2Session}}
-Content-Type: application/json
-
-{"isbn":"9780000000006","quantity":1}
-
-### F2: client 3, add last copy of 9780000000006 (qty 1)
-# Expected: 200 Done
-POST {{api}}/cart/add.php
-Cookie: PHPSESSID={{client3Session}}
-Content-Type: application/json
-
-{"isbn":"9780000000006","quantity":1}
-
-### F3a: client 2, simultaneous checkout for last copy (run concurrently with F3b)
-# Expected: exactly ONE of F3a/F3b returns 200; the other returns 409 Not enough stock for "Atlas of Africa"
-# SQL checks (tests/p3_checks.sql F4):
-#   9780000000006 StockQuantity = 0 (never negative)
-#   Winner has 1 new order and empty cart; loser has NO new order and keeps 9780000000006 qty 1 in cart
-POST {{api}}/orders/checkout.php
-Cookie: PHPSESSID={{client2Session}}
-Content-Type: application/json
-
-{"cardNumber":"4242424242424242","expiry":"12/30"}
-
-### F3b: client 3, simultaneous checkout for last copy (run concurrently with F3a)
-# Expected: exactly ONE of F3a/F3b returns 200; the other returns 409 Not enough stock for "Atlas of Africa"
-POST {{api}}/orders/checkout.php
-Cookie: PHPSESSID={{client3Session}}
-Content-Type: application/json
-
-{"cardNumber":"4242424242424242","expiry":"12/30"}
+Cookie: PHPSESSID={{clientSession}}

@@ -8,6 +8,8 @@ const ENDPOINTS = {
   signIn: '/api/auth/login.php',
   signUp: '/api/auth/register.php',
   logout: '/api/auth/logout.php',
+  requestStatus: '/api/auth/request-status.php',
+  reapplyAdminRequest: '/api/auth/reapply.php',
   profileView: '/api/profile/view.php',
   profileUpdate: '/api/profile/update.php',
   requestsList: '/api/admin-requests/list.php',
@@ -116,6 +118,41 @@ export async function listAdminRequests() {
     return mockAdminRequests.filter((r) => r.status === 'Pending').map((r) => ({ ...r }))
   }
   return api(ENDPOINTS.requestsList)
+}
+
+export async function requestStatus({ username, password }) {
+  if (useMocks) {
+    await delay()
+    const cleanUser = username.trim()
+    if (!cleanUser || !password) {
+      throw new Error('Enter your username and password.')
+    }
+    const target = mockAdminRequests.find((r) => r.username === cleanUser)
+    if (!target) throw new Error('No Admin request found for those credentials.')
+    return { status: target.status, decisionNote: target.decisionNote || '' }
+  }
+  return api(ENDPOINTS.requestStatus, { username, password })
+}
+
+export async function reapplyAdminRequest({ username, password }) {
+  if (useMocks) {
+    await delay()
+    const cleanUser = username.trim()
+    if (!cleanUser || !password) {
+      throw new Error('Enter your username and password.')
+    }
+    const target = mockAdminRequests.find((r) => r.username === cleanUser)
+    if (!target) throw new Error('No Admin request found for those credentials.')
+    if (target.status !== 'Rejected') {
+      throw new Error('Only rejected requests can be resubmitted.')
+    }
+    target.status = 'Pending'
+    target.decisionNote = ''
+    target.reviewedBy = null
+    target.reviewedAt = null
+    return { status: 'Pending' }
+  }
+  return api(ENDPOINTS.reapplyAdminRequest, { username, password })
 }
 
 export async function decideAdminRequest({ requestId, decision, decisionNote = '' }) {

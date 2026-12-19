@@ -11,7 +11,8 @@ import {
   validatePassword,
   validateUsername,
 } from '../shared/validation'
-import { signInUser } from './api'
+import { AdminRequestStatus } from './AdminRequestStatus'
+import { reapplyAdminRequest, requestStatus, signInUser } from './api'
 
 export function SignInForm({ accountType, onSuccess, onSwitchMode }) {
   const formRef = useRef(null)
@@ -23,6 +24,23 @@ export function SignInForm({ accountType, onSuccess, onSwitchMode }) {
   const [showPw, setShowPw] = useState(false)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [checking, setChecking] = useState(false)
+  const [statusResult, setStatusResult] = useState(null)
+  const [checkedCreds, setCheckedCreds] = useState(null)
+  const [reapplying, setReapplying] = useState(false)
+  const [prevAccountType, setPrevAccountType] = useState(accountType)
+
+  if (accountType !== prevAccountType) {
+    setPrevAccountType(accountType)
+    if (checking) {
+      setChecking(false)
+      setStatusResult(null)
+      setCheckedCreds(null)
+      setError('')
+      setTouched({})
+      setErrors({})
+    }
+  }
 
   const check = (key, val) => (
     key === 'username'
@@ -49,6 +67,42 @@ export function SignInForm({ accountType, onSuccess, onSwitchMode }) {
     if (touched.password) setErrors((p) => ({ ...p, password: check('password', next) }))
   }
 
+  const openCheck = () => {
+    setChecking(true)
+    setStatusResult(null)
+    setCheckedCreds(null)
+    setError('')
+    setTouched({})
+    setErrors({})
+  }
+
+  const exitCheck = () => {
+    setChecking(false)
+    setStatusResult(null)
+    setCheckedCreds(null)
+    setError('')
+    setTouched({})
+    setErrors({})
+  }
+
+  const handleReapply = async () => {
+    if (!checkedCreds) return
+    setError('')
+    setReapplying(true)
+    try {
+      const res = await reapplyAdminRequest(checkedCreds)
+      setStatusResult({
+        status: res.status,
+        decisionNote: '',
+        message: 'Application resubmitted for Admin review.',
+      })
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setReapplying(false)
+    }
+  }
+
   const handleSubmit = async (e) => {
     e.preventDefault()
     setError('')
@@ -66,14 +120,34 @@ export function SignInForm({ accountType, onSuccess, onSwitchMode }) {
     }
     setLoading(true)
     try {
-      const user = await signInUser({ accountType, username: cleanUser, password })
-      onSuccess(user)
+      if (checking && accountType === 'Admin') {
+        const res = await requestStatus({ username: cleanUser, password })
+        setCheckedCreds({ username: cleanUser, password })
+        setStatusResult({ status: res.status, decisionNote: res.decisionNote || '' })
+      } else {
+        const user = await signInUser({ accountType, username: cleanUser, password })
+        onSuccess(user)
+      }
     } catch (err) {
       setError(err.message)
     } finally {
       setLoading(false)
     }
   }
+
+  if (checking && accountType === 'Admin' && statusResult) {
+    return (
+      <AdminRequestStatus
+        result={statusResult}
+        onBack={exitCheck}
+        onReapply={handleReapply}
+        reapplying={reapplying}
+        error={error}
+      />
+    )
+  }
+
+  const isCheckMode = checking && accountType === 'Admin'
 
   return (
     <form ref={formRef} onSubmit={handleSubmit} className="d-flex flex-column gap-2 obs-auth__form" noValidate>
@@ -126,14 +200,31 @@ export function SignInForm({ accountType, onSuccess, onSwitchMode }) {
         </div>
       )}
       <Button type="submit" variant="primary" loading={loading} className="w-100 obs-auth__submit mt-2">
-        Sign in
+        {isCheckMode ? 'Check status' : 'Sign in'}
       </Button>
-      <p className="obs-auth__switch">
-        Need an account?{' '}
-        <button type="button" className="obs-auth__switch-link" onClick={onSwitchMode}>
-          Sign up
-        </button>
-      </p>
+      {isCheckMode ? (
+        <p className="obs-auth__switch">
+          <button type="button" className="obs-auth__switch-link" onClick={exitCheck}>
+            Back to sign in
+          </button>
+        </p>
+      ) : (
+        <>
+          <p className="obs-auth__switch">
+            Need an account?{' '}
+            <button type="button" className="obs-auth__switch-link" onClick={onSwitchMode}>
+              Sign up
+            </button>
+          </p>
+          {accountType === 'Admin' && (
+            <p className="obs-auth__switch">
+              <button type="button" className="obs-auth__switch-link" onClick={openCheck}>
+                Check my Admin request
+              </button>
+            </p>
+          )}
+        </>
+      )}
     </form>
   )
 }

@@ -13,6 +13,8 @@ All modules currently run with `useMocks = true` in each module's `api.js` until
 | `auth` | `updateProfile` | `POST /api/profile/update.php` | Person 1 | MOCK (pending owner confirmation) |
 | `auth` | `listAdminRequests` | `GET /api/admin-requests/list.php` | Person 1 | MOCK (pending owner confirmation) |
 | `auth` | `decideAdminRequest` | `POST /api/admin-requests/decide.php` | Person 1 | MOCK (pending owner confirmation) |
+| `auth` | `requestStatus` | `POST /api/auth/request-status.php` | Person 1 | MOCK (pending owner confirmation) |
+| `auth` | `reapplyAdminRequest` | `POST /api/auth/reapply.php` | Person 1 | MOCK (pending owner confirmation) |
 | `catalog` | `searchBooks` | `GET /api/books/search.php` | Person 2 | MOCK (pending owner confirmation) |
 | `catalog` | `getBookByIsbn` | `GET /api/books/detail.php` | Person 2 | MOCK (pending owner confirmation) |
 | `catalog` | `saveBook` (new) | `POST /api/books/create.php` | Person 2 | MOCK (pending owner confirmation) |

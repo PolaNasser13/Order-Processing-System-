@@ -7,7 +7,7 @@
   align-items: center;
   justify-content: flex-start;
   gap: var(--s-5);
-  padding: calc(var(--galaxy-y, 24vh) + var(--galaxy-h, 200px) / 2 + 12px) 12px 76px;
+  padding: calc(var(--galaxy-y, 20vh) + var(--galaxy-h, 202px) / 2 + 16px) 16px 76px;
 }
 
 .obs-auth__brand-bar {
@@ -33,6 +33,7 @@
 }
 
 .obs-auth__shelf-wrap {
+  --book-scale: 0.46;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -46,74 +47,24 @@
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  gap: var(--book-gap, 8px);
+  gap: 8px;
   padding-bottom: 14px;
 }
 
 .obs-auth__shelf-line {
   position: relative;
-  width: calc(100% + 28px);
+  width: calc(100% + 24px);
   max-width: calc(100vw - 24px);
-  height: 2px;
-  border-radius: 999px;
+  height: 1.5px;
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(124, 155, 255, 0.32) 12%,
-    rgba(183, 156, 255, 0.62) 50%,
-    rgba(124, 155, 255, 0.32) 88%,
+    rgba(124, 155, 255, 0.32) 16%,
+    rgba(190, 210, 255, 0.52) 50%,
+    rgba(124, 155, 255, 0.32) 84%,
     transparent 100%
   );
-  box-shadow: 0 0 18px rgba(154, 134, 255, 0.38), 0 0 6px rgba(183, 156, 255, 0.34);
-}
-
-.obs-auth__motes {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 14px;
-  height: 150px;
-  pointer-events: none;
-  z-index: 3;
-}
-
-.obs-auth__mote {
-  position: absolute;
-  bottom: 0;
-  border-radius: 50%;
-  background: rgba(238, 233, 255, 0.9);
-  opacity: 0;
-  will-change: transform, opacity;
-  animation: obs-mote-rise var(--m-dur, 12s) linear var(--m-delay, 0s) infinite;
-}
-
-@keyframes obs-mote-rise {
-  0% {
-    opacity: 0;
-    transform: translate3d(0, 0, 0);
-  }
-  18% {
-    opacity: 0.32;
-  }
-  75% {
-    opacity: 0.22;
-  }
-  100% {
-    opacity: 0;
-    transform: translate3d(var(--m-drift, 10px), calc(var(--m-rise, 110px) * -1), 0);
-  }
-}
-
-html[data-motion='off'] .obs-auth__mote {
-  animation: none !important;
-  opacity: 0;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .obs-auth__mote {
-    animation: none;
-    opacity: 0;
-  }
+  box-shadow: 0 0 12px rgba(124, 155, 255, 0.28);
 }
 
 .obs-auth__panel-wrap {
@@ -124,50 +75,94 @@ html[data-motion='off'] .obs-auth__mote {
   width: 100%;
 }
 
+@media (min-width: 560px) {
+  .obs-auth__shelf-wrap {
+    --book-scale: 0.68;
+  }
+  .obs-auth__shelf {
+    gap: 12px;
+  }
+}
+
 @media (min-width: 1000px) {
   .obs-auth {
     display: block;
     padding: 0;
     overflow-x: clip;
   }
-
   .obs-auth__brand-bar {
     top: 28px;
     left: 32px;
     gap: var(--s-3);
   }
-
   .obs-auth__shelf-wrap {
+    --book-scale: 0.78;
     position: absolute;
     left: var(--galaxy-x, 33vw);
-    top: var(--shelf-top, 56vh);
-    max-width: none;
-    transform: translate3d(calc(-50% + var(--book-px, 0px)), var(--book-py, 0px), 0);
+    top: calc(var(--galaxy-y, 40vh) + var(--galaxy-h, 400px) / 2 + 14px);
+    transform: translateX(-50%);
   }
-
   .obs-auth__shelf {
-    gap: var(--book-gap, 22px);
-    padding-bottom: 18px;
+    gap: 18px;
+    padding-bottom: 20px;
   }
-
   .obs-auth__shelf-line {
-    width: calc(100% + 52px);
+    width: calc(100% + 56px);
     max-width: none;
   }
-
   .obs-auth__panel-wrap {
     position: fixed;
     top: 0;
-    right: var(--auth-card-right, 6vw);
+    right: 6vw;
     bottom: 0;
-    width: var(--auth-card-w, clamp(440px, 28.5vw, 560px));
+    width: clamp(440px, 28.5vw, 560px);
     align-items: safe center;
     padding: var(--s-5) 0;
     overflow-y: auto;
-    scrollbar-width: none;
   }
+}
 
-  .obs-auth__panel-wrap::-webkit-scrollbar {
-    display: none;
+@media (min-width: 1260px) {
+  .obs-auth__shelf-wrap {
+    --book-scale: 0.82;
+  }
+  .obs-auth__shelf {
+    gap: 18px;
+  }
+}
+
+@media (min-width: 1360px) {
+  .obs-auth__shelf-wrap {
+    --book-scale: 0.88;
+  }
+  .obs-auth__shelf {
+    gap: 20px;
+  }
+}
+
+@media (min-width: 1440px) {
+  .obs-auth__shelf-wrap {
+    --book-scale: 0.96;
+  }
+  .obs-auth__shelf {
+    gap: 22px;
+  }
+}
+
+@media (min-width: 1680px) {
+  .obs-auth__shelf-wrap {
+    --book-scale: 1.12;
+  }
+  .obs-auth__shelf {
+    gap: 24px;
+  }
+}
+
+@media (min-width: 1860px) {
+  .obs-auth__shelf-wrap {
+    --book-scale: 1.24;
+  }
+  .obs-auth__shelf {
+    gap: 26px;
   }
 }

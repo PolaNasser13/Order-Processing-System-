@@ -1,7 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Button } from '../shared/Button'
-import { CATEGORY_LIST, getCategoryMeta } from '../shared/categories'
 import { DataState } from '../shared/DataState'
 import { Field } from '../shared/Field'
 import { Icon } from '../shared/Icon'
@@ -10,8 +9,10 @@ import { useSession } from '../shared/Session'
 import { addToCart } from '../shopping/api'
 import { BookCard } from './BookCard'
 import { BookDrawer } from './BookDrawer'
+import { CategoryTabs } from './CategoryTabs'
 import { searchBooks } from './api'
 import './BookSearch.css'
+import './CatalogShelf.css'
 
 const EMPTY_FILTERS = { isbn: '', title: '', author: '', publisher: '', category: '' }
 
@@ -32,6 +33,8 @@ function SkeletonGrid() {
 export function BookSearch() {
   const { user } = useSession()
   const navigate = useNavigate()
+  const gridRef = useRef(null)
+  const [colCount, setColCount] = useState(5)
   const [filters, setFilters] = useState(EMPTY_FILTERS)
   const [submitted, setSubmitted] = useState(EMPTY_FILTERS)
   const [books, setBooks] = useState([])
@@ -48,6 +51,19 @@ export function BookSearch() {
       .finally(() => { if (active) setLoading(false) })
     return () => { active = false }
   }, [submitted, reloadTick])
+
+  useLayoutEffect(() => {
+    const grid = gridRef.current
+    if (!grid) return undefined
+    const measure = () => {
+      const cols = getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length
+      if (cols > 0) setColCount(cols)
+    }
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(grid)
+    return () => ro.disconnect()
+  }, [loading, books.length])
 
   const setField = (k) => (e) => setFilters((prev) => ({ ...prev, [k]: e.target.value }))
 
@@ -84,48 +100,21 @@ export function BookSearch() {
         )}
       />
 
-      <div className="obs-cat-strip" role="group" aria-label="Book categories">
-        <button
-          type="button"
-          className={`obs-cat-chip ${submitted.category === '' ? 'is-selected' : ''}`}
-          style={{ '--cat-accent': 'var(--blue)' }}
-          aria-pressed={submitted.category === ''}
-          onClick={() => selectCategory('')}
-        >
-          <Icon name="book" size={16} className="obs-cat-chip__icon" />
-          <span>All</span>
-        </button>
-        {CATEGORY_LIST.map((cat) => {
-          const meta = getCategoryMeta(cat)
-          const active = submitted.category === cat
-          return (
-            <button
-              key={cat}
-              type="button"
-              className={`obs-cat-chip ${active ? 'is-selected' : ''}`}
-              style={{ '--cat-accent': meta.color }}
-              aria-pressed={active}
-              onClick={() => selectCategory(cat)}
-            >
-              <Icon name={meta.icon} size={16} className="obs-cat-chip__icon" />
-              <span>{cat}</span>
-            </button>
-          )
-        })}
+      <div className="obs-catalog-filter">
+        <CategoryTabs selected={submitted.category} onSelect={selectCategory} />
+        <form onSubmit={handleSearch} className="obs-search-panel">
+          <div className="row g-3">
+            <div className="col-sm-6 col-md-3"><Field label="ISBN" value={filters.isbn} onChange={setField('isbn')} placeholder="978..." /></div>
+            <div className="col-sm-6 col-md-3"><Field label="Title" value={filters.title} onChange={setField('title')} placeholder="Book title" /></div>
+            <div className="col-sm-6 col-md-3"><Field label="Author" value={filters.author} onChange={setField('author')} placeholder="Author" /></div>
+            <div className="col-sm-6 col-md-3"><Field label="Publisher" value={filters.publisher} onChange={setField('publisher')} placeholder="Publisher" /></div>
+          </div>
+          <div className="d-flex flex-wrap gap-2 mt-3">
+            <Button type="submit" variant="primary"><Icon name="search" size={16} /> Search</Button>
+            <Button variant="quiet" onClick={handleReset}>Clear</Button>
+          </div>
+        </form>
       </div>
-
-      <form onSubmit={handleSearch} className="obs-panel obs-search-panel">
-        <div className="row g-3">
-          <div className="col-sm-6 col-md-3"><Field label="ISBN" value={filters.isbn} onChange={setField('isbn')} placeholder="978..." /></div>
-          <div className="col-sm-6 col-md-3"><Field label="Title" value={filters.title} onChange={setField('title')} placeholder="Book title" /></div>
-          <div className="col-sm-6 col-md-3"><Field label="Author" value={filters.author} onChange={setField('author')} placeholder="Author" /></div>
-          <div className="col-sm-6 col-md-3"><Field label="Publisher" value={filters.publisher} onChange={setField('publisher')} placeholder="Publisher" /></div>
-        </div>
-        <div className="d-flex flex-wrap gap-2 mt-3">
-          <Button type="submit" variant="primary"><Icon name="search" size={16} /> Search</Button>
-          <Button variant="quiet" onClick={handleReset}>Clear</Button>
-        </div>
-      </form>
 
       {loading ? (
         <SkeletonGrid />
@@ -138,10 +127,21 @@ export function BookSearch() {
           emptyAction={<Button variant="secondary" onClick={handleReset}>Show all books</Button>}
           onRetry={() => { setLoading(true); setReloadTick((t) => t + 1) }}
         >
-          <div className="obs-book-grid">
-            {books.map((book) => (
-              <BookCard key={book.isbn} book={book} onSelect={setSelected} />
-            ))}
+          <div ref={gridRef} className="obs-book-grid">
+            {books.map((book, idx) => {
+              const isFirstInRow = idx % colCount === 0
+              const isLastInRow = (idx % colCount === colCount - 1) || (idx === books.length - 1)
+              return (
+                <BookCard
+                  key={book.isbn}
+                  book={book}
+                  onSelect={setSelected}
+                  hasDivider={!isFirstInRow}
+                  isFirstInRow={isFirstInRow}
+                  isLastInRow={isLastInRow}
+                />
+              )
+            })}
           </div>
         </DataState>
       )}

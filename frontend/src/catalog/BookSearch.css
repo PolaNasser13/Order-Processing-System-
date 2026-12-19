@@ -1,98 +1,23 @@
-.obs-cat-strip {
-  display: flex;
-  align-items: center;
-  gap: var(--s-2);
-  margin-bottom: var(--s-4);
-  overflow-x: auto;
-  padding-bottom: 4px;
-  scroll-snap-type: x proximity;
-  scrollbar-width: thin;
-}
-
-.obs-cat-chip {
-  flex-shrink: 0;
-  scroll-snap-align: start;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s-2);
-  min-height: 40px;
-  padding: 0 var(--s-4);
-  border-radius: 999px;
-  background-color: var(--bg-panel);
-  border: 1px solid var(--line);
-  color: var(--text-2);
-  font-size: 15px;
-  font-weight: 500;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background-color var(--dur-fast) var(--ease-in-out),
-    border-color var(--dur-fast) var(--ease-in-out),
-    color var(--dur-fast) var(--ease-in-out);
-}
-
-.obs-cat-chip__icon {
-  color: var(--cat-accent, var(--blue));
-  flex-shrink: 0;
-}
-
-.obs-cat-chip:hover {
-  background-color: var(--bg-2);
-  color: var(--text-1);
-  border-color: color-mix(in srgb, var(--cat-accent, var(--blue)) 45%, var(--line));
-}
-
-.obs-cat-chip.is-selected {
-  background-color: color-mix(in srgb, var(--cat-accent, var(--blue)) 14%, var(--bg-1));
-  border-color: color-mix(in srgb, var(--cat-accent, var(--blue)) 72%, transparent);
-  color: var(--text-1);
+.obs-catalog-filter {
+  margin-bottom: var(--s-6);
 }
 
 .obs-search-panel {
-  margin-bottom: var(--s-6);
-  padding: var(--s-4) var(--s-5);
-}
-
-.obs-book-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(188px, 1fr));
-  column-gap: 28px;
-  row-gap: 56px;
-  padding-bottom: 32px;
-}
-
-.obs-book-skel {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-2);
-}
-
-.obs-book-skel__cover,
-.obs-book-skel__line {
   position: relative;
-  overflow: hidden;
-  border-radius: 6px;
-  background-color: var(--bg-1);
-  border: 1px solid var(--line);
+  z-index: 1;
+  margin-top: -1px;
+  padding: var(--s-4) var(--s-5);
+  background-color: #0F1527;
+  border: 1px solid var(--line-strong);
+  border-radius: 0 8px 8px 8px;
 }
 
-.obs-book-skel__cover {
-  aspect-ratio: 2 / 3;
+.obs-search-panel .obs-field__control {
+  border-radius: 8px;
+  border-color: var(--line-strong);
+  background-color: #0B1020;
 }
 
-.obs-book-skel__line {
-  height: 16px;
+.obs-search-panel .obs-field__control:focus {
+  border-color: var(--blue);
 }
-
-.obs-book-skel__line.is-short {
-  width: 62%;
-}
-
-.obs-book-skel__cover::after,
-.obs-book-skel__line::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, transparent, rgba(170, 179, 202, 0.08), transparent);
-  animation: obs-shimmer 1.4s infinite;
-}
-

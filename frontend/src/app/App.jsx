@@ -3,6 +3,7 @@ import authRoutes from '../auth/routes.jsx'
 import catalogRoutes from '../catalog/routes.jsx'
 import shoppingRoutes from '../shopping/routes.jsx'
 import adminRoutes from '../admin/routes.jsx'
+import { CoverDefs } from '../shared/coverMarks'
 import { MotionToggle } from '../shared/MotionToggle'
 import { SessionProvider, useSession } from '../shared/Session'
 import { Space } from '../shared/space/Space'
@@ -25,6 +26,7 @@ function HomeRedirect() {
 function AppRoutes() {
   return (
     <>
+      <CoverDefs />
       <Space />
       <Routes>
         <Route path="/" element={<HomeRedirect />} />

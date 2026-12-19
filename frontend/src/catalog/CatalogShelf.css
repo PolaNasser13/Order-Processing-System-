@@ -1,0 +1,52 @@
+.obs-book-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  column-gap: 48px;
+  row-gap: 64px;
+  padding-top: 8px;
+  padding-bottom: 36px;
+}
+
+.obs-book-skel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+.obs-book-skel__cover,
+.obs-book-skel__line {
+  position: relative;
+  overflow: hidden;
+  border-radius: 3px;
+  background-color: var(--bg-1);
+  border: 1px solid var(--line);
+}
+
+.obs-book-skel__cover {
+  aspect-ratio: 2 / 3;
+}
+
+.obs-book-skel__line {
+  height: 16px;
+}
+
+.obs-book-skel__line.is-short {
+  width: 62%;
+}
+
+.obs-book-skel__cover::after,
+.obs-book-skel__line::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(170, 179, 202, 0.08), transparent);
+  animation: obs-shimmer 1.4s infinite;
+}
+
+@media (max-width: 639px) {
+  .obs-book-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 28px;
+    row-gap: 56px;
+  }
+}

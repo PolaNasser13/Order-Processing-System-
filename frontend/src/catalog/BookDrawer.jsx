@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { BookCover } from '../shared/BookCover'
+import { Book3D } from '../shared/Book3D'
 import { Button } from '../shared/Button'
 import { CategoryChip } from '../shared/Chip'
 import { Drawer } from '../shared/Drawer'
@@ -59,7 +59,13 @@ export function BookDrawer({ book, onClose, onAddItem }) {
         <div className="d-flex flex-column gap-4">
           <div ref={coverWrapRef} className="d-flex justify-content-center">
             <div style={{ width: '180px' }}>
-              <BookCover title={shown.title} author={shown.authors.join(', ')} category={shown.category} />
+              <Book3D
+                isbn={shown.isbn}
+                title={shown.title}
+                author={shown.authors.join(', ')}
+                category={shown.category}
+                outOfStock={out}
+              />
             </div>
           </div>
 

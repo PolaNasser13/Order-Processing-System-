@@ -1,0 +1,188 @@
+.obs-book3d {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  perspective: 600px;
+  transform-style: preserve-3d;
+}
+
+.obs-book3d__shadow {
+  position: absolute;
+  left: -4%;
+  right: 4%;
+  bottom: -6px;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 50%, rgba(2, 4, 12, 0.72) 0%, transparent 72%);
+  pointer-events: none;
+  transition: transform var(--dur-base) var(--ease-out), opacity var(--dur-base) var(--ease-out);
+}
+
+.obs-book3d__body {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transform-origin: left center;
+  transform: translate3d(0, 0, 0) rotateY(16deg) rotateX(2deg);
+  transition: transform var(--dur-base) var(--ease-out);
+}
+
+.obs-book3d__front {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 0 3px 3px 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+  box-shadow: 2px 4px 12px rgba(2, 4, 12, 0.34);
+}
+
+.obs-book3d__light {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    118deg,
+    rgba(255, 250, 238, 0.06) 0%,
+    rgba(255, 250, 238, 0.015) 36%,
+    transparent 56%,
+    rgba(0, 0, 0, 0.08) 100%
+  );
+  pointer-events: none;
+}
+
+.obs-book3d__spine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(-1 * var(--book-d, 18px));
+  width: var(--book-d, 18px);
+  padding: 10px 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  overflow: hidden;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--cover-field, #1F6F78) 74%, #000 26%) 0%,
+    color-mix(in srgb, var(--cover-field, #1F6F78) 84%, #000 16%) 82%,
+    color-mix(in srgb, var(--cover-field, #1F6F78) 76%, #000 24%) 100%
+  );
+  border-radius: 1px 0 0 1px;
+  transform-origin: right center;
+  transform: rotateY(-90deg);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.obs-book3d.is-out .obs-book3d__spine {
+  filter: saturate(0.45) brightness(0.92);
+}
+
+.obs-book3d__spine-title {
+  writing-mode: vertical-rl;
+  font-size: 9px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: var(--cover-text, #F1E7D0);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-height: 82%;
+  opacity: 0.92;
+}
+
+.obs-book3d__pages {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  right: calc(-1 * var(--book-d, 18px) + 1px);
+  width: calc(var(--book-d, 18px) - 2px);
+  background: repeating-linear-gradient(
+    90deg,
+    #E9E1CF 0px,
+    #E9E1CF 1px,
+    #CFC5B0 1px,
+    #CFC5B0 2.5px
+  );
+  transform-origin: left center;
+  transform: rotateY(90deg);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.obs-book3d__top {
+  position: absolute;
+  top: calc(-1 * var(--book-d, 18px) + 1px);
+  left: 1px;
+  right: 1px;
+  height: calc(var(--book-d, 18px) - 2px);
+  background: repeating-linear-gradient(
+    0deg,
+    #EFE8D8 0px,
+    #EFE8D8 1px,
+    #D4CBB7 1px,
+    #D4CBB7 2.5px
+  );
+  transform-origin: bottom center;
+  transform: rotateX(90deg);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .obs-book-card:hover .obs-book3d__body,
+  .obs-book-card:focus-visible .obs-book3d__body,
+  .obs-drawer .obs-book3d:hover .obs-book3d__body {
+    transform: translate3d(0, -8px, 0) rotateY(var(--ry, 0deg)) rotateX(var(--rx, 0deg));
+  }
+
+  .obs-book-card:hover .obs-book3d__shadow,
+  .obs-book-card:focus-visible .obs-book3d__shadow,
+  .obs-drawer .obs-book3d:hover .obs-book3d__shadow {
+    transform: scaleX(1.16) scaleY(1.22);
+    opacity: 0.56;
+  }
+
+  .obs-book-card:active .obs-book3d__body {
+    transform: translate3d(0, -4px, 0) rotateY(var(--ry, 0deg)) rotateX(var(--rx, 0deg));
+  }
+}
+
+html[data-motion='off'] .obs-book3d__body,
+html[data-motion='off'] .obs-book3d__shadow {
+  transition: none !important;
+}
+
+html[data-motion='off'] .obs-book-card:hover .obs-book3d__body,
+html[data-motion='off'] .obs-book-card:focus-visible .obs-book3d__body,
+html[data-motion='off'] .obs-drawer .obs-book3d:hover .obs-book3d__body {
+  transform: translate3d(0, 0, 0) rotateY(16deg) rotateX(2deg);
+}
+
+html[data-motion='off'] .obs-book-card:hover .obs-book3d__shadow,
+html[data-motion='off'] .obs-book-card:focus-visible .obs-book3d__shadow {
+  transform: none;
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .obs-book3d__body,
+  .obs-book3d__shadow {
+    transition: none !important;
+  }
+  .obs-book-card:hover .obs-book3d__body,
+  .obs-book-card:focus-visible .obs-book3d__body,
+  .obs-drawer .obs-book3d:hover .obs-book3d__body {
+    transform: translate3d(0, 0, 0) rotateY(16deg) rotateX(2deg);
+  }
+  .obs-book-card:hover .obs-book3d__shadow,
+  .obs-book-card:focus-visible .obs-book3d__shadow {
+    transform: none;
+    opacity: 1;
+  }
+}

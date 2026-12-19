@@ -4,3 +4,5 @@ dist/
 *.log
 uploads/users/*
 !uploads/users/.gitkeep
+uploads/books/*
+!uploads/books/.gitkeep

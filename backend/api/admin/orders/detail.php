@@ -1,10 +1,11 @@
 <?php
-require_once __DIR__ . '/../../../core/bootstrap.php';
+require_once __DIR__ . '/../../../../core/bootstrap.php';
+require_once __DIR__ . '/../../../queries/adminOrders.php';
 
 requireMethod('GET');
 requireAdmin();
 
-$orderId = cleanInt($_GET['orderId'] ?? '', 'Order ID', 1, 2147483647);
+$orderId = cleanInt($_GET['orderId'] ?? '', 'Order ID', 1);
 $order = getOrderDetail($orderId);
 
 ok($order);

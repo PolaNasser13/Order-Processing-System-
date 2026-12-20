@@ -9,15 +9,16 @@ import { getBookOrdersReport } from '../api'
 export function BookOrdersReport() {
   const formRef = useRef(null)
   const { hints, sanitizeEvent } = useHintFlash()
-  const [isbnInput, setIsbnInput] = useState('9780345539434')
+  const [isbnInput, setIsbnInput] = useState('')
   const [isbnError, setIsbnError] = useState('')
   const [isbnTouched, setIsbnTouched] = useState(false)
-  const [submitted, setSubmitted] = useState('9780345539434')
+  const [submitted, setSubmitted] = useState('')
   const [result, setResult] = useState(null)
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
   useEffect(() => {
+    if (!submitted) return
     let active = true
     getBookOrdersReport(submitted)
       .then((res) => { if (active) { setResult(res); setError('') } })

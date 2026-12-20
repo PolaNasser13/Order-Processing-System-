@@ -6,13 +6,30 @@ import { Field } from '../../shared/Field'
 import { focusFirstInvalid, validateDateRange } from '../../shared/validation'
 import { getSalesReport } from '../api'
 
+function formatLocalDate(date) {
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
+}
+
+function getDefaultRange() {
+  const now = new Date()
+  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1)
+  return {
+    startDate: formatLocalDate(monthStart),
+    endDate: formatLocalDate(now),
+  }
+}
+
 export function SalesReport() {
+  const initialRange = getDefaultRange()
   const formRef = useRef(null)
-  const [startDate, setStartDate] = useState('2026-12-01')
-  const [endDate, setEndDate] = useState('2026-12-31')
+  const [startDate, setStartDate] = useState(initialRange.startDate)
+  const [endDate, setEndDate] = useState(initialRange.endDate)
   const [errors, setErrors] = useState({ startDate: '', endDate: '' })
   const [touched, setTouched] = useState(false)
-  const [range, setRange] = useState({ startDate: '2026-12-01', endDate: '2026-12-31' })
+  const [range, setRange] = useState(initialRange)
   const [result, setResult] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')

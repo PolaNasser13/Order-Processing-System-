@@ -14,9 +14,13 @@ function getSalesReport($startDate, $endDate)
     $stmt->execute([$startDate, $endDate]);
     $row = $stmt->fetch() ?: ['totalCopies' => 0, 'totalPrice' => 0];
 
+    $totalPrice = function_exists('toCents') && function_exists('fromCents')
+        ? fromCents(toCents($row['totalPrice']))
+        : (float) $row['totalPrice'];
+
     return [
         'totalCopies' => (int) $row['totalCopies'],
-        'totalPrice' => (float) $row['totalPrice'],
+        'totalPrice' => $totalPrice,
     ];
 }
 
@@ -40,14 +44,23 @@ function getTopCustomersReport()
     ");
     $stmt->execute();
 
-    return array_map(static function ($row) {
+    $hasCents = function_exists('toCents') && function_exists('fromCents');
+
+    return array_map(static function ($row) use ($hasCents) {
+        $userId = (int) $row['userId'];
+        $totalSpent = $hasCents
+            ? fromCents(toCents($row['totalSpent']))
+            : (float) $row['totalSpent'];
+
         return [
-            'userId' => (int) $row['userId'],
+            'userId' => $userId,
+            'customerId' => $userId,
             'username' => $row['username'],
             'customerName' => $row['customerName'],
             'email' => $row['email'],
             'totalCopies' => (int) $row['totalCopies'],
-            'totalSpent' => (float) $row['totalSpent'],
+            'totalSpent' => $totalSpent,
+            'totalAmount' => $totalSpent,
         ];
     }, $stmt->fetchAll());
 }
@@ -71,14 +84,20 @@ function getTopBooksReport($category)
     ");
     $stmt->execute([$category]);
 
-    return array_map(static function ($row) {
+    $hasCents = function_exists('toCents') && function_exists('fromCents');
+
+    return array_map(static function ($row) use ($hasCents) {
+        $revenue = $hasCents
+            ? fromCents(toCents($row['revenue']))
+            : (float) $row['revenue'];
+
         return [
             'isbn' => $row['isbn'],
             'title' => $row['title'],
             'category' => $row['category'],
             'coverUrl' => function_exists('bookCoverUrl') ? bookCoverUrl($row['isbn']) : null,
             'copiesSold' => (int) $row['copiesSold'],
-            'revenue' => (float) $row['revenue'],
+            'revenue' => $revenue,
         ];
     }, $stmt->fetchAll());
 }

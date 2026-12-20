@@ -93,10 +93,10 @@ function cleanName($value, $label = 'Name')
     if ($v === '') {
         abort($label . ' is required.', 400);
     }
-    if (!preg_match('/\A[A-Za-z \'.-]+\z/', $v)) {
-        abort($label . ' must use English letters, spaces, hyphens, apostrophes, or dots.', 400);
+    if (!preg_match('/\A[A-Za-z\x{0621}-\x{0652} \'.-]+\z/u', $v)) {
+        abort($label . ' must use English or Arabic letters, spaces, hyphens, apostrophes, or dots.', 400);
     }
-    if (strlen($v) > 50) {
+    if (mb_strlen($v) > 50) {
         abort($label . ' must be 50 characters or fewer.', 400);
     }
 
@@ -125,13 +125,13 @@ function cleanAddress($value, $label = 'Address')
     if ($v === '') {
         abort($label . ' is required.', 400);
     }
-    if (!preg_match('/\A[A-Za-z0-9 .,:;\'"!?&()\-\/#+]+\z/', $v)) {
-        abort('Use English characters only.', 400);
+    if (!preg_match('/\A[A-Za-z0-9\x{0600}-\x{06FF} .,:;\'"!?&()\-\/#+]+\z/u', $v)) {
+        abort('Use English or Arabic characters only.', 400);
     }
-    if (strlen($v) < 5) {
+    if (mb_strlen($v) < 5) {
         abort('Use at least 5 characters.', 400);
     }
-    if (strlen($v) > 200) {
+    if (mb_strlen($v) > 200) {
         abort('Use at most 200 characters.', 400);
     }
 
@@ -149,13 +149,13 @@ function cleanText($value, $label = 'Text', $required = true, $max = 200, $searc
     }
 
     $pattern = $search
-        ? '/\A[A-Za-z0-9 .,:;\'"!?&()\-\/#+@_%]+\z/'
-        : '/\A[A-Za-z0-9 .,:;\'"!?&()\-\/#+]+\z/';
+        ? '/\A[A-Za-z0-9\x{0600}-\x{06FF} .,:;\'"!?&()\-\/#+@_%]+\z/u'
+        : '/\A[A-Za-z0-9\x{0600}-\x{06FF} .,:;\'"!?&()\-\/#+]+\z/u';
 
     if (!preg_match($pattern, $v)) {
-        abort('Use English characters only.', 400);
+        abort('Use English or Arabic characters only.', 400);
     }
-    if (strlen($v) > $max) {
+    if (mb_strlen($v) > $max) {
         abort($label . ' must be ' . $max . ' characters or fewer.', 400);
     }
 

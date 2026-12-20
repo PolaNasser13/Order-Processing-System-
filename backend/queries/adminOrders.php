@@ -142,6 +142,7 @@ function getOrderDetail($orderId)
     $itemsStmt = db()->prepare("
         SELECT
             oi.ISBN AS isbn,
+            b.CoverImage AS coverImage,
             b.Title AS title,
             b.Category AS category,
             oi.Quantity AS quantity,
@@ -161,7 +162,7 @@ function getOrderDetail($orderId)
         $lineCents = $qty * $unitCents;
         $totalCents += $lineCents;
 
-        $coverUrl = function_exists('bookCoverUrl') ? bookCoverUrl($row['isbn']) : null;
+        $coverUrl = function_exists('bookCoverUrl') ? bookCoverUrl($row['coverImage']) : null;
 
         $items[] = [
             'isbn' => $row['isbn'],

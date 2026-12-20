@@ -72,6 +72,7 @@ function getTopBooksReport($category)
             b.ISBN AS isbn,
             b.Title AS title,
             b.Category AS category,
+            b.CoverImage AS coverImage,
             COALESCE(SUM(oi.Quantity), 0) AS copiesSold,
             COALESCE(SUM(oi.Quantity * oi.UnitPrice), 0) AS revenue
         FROM Books b
@@ -95,7 +96,7 @@ function getTopBooksReport($category)
             'isbn' => $row['isbn'],
             'title' => $row['title'],
             'category' => $row['category'],
-            'coverUrl' => function_exists('bookCoverUrl') ? bookCoverUrl($row['isbn']) : null,
+            'coverUrl' => function_exists('bookCoverUrl') ? bookCoverUrl($row['coverImage']) : null,
             'copiesSold' => (int) $row['copiesSold'],
             'revenue' => $revenue,
         ];

@@ -143,7 +143,14 @@ CREATE TRIGGER trg_books_create_replenishment
 AFTER UPDATE ON Books
 FOR EACH ROW
 BEGIN
-    IF OLD.StockQuantity > OLD.Threshold AND NEW.StockQuantity < NEW.Threshold THEN
+    IF OLD.StockQuantity > OLD.Threshold
+       AND NEW.StockQuantity < NEW.Threshold
+       AND NOT EXISTS (
+           SELECT 1
+           FROM Publisher_Orders
+           WHERE ISBN = NEW.ISBN
+             AND Status = 'Pending'
+       ) THEN
         INSERT INTO Publisher_Orders (ISBN, Quantity) VALUES (NEW.ISBN, 10);
     END IF;
 END$$

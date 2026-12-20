@@ -68,7 +68,7 @@ export function BookOrdersReport() {
         <div className="pt-4"><Button type="submit" variant="primary">Check orders</Button></div>
       </form>
 
-      <DataState loading={loading} error={error} empty={!result} emptyTitle="No book matched that ISBN.">
+      <DataState loading={loading} error={error} empty={!result || !result.isbn} emptyTitle="No book matched that ISBN.">
         {result && (
           <div className="obs-panel obs-report-fade d-flex flex-wrap justify-content-between align-items-center gap-3">
             <div>

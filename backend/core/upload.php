@@ -75,25 +75,19 @@ function deleteFileQuietly($relativePath)
     @unlink($full);
 }
 
-function bookCoverUrl($isbn)
+function bookCoverUrl($storedPath)
 {
-    if (!is_string($isbn) || !preg_match('/\A[0-9]{13}\z/', $isbn)) {
+    if (!is_string($storedPath) || $storedPath === '' || strpos($storedPath, '..') !== false) {
         return null;
     }
 
-    $dir = realpath(__DIR__ . '/../../uploads/books');
-    if ($dir === false) {
+    $root = realpath(__DIR__ . '/../../uploads');
+    $file = $root === false ? false : realpath($root . DIRECTORY_SEPARATOR . $storedPath);
+    if ($file === false || !is_file($file) || stripos($file, $root . DIRECTORY_SEPARATOR) !== 0) {
         return null;
     }
 
-    foreach (['jpg', 'jpeg', 'png', 'webp'] as $ext) {
-        $file = $dir . DIRECTORY_SEPARATOR . $isbn . '.' . $ext;
-        if (is_file($file)) {
-            return '/uploads/books/' . $isbn . '.' . $ext . '?v=' . filemtime($file);
-        }
-    }
-
-    return null;
+    return '/uploads/' . $storedPath . '?v=' . filemtime($file);
 }
 
 function deleteBookCovers($isbn)

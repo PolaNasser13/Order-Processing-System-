@@ -1,19 +1,21 @@
 <?php
 function getCartUserRole($userId)
 {
-    $sql = 'SELECT Users.Role
-            FROM Users
-            WHERE Users.UserID = ?';
-    $stmt = db()->prepare($sql);
+    $stmt = db()->prepare("
+        SELECT Users.Role
+        FROM Users
+        WHERE Users.UserID = ?
+    ");
     $stmt->execute([$userId]);
     return $stmt->fetchColumn();
 }
 
 function createCartIfMissing($userId)
 {
-    $sql = 'INSERT INTO Carts (UserID)
-            VALUES (?)';
-    $stmt = db()->prepare($sql);
+    $stmt = db()->prepare("
+        INSERT INTO Carts (UserID)
+        VALUES (?)
+    ");
 
     try {
         $stmt->execute([$userId]);
@@ -28,10 +30,11 @@ function createCartIfMissing($userId)
 
 function findCartId($userId)
 {
-    $sql = 'SELECT Carts.CartID
-            FROM Carts
-            WHERE Carts.UserID = ?';
-    $stmt = db()->prepare($sql);
+    $stmt = db()->prepare("
+        SELECT Carts.CartID
+        FROM Carts
+        WHERE Carts.UserID = ?
+    ");
     $stmt->execute([$userId]);
     return (int) $stmt->fetchColumn();
 }
@@ -67,44 +70,50 @@ function getCartId($userId)
 
 function lockCartRow($cartId)
 {
-    $stmt = db()->prepare('SELECT CartID FROM Carts WHERE CartID = ? FOR UPDATE');
+    $stmt = db()->prepare("
+        SELECT CartID
+        FROM Carts
+        WHERE CartID = ?
+        FOR UPDATE
+    ");
     $stmt->execute([$cartId]);
     return $stmt->fetchColumn();
 }
 
 function getCartItems($cartId)
 {
-    $sql = 'SELECT Books.ISBN, Books.Title, Books.Category, Books.Price, Books.StockQuantity,
-                   Books.CoverImage, Cart_Items.Quantity
-            FROM Cart_Items
-            JOIN Books ON Cart_Items.ISBN = Books.ISBN
-            WHERE Cart_Items.CartID = ?
-            ORDER BY Books.Title, Books.ISBN';
-    $stmt = db()->prepare($sql);
+    $stmt = db()->prepare("
+        SELECT Books.ISBN, Books.Title, Books.Category, Books.Price, Books.StockQuantity, Books.CoverImage, Cart_Items.Quantity
+        FROM Cart_Items
+        JOIN Books ON Cart_Items.ISBN = Books.ISBN
+        WHERE Cart_Items.CartID = ?
+        ORDER BY Books.Title, Books.ISBN
+    ");
     $stmt->execute([$cartId]);
     return $stmt->fetchAll();
 }
 
 function getCartLinesByIsbn($cartId)
 {
-    $sql = 'SELECT Cart_Items.ISBN, Cart_Items.Quantity
-            FROM Cart_Items
-            WHERE Cart_Items.CartID = ?
-            ORDER BY Cart_Items.ISBN ASC
-            FOR UPDATE';
-    $stmt = db()->prepare($sql);
+    $stmt = db()->prepare("
+        SELECT Cart_Items.ISBN, Cart_Items.Quantity
+        FROM Cart_Items
+        WHERE Cart_Items.CartID = ?
+        ORDER BY Cart_Items.ISBN ASC
+        FOR UPDATE
+    ");
     $stmt->execute([$cartId]);
     return $stmt->fetchAll();
 }
 
 function getCartQuantityForUpdate($cartId, $isbn)
 {
-    $sql = 'SELECT Cart_Items.Quantity
-            FROM Cart_Items
-            WHERE Cart_Items.CartID = ?
-              AND Cart_Items.ISBN = ?
-            FOR UPDATE';
-    $stmt = db()->prepare($sql);
+    $stmt = db()->prepare("
+        SELECT Cart_Items.Quantity
+        FROM Cart_Items
+        WHERE Cart_Items.CartID = ? AND Cart_Items.ISBN = ?
+        FOR UPDATE
+    ");
     $stmt->execute([$cartId, $isbn]);
     return (int) $stmt->fetchColumn();
 }
@@ -117,7 +126,12 @@ function addCartItem($userId, $isbn, $quantity)
     try {
         lockCartRow($cartId);
 
-        $bookStmt = db()->prepare('SELECT ISBN, StockQuantity FROM Books WHERE ISBN = ? FOR UPDATE');
+        $bookStmt = db()->prepare("
+            SELECT ISBN, StockQuantity
+            FROM Books
+            WHERE ISBN = ?
+            FOR UPDATE
+        ");
         $bookStmt->execute([$isbn]);
         $book = $bookStmt->fetch();
         if (!$book) {
@@ -133,9 +147,11 @@ function addCartItem($userId, $isbn, $quantity)
             abort('Quantity must be between 1 and 100000.', 400);
         }
 
-        $stmt = db()->prepare('INSERT INTO Cart_Items (CartID, ISBN, Quantity)
-                               VALUES (?, ?, ?)
-                               ON DUPLICATE KEY UPDATE Quantity = Quantity + VALUES(Quantity)');
+        $stmt = db()->prepare("
+            INSERT INTO Cart_Items (CartID, ISBN, Quantity)
+            VALUES (?, ?, ?)
+            ON DUPLICATE KEY UPDATE Quantity = Quantity + VALUES(Quantity)
+        ");
         $stmt->execute([$cartId, $isbn, $quantity]);
 
         db()->commit();
@@ -155,7 +171,12 @@ function updateCartItem($userId, $isbn, $quantity)
     try {
         lockCartRow($cartId);
 
-        $bookStmt = db()->prepare('SELECT ISBN, StockQuantity FROM Books WHERE ISBN = ? FOR UPDATE');
+        $bookStmt = db()->prepare("
+            SELECT ISBN, StockQuantity
+            FROM Books
+            WHERE ISBN = ?
+            FOR UPDATE
+        ");
         $bookStmt->execute([$isbn]);
         $book = $bookStmt->fetch();
         if (!$book) {
@@ -170,10 +191,11 @@ function updateCartItem($userId, $isbn, $quantity)
             abort('Only ' . (int) $book['StockQuantity'] . ' in stock', 409);
         }
 
-        $stmt = db()->prepare('UPDATE Cart_Items
-                               SET Quantity = ?
-                               WHERE CartID = ?
-                                 AND ISBN = ?');
+        $stmt = db()->prepare("
+            UPDATE Cart_Items
+            SET Quantity = ?
+            WHERE CartID = ? AND ISBN = ?
+        ");
         $stmt->execute([$quantity, $cartId, $isbn]);
 
         db()->commit();
@@ -187,27 +209,29 @@ function updateCartItem($userId, $isbn, $quantity)
 
 function deleteCartItem($cartId, $isbn)
 {
-    $sql = 'DELETE FROM Cart_Items
-            WHERE Cart_Items.CartID = ?
-              AND Cart_Items.ISBN = ?';
-    $stmt = db()->prepare($sql);
+    $stmt = db()->prepare("
+        DELETE FROM Cart_Items
+        WHERE Cart_Items.CartID = ? AND Cart_Items.ISBN = ?
+    ");
     $stmt->execute([$cartId, $isbn]);
 }
 
 function clearCart($cartId)
 {
-    $sql = 'DELETE FROM Cart_Items
-            WHERE Cart_Items.CartID = ?';
-    $stmt = db()->prepare($sql);
+    $stmt = db()->prepare("
+        DELETE FROM Cart_Items
+        WHERE Cart_Items.CartID = ?
+    ");
     $stmt->execute([$cartId]);
 }
 
 function clearCartForUser($userId)
 {
-    $sql = 'DELETE Cart_Items
-            FROM Cart_Items
-            JOIN Carts ON Carts.CartID = Cart_Items.CartID
-            WHERE Carts.UserID = ?';
-    $stmt = db()->prepare($sql);
+    $stmt = db()->prepare("
+        DELETE Cart_Items
+        FROM Cart_Items
+        JOIN Carts ON Carts.CartID = Cart_Items.CartID
+        WHERE Carts.UserID = ?
+    ");
     $stmt->execute([$userId]);
 }

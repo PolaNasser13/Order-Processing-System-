@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { getProfile } from '../auth/api'
 import { BookCover } from '../shared/BookCover'
 import { Button } from '../shared/Button'
@@ -76,9 +76,15 @@ export function Checkout() {
     }))
   }
 
+  const missingAddress = !address.trim()
+
   const handleSubmit = async (e) => {
     e.preventDefault()
     setSubmitError('')
+    if (missingAddress) {
+      setSubmitError('Please add a shipping address to your profile first.')
+      return
+    }
     const nextErrors = {
       cardNumber: validateCardNumber(cardNumber),
       expiry: validateExpiry(expiry),
@@ -131,7 +137,11 @@ export function Checkout() {
                 </li>
               ))}
             </ul>
-            {address && (
+            {missingAddress ? (
+              <div className="obs-alert obs-alert--error" role="alert">
+                No shipping address on file. <Link to="/profile">Add one in your profile</Link> before placing your order.
+              </div>
+            ) : (
               <div className="obs-checkout-addr">
                 Shipping to: <span style={{ color: 'var(--text-1)' }}>{address}</span>
               </div>
@@ -177,7 +187,7 @@ export function Checkout() {
               placeholder="12/28"
             />
             {submitError && <div className="obs-alert obs-alert--error" role="alert" aria-live="polite">{submitError}</div>}
-            <Button type="submit" variant="primary" loading={submitting} className="mt-2">
+            <Button type="submit" variant="primary" loading={submitting} disabled={missingAddress} className="mt-2">
               Place order
             </Button>
           </form>

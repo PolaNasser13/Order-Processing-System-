@@ -1,41 +1,58 @@
 <?php
 function getPublisherOrders($status)
 {
-    $sql = 'SELECT PublisherOrderID AS publisherOrderId, ISBN AS isbn, Quantity AS quantity,
-                   OrderDate AS orderDate, Status AS status, ConfirmedAt AS confirmedAt
-            FROM Publisher_Orders';
+    $sql = "
+        SELECT PublisherOrderID, ISBN, Quantity, OrderDate, Status, ConfirmedAt
+        FROM Publisher_Orders
+    ";
     $values = [];
 
     if ($status === 'Pending' || $status === 'Confirmed') {
-        $sql .= ' WHERE Status = ?';
+        $sql .= " WHERE Status = ?";
         $values[] = $status;
     }
 
-    $query = db()->prepare($sql . ' ORDER BY PublisherOrderID DESC');
-    $query->execute($values);
+    $sql .= " ORDER BY PublisherOrderID DESC";
 
-    return array_map('showPublisherOrder', $query->fetchAll());
+    $stmt = db()->prepare($sql);
+    $stmt->execute($values);
+    $rows = $stmt->fetchAll();
+
+    $orders = [];
+    foreach ($rows as $row) {
+        $orders[] = showPublisherOrder($row);
+    }
+
+    return $orders;
 }
 
 function getPublisherOrder($publisherOrderId)
 {
-    $query = db()->prepare('SELECT PublisherOrderID AS publisherOrderId, ISBN AS isbn, Quantity AS quantity,
-                                   OrderDate AS orderDate, Status AS status, ConfirmedAt AS confirmedAt
-                            FROM Publisher_Orders
-                            WHERE PublisherOrderID = ?');
-    $query->execute([$publisherOrderId]);
-    $order = $query->fetch();
+    $stmt = db()->prepare("
+        SELECT PublisherOrderID, ISBN, Quantity, OrderDate, Status, ConfirmedAt
+        FROM Publisher_Orders
+        WHERE PublisherOrderID = ?
+    ");
+    $stmt->execute([$publisherOrderId]);
+    $row = $stmt->fetch();
 
-    return $order ? showPublisherOrder($order) : null;
+    if (!$row) {
+        return null;
+    }
+
+    return showPublisherOrder($row);
 }
 
 function confirmPublisherOrder($publisherOrderId)
 {
-    $query = db()->prepare("UPDATE Publisher_Orders SET Status = 'Confirmed', ConfirmedAt = CURRENT_TIMESTAMP
-                            WHERE PublisherOrderID = ? AND Status = 'Pending'");
-    $query->execute([$publisherOrderId]);
+    $stmt = db()->prepare("
+        UPDATE Publisher_Orders
+        SET Status = 'Confirmed', ConfirmedAt = CURRENT_TIMESTAMP
+        WHERE PublisherOrderID = ? AND Status = 'Pending'
+    ");
+    $stmt->execute([$publisherOrderId]);
 
-    if ($query->rowCount() === 0) {
+    if ($stmt->rowCount() === 0) {
         if (!getPublisherOrder($publisherOrderId)) {
             abort('Order not found.', 404);
         }
@@ -47,8 +64,12 @@ function confirmPublisherOrder($publisherOrderId)
 
 function showPublisherOrder($order)
 {
-    $order['publisherOrderId'] = (int) $order['publisherOrderId'];
-    $order['quantity'] = (int) $order['quantity'];
-
-    return $order;
+    return [
+        'publisherOrderId' => (int) $order['PublisherOrderID'],
+        'isbn' => $order['ISBN'],
+        'quantity' => (int) $order['Quantity'],
+        'orderDate' => $order['OrderDate'],
+        'status' => $order['Status'],
+        'confirmedAt' => $order['ConfirmedAt'],
+    ];
 }

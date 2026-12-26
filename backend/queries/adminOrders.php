@@ -4,20 +4,10 @@ function searchCustomers($q = '')
 {
     $q = trim((string) $q);
     $sql = "
-        SELECT
-            u.UserID AS userId,
-            u.Username AS username,
-            u.FirstName AS firstName,
-            u.LastName AS lastName,
-            CONCAT(u.FirstName, ' ', u.LastName) AS fullName,
-            u.Email AS email,
-            u.Phone AS phone,
-            u.ShippingAddress AS shippingAddress,
-            u.ProfileImage AS profileImage,
-            COUNT(o.OrderID) AS orderCount
-        FROM Users u
-        LEFT JOIN Customer_Orders o ON o.CustomerID = u.UserID
-        WHERE u.Role = 'Client'
+        SELECT Users.UserID, Users.Username, Users.FirstName, Users.LastName, CONCAT(Users.FirstName, ' ', Users.LastName) AS fullName, Users.Email, Users.Phone, Users.ShippingAddress, Users.ProfileImage, COUNT(Customer_Orders.OrderID) AS orderCount
+        FROM Users
+        LEFT JOIN Customer_Orders ON Customer_Orders.CustomerID = Users.UserID
+        WHERE Users.Role = 'Client'
     ";
 
     $params = [];
@@ -25,92 +15,92 @@ function searchCustomers($q = '')
         $escaped = '%' . likeEscape($q) . '%';
         $sql .= "
             AND (
-                u.FirstName LIKE ? ESCAPE '\\\\'
-                OR u.LastName LIKE ? ESCAPE '\\\\'
-                OR CONCAT(u.FirstName, ' ', u.LastName) LIKE ? ESCAPE '\\\\'
-                OR u.Username LIKE ? ESCAPE '\\\\'
-                OR u.Email LIKE ? ESCAPE '\\\\'
+                Users.FirstName LIKE ? ESCAPE '\\\\'
+                OR Users.LastName LIKE ? ESCAPE '\\\\'
+                OR CONCAT(Users.FirstName, ' ', Users.LastName) LIKE ? ESCAPE '\\\\'
+                OR Users.Username LIKE ? ESCAPE '\\\\'
+                OR Users.Email LIKE ? ESCAPE '\\\\'
             )
         ";
         $params = [$escaped, $escaped, $escaped, $escaped, $escaped];
     }
 
     $sql .= "
-        GROUP BY u.UserID
-        ORDER BY u.FirstName ASC, u.LastName ASC, u.UserID ASC
+        GROUP BY Users.UserID, Users.Username, Users.FirstName, Users.LastName, Users.Email, Users.Phone, Users.ShippingAddress, Users.ProfileImage
+        ORDER BY Users.FirstName ASC, Users.LastName ASC, Users.UserID ASC
     ";
 
     $stmt = db()->prepare($sql);
     $stmt->execute($params);
     $rows = $stmt->fetchAll();
 
-    return array_map(static function ($row) {
-        return [
-            'userId' => (int) $row['userId'],
-            'username' => $row['username'],
-            'firstName' => $row['firstName'],
-            'lastName' => $row['lastName'],
+    $customers = [];
+    foreach ($rows as $row) {
+        $customers[] = [
+            'userId' => (int) $row['UserID'],
+            'username' => $row['Username'],
+            'firstName' => $row['FirstName'],
+            'lastName' => $row['LastName'],
             'fullName' => $row['fullName'],
-            'email' => $row['email'],
-            'phone' => $row['phone'],
-            'shippingAddress' => $row['shippingAddress'],
-            'profileImage' => $row['profileImage'],
+            'email' => $row['Email'],
+            'phone' => $row['Phone'],
+            'shippingAddress' => $row['ShippingAddress'],
+            'profileImage' => $row['ProfileImage'],
             'orderCount' => (int) $row['orderCount'],
         ];
-    }, $rows);
+    }
+
+    return $customers;
 }
 
 function getCustomerWithOrders($userId)
 {
     $stmt = db()->prepare("
-        SELECT
-            UserID AS userId,
-            Username AS username,
-            FirstName AS firstName,
-            LastName AS lastName,
-            CONCAT(FirstName, ' ', LastName) AS fullName,
-            Email AS email,
-            Phone AS phone,
-            ShippingAddress AS shippingAddress,
-            ProfileImage AS profileImage,
-            Role AS role
+        SELECT UserID, Username, FirstName, LastName, CONCAT(FirstName, ' ', LastName) AS fullName, Email, Phone, ShippingAddress, ProfileImage, Role
         FROM Users
         WHERE UserID = ?
         LIMIT 1
     ");
     $stmt->execute([(int) $userId]);
-    $customer = $stmt->fetch();
+    $row = $stmt->fetch();
 
-    if (!$customer || $customer['role'] !== 'Client') {
+    if (!$row || $row['Role'] !== 'Client') {
         abort('Customer not found.', 404);
     }
 
-    unset($customer['role']);
-    $customer['userId'] = (int) $customer['userId'];
+    $customer = [
+        'userId' => (int) $row['UserID'],
+        'username' => $row['Username'],
+        'firstName' => $row['FirstName'],
+        'lastName' => $row['LastName'],
+        'fullName' => $row['fullName'],
+        'email' => $row['Email'],
+        'phone' => $row['Phone'],
+        'shippingAddress' => $row['ShippingAddress'],
+        'profileImage' => $row['ProfileImage'],
+    ];
 
     $ordersStmt = db()->prepare("
-        SELECT
-            o.OrderID AS orderId,
-            DATE_FORMAT(o.OrderDate, '%Y-%m-%d %H:%i:%s') AS orderDate,
-            o.ShippingAddress AS shippingAddress,
-            COALESCE(SUM(oi.Quantity), 0) AS totalItems,
-            COALESCE(SUM(oi.Quantity * oi.UnitPrice), 0) AS totalAmount
-        FROM Customer_Orders o
-        LEFT JOIN Order_Items oi ON oi.OrderID = o.OrderID
-        WHERE o.CustomerID = ?
-        GROUP BY o.OrderID
-        ORDER BY o.OrderDate DESC, o.OrderID DESC
+        SELECT Customer_Orders.OrderID, DATE_FORMAT(Customer_Orders.OrderDate, '%Y-%m-%d %H:%i:%s') AS orderDate, Customer_Orders.ShippingAddress, COALESCE(SUM(Order_Items.Quantity), 0) AS totalItems, COALESCE(SUM(Order_Items.Quantity * Order_Items.UnitPrice), 0) AS totalAmount
+        FROM Customer_Orders
+        LEFT JOIN Order_Items ON Order_Items.OrderID = Customer_Orders.OrderID
+        WHERE Customer_Orders.CustomerID = ?
+        GROUP BY Customer_Orders.OrderID, Customer_Orders.OrderDate, Customer_Orders.ShippingAddress
+        ORDER BY Customer_Orders.OrderDate DESC, Customer_Orders.OrderID DESC
     ");
     $ordersStmt->execute([(int) $userId]);
-    $orders = array_map(static function ($row) {
-        return [
-            'orderId' => (int) $row['orderId'],
-            'orderDate' => $row['orderDate'],
-            'shippingAddress' => $row['shippingAddress'],
-            'totalItems' => (int) $row['totalItems'],
-            'totalAmount' => (float) $row['totalAmount'],
+    $orderRows = $ordersStmt->fetchAll();
+
+    $orders = [];
+    foreach ($orderRows as $orderRow) {
+        $orders[] = [
+            'orderId' => (int) $orderRow['OrderID'],
+            'orderDate' => $orderRow['orderDate'],
+            'shippingAddress' => $orderRow['ShippingAddress'],
+            'totalItems' => (int) $orderRow['totalItems'],
+            'totalAmount' => (float) $orderRow['totalAmount'],
         ];
-    }, $ordersStmt->fetchAll());
+    }
 
     return [
         'customer' => $customer,
@@ -121,15 +111,10 @@ function getCustomerWithOrders($userId)
 function getOrderDetail($orderId)
 {
     $stmt = db()->prepare("
-        SELECT
-            o.OrderID AS orderId,
-            o.CustomerID AS customerId,
-            CONCAT(u.FirstName, ' ', u.LastName) AS customerName,
-            DATE_FORMAT(o.OrderDate, '%Y-%m-%d %H:%i:%s') AS orderDate,
-            o.ShippingAddress AS shippingAddress
-        FROM Customer_Orders o
-        INNER JOIN Users u ON u.UserID = o.CustomerID
-        WHERE o.OrderID = ?
+        SELECT Customer_Orders.OrderID, Customer_Orders.CustomerID, CONCAT(Users.FirstName, ' ', Users.LastName) AS customerName, DATE_FORMAT(Customer_Orders.OrderDate, '%Y-%m-%d %H:%i:%s') AS orderDate, Customer_Orders.ShippingAddress
+        FROM Customer_Orders
+        JOIN Users ON Users.UserID = Customer_Orders.CustomerID
+        WHERE Customer_Orders.OrderID = ?
         LIMIT 1
     ");
     $stmt->execute([(int) $orderId]);
@@ -140,34 +125,32 @@ function getOrderDetail($orderId)
     }
 
     $itemsStmt = db()->prepare("
-        SELECT
-            oi.ISBN AS isbn,
-            b.CoverImage AS coverImage,
-            b.Title AS title,
-            b.Category AS category,
-            oi.Quantity AS quantity,
-            oi.UnitPrice AS unitPrice
-        FROM Order_Items oi
-        INNER JOIN Books b ON b.ISBN = oi.ISBN
-        WHERE oi.OrderID = ?
-        ORDER BY b.Title ASC, oi.ISBN ASC
+        SELECT Order_Items.ISBN, Books.CoverImage, Books.Title, Books.Category, Order_Items.Quantity, Order_Items.UnitPrice
+        FROM Order_Items
+        JOIN Books ON Books.ISBN = Order_Items.ISBN
+        WHERE Order_Items.OrderID = ?
+        ORDER BY Books.Title ASC, Order_Items.ISBN ASC
     ");
     $itemsStmt->execute([(int) $orderId]);
+    $itemRows = $itemsStmt->fetchAll();
 
     $totalCents = 0;
     $items = [];
-    foreach ($itemsStmt->fetchAll() as $row) {
-        $qty = (int) $row['quantity'];
-        $unitCents = toCents($row['unitPrice']);
+    foreach ($itemRows as $row) {
+        $qty = (int) $row['Quantity'];
+        $unitCents = toCents($row['UnitPrice']);
         $lineCents = $qty * $unitCents;
         $totalCents += $lineCents;
 
-        $coverUrl = function_exists('bookCoverUrl') ? bookCoverUrl($row['coverImage']) : null;
+        $coverUrl = null;
+        if (function_exists('bookCoverUrl')) {
+            $coverUrl = bookCoverUrl($row['CoverImage']);
+        }
 
         $items[] = [
-            'isbn' => $row['isbn'],
-            'title' => $row['title'],
-            'category' => $row['category'],
+            'isbn' => $row['ISBN'],
+            'title' => $row['Title'],
+            'category' => $row['Category'],
             'coverUrl' => $coverUrl,
             'quantity' => $qty,
             'unitPrice' => fromCents($unitCents),
@@ -176,11 +159,11 @@ function getOrderDetail($orderId)
     }
 
     return [
-        'orderId' => (int) $order['orderId'],
-        'customerId' => (int) $order['customerId'],
+        'orderId' => (int) $order['OrderID'],
+        'customerId' => (int) $order['CustomerID'],
         'customerName' => $order['customerName'],
         'orderDate' => $order['orderDate'],
-        'shippingAddress' => $order['shippingAddress'],
+        'shippingAddress' => $order['ShippingAddress'],
         'totalAmount' => fromCents($totalCents),
         'items' => $items,
     ];

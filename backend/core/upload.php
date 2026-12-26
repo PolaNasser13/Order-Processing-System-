@@ -89,14 +89,3 @@ function bookCoverUrl($storedPath)
 
     return '/uploads/' . $storedPath . '?v=' . filemtime($file);
 }
-
-function deleteBookCovers($isbn)
-{
-    if (!is_string($isbn) || !preg_match('/\A[0-9]{13}\z/', $isbn)) {
-        return;
-    }
-
-    foreach (['jpg', 'jpeg', 'png', 'webp'] as $ext) {
-        deleteFileQuietly('books/' . $isbn . '.' . $ext);
-    }
-}

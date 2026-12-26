@@ -2,6 +2,8 @@
 ini_set('display_errors', 0);
 date_default_timezone_set('Africa/Cairo');
 header('Content-Type: application/json; charset=utf-8');
+header('X-Content-Type-Options: nosniff');
+header('X-Frame-Options: DENY');
 
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/http.php';

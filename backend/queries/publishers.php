@@ -1,47 +1,65 @@
 <?php
 function getPublishers()
 {
-    $sql = 'SELECT PublisherID AS publisherId, PublisherName AS publisherName,
-                   Address AS address, Phone AS phone
-            FROM Publishers
-            ORDER BY PublisherName';
-    $rows = db()->query($sql)->fetchAll();
+    $stmt = db()->query("
+        SELECT PublisherID, PublisherName, Address, Phone
+        FROM Publishers
+        ORDER BY PublisherName
+    ");
+    $rows = $stmt->fetchAll();
 
-    foreach ($rows as $i => $row) {
-        $rows[$i]['publisherId'] = (int) $row['publisherId'];
+    $publishers = [];
+    foreach ($rows as $row) {
+        $publishers[] = [
+            'publisherId' => (int) $row['PublisherID'],
+            'publisherName' => $row['PublisherName'],
+            'address' => $row['Address'],
+            'phone' => $row['Phone'],
+        ];
     }
 
-    return $rows;
+    return $publishers;
 }
 
 function getPublisher($publisherId)
 {
-    $query = db()->prepare('SELECT PublisherID AS publisherId, PublisherName AS publisherName,
-                                   Address AS address, Phone AS phone
-                            FROM Publishers
-                            WHERE PublisherID = ?');
-    $query->execute([$publisherId]);
-    $row = $query->fetch();
+    $stmt = db()->prepare("
+        SELECT PublisherID, PublisherName, Address, Phone
+        FROM Publishers
+        WHERE PublisherID = ?
+    ");
+    $stmt->execute([$publisherId]);
+    $row = $stmt->fetch();
 
     if (!$row) {
         return null;
     }
 
-    $row['publisherId'] = (int) $row['publisherId'];
-    return $row;
+    return [
+        'publisherId' => (int) $row['PublisherID'],
+        'publisherName' => $row['PublisherName'],
+        'address' => $row['Address'],
+        'phone' => $row['Phone'],
+    ];
 }
 
 function addPublisher($publisher)
 {
-    $query = db()->prepare('INSERT INTO Publishers (PublisherName, Address, Phone) VALUES (?, ?, ?)');
-    $query->execute([$publisher['publisherName'], $publisher['address'], $publisher['phone']]);
+    $stmt = db()->prepare("
+        INSERT INTO Publishers (PublisherName, Address, Phone)
+        VALUES (?, ?, ?)
+    ");
+    $stmt->execute([$publisher['publisherName'], $publisher['address'], $publisher['phone']]);
 
     return (int) db()->lastInsertId();
 }
 
 function updatePublisher($publisherId, $publisher)
 {
-    $query = db()->prepare('UPDATE Publishers SET PublisherName = ?, Address = ?, Phone = ?
-                            WHERE PublisherID = ?');
-    $query->execute([$publisher['publisherName'], $publisher['address'], $publisher['phone'], $publisherId]);
+    $stmt = db()->prepare("
+        UPDATE Publishers
+        SET PublisherName = ?, Address = ?, Phone = ?
+        WHERE PublisherID = ?
+    ");
+    $stmt->execute([$publisher['publisherName'], $publisher['address'], $publisher['phone'], $publisherId]);
 }

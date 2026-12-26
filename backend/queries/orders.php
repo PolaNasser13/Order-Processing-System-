@@ -1,57 +1,63 @@
 <?php
 function getClientShippingAddress($userId)
 {
-    $sql = 'SELECT Users.ShippingAddress
-            FROM Users
-            WHERE Users.UserID = ?';
-    $stmt = db()->prepare($sql);
+    $stmt = db()->prepare("
+        SELECT Users.ShippingAddress
+        FROM Users
+        WHERE Users.UserID = ?
+    ");
     $stmt->execute([$userId]);
     return $stmt->fetchColumn();
 }
 
 function lockBookRow($isbn)
 {
-    $sql = 'SELECT Books.ISBN, Books.Title, Books.Price, Books.StockQuantity
-            FROM Books
-            WHERE Books.ISBN = ?
-            FOR UPDATE';
-    $stmt = db()->prepare($sql);
+    $stmt = db()->prepare("
+        SELECT Books.ISBN, Books.Title, Books.Price, Books.StockQuantity
+        FROM Books
+        WHERE Books.ISBN = ?
+        FOR UPDATE
+    ");
     $stmt->execute([$isbn]);
     return $stmt->fetch();
 }
 
 function insertCustomerOrder($userId, $address)
 {
-    $sql = 'INSERT INTO Customer_Orders (CustomerID, ShippingAddress)
-            VALUES (?, ?)';
-    $stmt = db()->prepare($sql);
+    $stmt = db()->prepare("
+        INSERT INTO Customer_Orders (CustomerID, ShippingAddress)
+        VALUES (?, ?)
+    ");
     $stmt->execute([$userId, $address]);
     return (int) db()->lastInsertId();
 }
 
 function insertOrderItem($orderId, $isbn, $quantity, $unitPrice)
 {
-    $sql = 'INSERT INTO Order_Items (OrderID, ISBN, Quantity, UnitPrice)
-            VALUES (?, ?, ?, ?)';
-    $stmt = db()->prepare($sql);
+    $stmt = db()->prepare("
+        INSERT INTO Order_Items (OrderID, ISBN, Quantity, UnitPrice)
+        VALUES (?, ?, ?, ?)
+    ");
     $stmt->execute([$orderId, $isbn, $quantity, $unitPrice]);
 }
 
 function reduceBookStock($isbn, $quantity)
 {
-    $sql = 'UPDATE Books
-            SET StockQuantity = StockQuantity - ?
-            WHERE Books.ISBN = ?';
-    $stmt = db()->prepare($sql);
+    $stmt = db()->prepare("
+        UPDATE Books
+        SET StockQuantity = StockQuantity - ?
+        WHERE Books.ISBN = ?
+    ");
     $stmt->execute([$quantity, $isbn]);
 }
 
 function getOrderDate($orderId)
 {
-    $sql = 'SELECT Customer_Orders.OrderDate
-            FROM Customer_Orders
-            WHERE Customer_Orders.OrderID = ?';
-    $stmt = db()->prepare($sql);
+    $stmt = db()->prepare("
+        SELECT Customer_Orders.OrderDate
+        FROM Customer_Orders
+        WHERE Customer_Orders.OrderID = ?
+    ");
     $stmt->execute([$orderId]);
     return $stmt->fetchColumn();
 }
@@ -65,7 +71,10 @@ function placeOrder($userId)
 
         try {
             $rawAddress = getClientShippingAddress($userId);
-            $address = is_string($rawAddress) ? trim($rawAddress) : '';
+            $address = '';
+            if (is_string($rawAddress)) {
+                $address = trim($rawAddress);
+            }
             if ($address === '') {
                 abort('Please add a shipping address to your profile first', 400);
             }
@@ -94,8 +103,8 @@ function placeOrder($userId)
             foreach ($cartItems as $item) {
                 $price = $books[$item['ISBN']]['Price'];
                 $qty = (int) $item['Quantity'];
-                insertOrderItem($orderId, $item['ISBN'], $qty, $price);
                 reduceBookStock($item['ISBN'], $qty);
+                insertOrderItem($orderId, $item['ISBN'], $qty, $price);
                 $totalCents += toCents($price) * $qty;
             }
 
@@ -131,22 +140,23 @@ function placeOrder($userId)
 
 function getClientOrders($userId)
 {
-    $sql = 'SELECT Customer_Orders.OrderID, Customer_Orders.OrderDate, Customer_Orders.ShippingAddress
-            FROM Customer_Orders
-            WHERE Customer_Orders.CustomerID = ?
-            ORDER BY Customer_Orders.OrderDate DESC, Customer_Orders.OrderID DESC';
-    $stmt = db()->prepare($sql);
+    $stmt = db()->prepare("
+        SELECT Customer_Orders.OrderID, Customer_Orders.OrderDate, Customer_Orders.ShippingAddress
+        FROM Customer_Orders
+        WHERE Customer_Orders.CustomerID = ?
+        ORDER BY Customer_Orders.OrderDate DESC, Customer_Orders.OrderID DESC
+    ");
     $stmt->execute([$userId]);
     return $stmt->fetchAll();
 }
 
 function getClientOrder($orderId, $userId)
 {
-    $sql = 'SELECT Customer_Orders.OrderID, Customer_Orders.OrderDate, Customer_Orders.ShippingAddress
-            FROM Customer_Orders
-            WHERE Customer_Orders.OrderID = ?
-              AND Customer_Orders.CustomerID = ?';
-    $stmt = db()->prepare($sql);
+    $stmt = db()->prepare("
+        SELECT Customer_Orders.OrderID, Customer_Orders.OrderDate, Customer_Orders.ShippingAddress
+        FROM Customer_Orders
+        WHERE Customer_Orders.OrderID = ? AND Customer_Orders.CustomerID = ?
+    ");
     $stmt->execute([$orderId, $userId]);
     return $stmt->fetch();
 }
@@ -158,13 +168,13 @@ function getItemsForOrders($orderIds)
     }
 
     $marks = implode(',', array_fill(0, count($orderIds), '?'));
-    $sql = 'SELECT Order_Items.OrderID, Order_Items.ISBN, Books.Title, Books.Category,
-                   Books.CoverImage, Order_Items.Quantity, Order_Items.UnitPrice
-            FROM Order_Items
-            JOIN Books ON Order_Items.ISBN = Books.ISBN
-            WHERE Order_Items.OrderID IN (' . $marks . ')
-            ORDER BY Books.Title, Books.ISBN';
-    $stmt = db()->prepare($sql);
+    $stmt = db()->prepare("
+        SELECT Order_Items.OrderID, Order_Items.ISBN, Books.Title, Books.Category, Books.CoverImage, Order_Items.Quantity, Order_Items.UnitPrice
+        FROM Order_Items
+        JOIN Books ON Order_Items.ISBN = Books.ISBN
+        WHERE Order_Items.OrderID IN (" . $marks . ")
+        ORDER BY Books.Title, Books.ISBN
+    ");
     $stmt->execute(array_values($orderIds));
 
     $grouped = [];

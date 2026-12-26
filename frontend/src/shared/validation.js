@@ -35,12 +35,12 @@ const RE_EMAIL_ASCII = /^[\x21-\x7E]+$/
 const RE_EMAIL_LOCAL = /^[A-Za-z0-9._%+-]+$/
 const RE_EMAIL_LABEL = /^[A-Za-z0-9-]+$/
 const RE_EMAIL_TLD = /^[A-Za-z]{2,}$/
-const RE_NAME_ALLOWED = /[^A-Za-z '.-]/g
-const RE_NAME_FULL = /^[A-Za-z '.-]+$/
-const RE_TEXT_ALLOWED = /[^A-Za-z0-9 .,:;'"!?&()\-/#+]/g
-const RE_TEXT_FULL = /^[A-Za-z0-9 .,:;'"!?&()\-/#+]+$/
-const RE_SEARCH_ALLOWED = /[^A-Za-z0-9 .,:;'"!?&()\-/#+@_%]/g
-const RE_SEARCH_FULL = /^[A-Za-z0-9 .,:;'"!?&()\-/#+@_%]+$/
+const RE_NAME_ALLOWED = /[^A-Za-z\u0621-\u0652 '.-]/g
+const RE_NAME_FULL = /^[A-Za-z\u0621-\u0652 '.-]+$/
+const RE_TEXT_ALLOWED = /[^A-Za-z0-9\u0600-\u06FF .,:;'"!?&()\-/#+]/g
+const RE_TEXT_FULL = /^[A-Za-z0-9\u0600-\u06FF .,:;'"!?&()\-/#+]+$/
+const RE_SEARCH_ALLOWED = /[^A-Za-z0-9\u0600-\u06FF .,:;'"!?&()\-/#+@_%]/g
+const RE_SEARCH_FULL = /^[A-Za-z0-9\u0600-\u06FF .,:;'"!?&()\-/#+@_%]+$/
 const RE_DIGITS = /\D/g
 const RE_DATE = /^\d{4}-\d{2}-\d{2}$/
 const RE_PRICE = /^\d+(\.\d{1,2})?$/
@@ -78,19 +78,19 @@ export function sanitizeEmail(raw) {
 }
 
 export function sanitizeName(raw) {
-  const base = stripWith(raw, RE_NAME_ALLOWED, 'English characters only')
+  const base = stripWith(raw, RE_NAME_ALLOWED, 'English or Arabic characters only')
   const value = base.value.slice(0, LIMITS.nameMax)
   return { value, dropped: base.dropped, hint: base.hint }
 }
 
 export function sanitizeText(raw, maxLen = LIMITS.textMax) {
-  const base = stripWith(raw, RE_TEXT_ALLOWED, 'English characters only')
+  const base = stripWith(raw, RE_TEXT_ALLOWED, 'English or Arabic characters only')
   const value = base.value.slice(0, maxLen)
   return { value, dropped: base.dropped, hint: base.hint }
 }
 
 export function sanitizeSearchText(raw, maxLen = LIMITS.searchTextMax) {
-  const base = stripWith(raw, RE_SEARCH_ALLOWED, 'English characters only')
+  const base = stripWith(raw, RE_SEARCH_ALLOWED, 'English or Arabic characters only')
   const value = base.value.slice(0, maxLen)
   return { value, dropped: base.dropped, hint: base.hint }
 }
@@ -125,7 +125,7 @@ export function validateUsername(raw, { required = true, checkLength = true } = 
   if (!v) return required ? 'Username is required.' : ''
   if (!RE_USERNAME_FULL.test(v)) return 'Start with a letter; use English letters, digits, _, ., or -.'
   if (checkLength && v.length < LIMITS.usernameMin) return `Use at least ${LIMITS.usernameMin} characters.`
-  if (checkLength && v.length > LIMITS.usernameMax) return `Use at most ${LIMITS.usernameMax} characters.`
+  if (v.length > LIMITS.usernameMax) return `Use at most ${LIMITS.usernameMax} characters.`
   return ''
 }
 
@@ -165,7 +165,7 @@ export function validateEmail(raw, { required = true } = {}) {
 export function validateName(raw, label = 'Name', { required = true } = {}) {
   const v = collapseSpaces(raw)
   if (!v) return required ? `${label} is required.` : ''
-  if (!RE_NAME_FULL.test(v)) return `${label} must use English letters, spaces, hyphens, apostrophes, or dots.`
+  if (!RE_NAME_FULL.test(v)) return `${label} must use English or Arabic letters, spaces, hyphens, apostrophes, or dots.`
   if (v.length > LIMITS.nameMax) return `${label} must be ${LIMITS.nameMax} characters or fewer.`
   return ''
 }
@@ -183,7 +183,7 @@ export function validatePhone(raw, { required = true } = {}) {
 export function validateAddress(raw, { required = true } = {}) {
   const v = String(raw ?? '').trim()
   if (!v) return required ? 'Address is required.' : ''
-  if (!RE_TEXT_FULL.test(v)) return 'Use English characters only.'
+  if (!RE_TEXT_FULL.test(v)) return 'Use English or Arabic characters only.'
   if (v.length < LIMITS.addressMin) return `Use at least ${LIMITS.addressMin} characters.`
   if (v.length > LIMITS.addressMax) return `Use at most ${LIMITS.addressMax} characters.`
   return ''
@@ -193,7 +193,7 @@ export function validateText(raw, label = 'Text', { required = true, max = LIMIT
   const v = String(raw ?? '').trim()
   if (!v) return required ? `${label} is required.` : ''
   const re = search ? RE_SEARCH_FULL : RE_TEXT_FULL
-  if (!re.test(v)) return 'Use English characters only.'
+  if (!re.test(v)) return 'Use English or Arabic characters only.'
   if (v.length > max) return `${label} must be ${max} characters or fewer.`
   return ''
 }
@@ -244,18 +244,40 @@ export function validateCartQuantity(qty, stock) {
 }
 
 export function validateCardNumber(raw) {
-  const digits = String(raw ?? '').replace(RE_DIGITS, '')
+  const digits = String(raw ?? '').trim().replace(/[ -]/g, '')
   if (!digits) return 'Card number is required.'
+  if (!/^\d+$/.test(digits)) return 'Invalid card number.'
   if (digits.length < LIMITS.cardDigitsMin || digits.length > LIMITS.cardDigits) {
     return `Enter ${LIMITS.cardDigitsMin} to ${LIMITS.cardDigits} card digits.`
   }
+  let sum = 0
+  let double = false
+  for (let i = digits.length - 1; i >= 0; i -= 1) {
+    let digit = Number(digits[i])
+    if (double) {
+      digit *= 2
+      if (digit > 9) digit -= 9
+    }
+    sum += digit
+    double = !double
+  }
+  if (sum % 10 !== 0) return 'Invalid card number.'
   return ''
 }
 
 export function validateExpiry(raw) {
-  const digits = String(raw ?? '').replace(RE_DIGITS, '')
+  const v = String(raw ?? '').trim()
+  const digits = v.replace(RE_DIGITS, '')
   if (!digits) return 'Expiry date is required.'
   if (digits.length !== LIMITS.expiryDigits) return `Enter ${LIMITS.expiryDigits} digits as MM/YY.`
+  const match = v.match(/^(0[1-9]|1[0-2])\/(\d{2})$/)
+  if (!match) return 'Invalid or expired card.'
+  const month = Number(match[1])
+  const year = 2000 + Number(match[2])
+  const now = new Date()
+  if (year < now.getFullYear() || (year === now.getFullYear() && month < now.getMonth() + 1)) {
+    return 'Invalid or expired card.'
+  }
   return ''
 }
 
@@ -287,7 +309,7 @@ export function validateDateRange(start, end) {
   if (e1) return { startDate: e1, endDate: '' }
   const e2 = validateDate(end, 'End date')
   if (e2) return { startDate: '', endDate: e2 }
-  if (end < start) return { startDate: '', endDate: 'End date cannot be before start date.' }
+  if (String(end ?? '').trim() < String(start ?? '').trim()) return { startDate: '', endDate: 'End date cannot be before start date.' }
   return { startDate: '', endDate: '' }
 }
 

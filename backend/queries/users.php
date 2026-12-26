@@ -6,51 +6,66 @@ function dummyPasswordHash()
 
 function findUserByUsername($username)
 {
-    $sql = 'SELECT UserID, Username, PasswordHash, FirstName, LastName, Email, Phone,
-                   ShippingAddress, Role, ProfileImage, CreatedAt
-            FROM Users
-            WHERE Username = ?
-            LIMIT 1';
-    $stmt = db()->prepare($sql);
+    $stmt = db()->prepare("
+        SELECT UserID, Username, PasswordHash, FirstName, LastName, Email, Phone, ShippingAddress, Role, ProfileImage, CreatedAt
+        FROM Users
+        WHERE Username = ?
+        LIMIT 1
+    ");
     $stmt->execute([$username]);
     $row = $stmt->fetch();
 
-    return $row ?: null;
+    if (!$row) {
+        return null;
+    }
+
+    return $row;
 }
 
 function findUserById($id)
 {
-    $sql = 'SELECT UserID, Username, FirstName, LastName, Email, Phone,
-                   ShippingAddress, Role, ProfileImage, CreatedAt
-            FROM Users
-            WHERE UserID = ?
-            LIMIT 1';
-    $stmt = db()->prepare($sql);
+    $stmt = db()->prepare("
+        SELECT UserID, Username, FirstName, LastName, Email, Phone, ShippingAddress, Role, ProfileImage, CreatedAt
+        FROM Users
+        WHERE UserID = ?
+        LIMIT 1
+    ");
     $stmt->execute([$id]);
     $row = $stmt->fetch();
 
-    return $row ?: null;
+    if (!$row) {
+        return null;
+    }
+
+    return $row;
 }
 
 function usernameOrEmailTaken($username, $email, $exceptUserId = 0)
 {
-    $sql = 'SELECT UserID FROM Users WHERE (Username = ? OR Email = ?)';
+    $sql = "
+        SELECT UserID
+        FROM Users
+        WHERE (Username = ? OR Email = ?)
+    ";
     $params = [$username, $email];
     if ($exceptUserId > 0) {
-        $sql .= ' AND UserID <> ?';
+        $sql .= " AND UserID <> ?";
         $params[] = $exceptUserId;
     }
+    $sql .= " LIMIT 1";
 
-    $stmt = db()->prepare($sql . ' LIMIT 1');
+    $stmt = db()->prepare($sql);
     $stmt->execute($params);
     if ($stmt->fetchColumn() !== false) {
         return true;
     }
 
-    $reqSql = "SELECT RequestID FROM Admin_Registration_Requests
-               WHERE Status = 'Pending' AND (Username = ? OR Email = ?)
-               LIMIT 1";
-    $reqStmt = db()->prepare($reqSql);
+    $reqStmt = db()->prepare("
+        SELECT RequestID
+        FROM Admin_Registration_Requests
+        WHERE Status = 'Pending' AND (Username = ? OR Email = ?)
+        LIMIT 1
+    ");
     $reqStmt->execute([$username, $email]);
 
     return $reqStmt->fetchColumn() !== false;
@@ -58,20 +73,30 @@ function usernameOrEmailTaken($username, $email, $exceptUserId = 0)
 
 function adminRequestConflict($username, $email, $exceptRequestId = 0)
 {
-    $stmt = db()->prepare('SELECT UserID FROM Users WHERE Username = ? OR Email = ? LIMIT 1');
+    $stmt = db()->prepare("
+        SELECT UserID
+        FROM Users
+        WHERE Username = ? OR Email = ?
+        LIMIT 1
+    ");
     $stmt->execute([$username, $email]);
     if ($stmt->fetchColumn() !== false) {
         return true;
     }
 
-    $sql = 'SELECT RequestID FROM Admin_Registration_Requests WHERE (Username = ? OR Email = ?)';
+    $sql = "
+        SELECT RequestID
+        FROM Admin_Registration_Requests
+        WHERE (Username = ? OR Email = ?)
+    ";
     $params = [$username, $email];
     if ($exceptRequestId > 0) {
-        $sql .= ' AND RequestID <> ?';
+        $sql .= " AND RequestID <> ?";
         $params[] = $exceptRequestId;
     }
+    $sql .= " LIMIT 1";
 
-    $reqStmt = db()->prepare($sql . ' LIMIT 1');
+    $reqStmt = db()->prepare($sql);
     $reqStmt->execute($params);
 
     return $reqStmt->fetchColumn() !== false;
@@ -79,19 +104,11 @@ function adminRequestConflict($username, $email, $exceptRequestId = 0)
 
 function createClient($data)
 {
-    $sql = "INSERT INTO Users
-                (Username, PasswordHash, FirstName, LastName, Email, Phone, ShippingAddress, Role, ProfileImage)
-            VALUES (?, ?, ?, ?, ?, ?, ?, 'Client', NULL)";
-    $stmt = db()->prepare($sql);
-    $stmt->execute([
-        $data['username'],
-        $data['passwordHash'],
-        $data['firstName'],
-        $data['lastName'],
-        $data['email'],
-        $data['phone'],
-        $data['shippingAddress'],
-    ]);
+    $stmt = db()->prepare("
+        INSERT INTO Users (Username, PasswordHash, FirstName, LastName, Email, Phone, ShippingAddress, Role, ProfileImage)
+        VALUES (?, ?, ?, ?, ?, ?, ?, 'Client', NULL)
+    ");
+    $stmt->execute([$data['username'], $data['passwordHash'], $data['firstName'], $data['lastName'], $data['email'], $data['phone'], $data['shippingAddress']]);
 
     return (int) db()->lastInsertId();
 }
@@ -101,9 +118,12 @@ function createFirstAdminIfOpen($data)
     db()->beginTransaction();
 
     try {
-        $stmt = db()->prepare(
-            "SELECT SettingValue FROM System_Settings WHERE SettingKey = 'first_admin_created' FOR UPDATE"
-        );
+        $stmt = db()->prepare("
+            SELECT SettingValue
+            FROM System_Settings
+            WHERE SettingKey = 'first_admin_created'
+            FOR UPDATE
+        ");
         $stmt->execute();
         $value = $stmt->fetchColumn();
         if ($value !== '0') {
@@ -116,24 +136,18 @@ function createFirstAdminIfOpen($data)
             abort('Username or email is already in use.', 409);
         }
 
-        $ins = db()->prepare(
-            "INSERT INTO Users
-                 (Username, PasswordHash, FirstName, LastName, Email, Phone, ShippingAddress, Role, ProfileImage)
-             VALUES (?, ?, ?, ?, ?, ?, NULL, 'Admin', NULL)"
-        );
-        $ins->execute([
-            $data['username'],
-            $data['passwordHash'],
-            $data['firstName'],
-            $data['lastName'],
-            $data['email'],
-            $data['phone'],
-        ]);
+        $ins = db()->prepare("
+            INSERT INTO Users (Username, PasswordHash, FirstName, LastName, Email, Phone, ShippingAddress, Role, ProfileImage)
+            VALUES (?, ?, ?, ?, ?, ?, NULL, 'Admin', NULL)
+        ");
+        $ins->execute([$data['username'], $data['passwordHash'], $data['firstName'], $data['lastName'], $data['email'], $data['phone']]);
         $userId = (int) db()->lastInsertId();
 
-        $upd = db()->prepare(
-            "UPDATE System_Settings SET SettingValue = '1' WHERE SettingKey = 'first_admin_created'"
-        );
+        $upd = db()->prepare("
+            UPDATE System_Settings
+            SET SettingValue = '1'
+            WHERE SettingKey = 'first_admin_created'
+        ");
         $upd->execute();
 
         db()->commit();
@@ -148,52 +162,59 @@ function createFirstAdminIfOpen($data)
 
 function createAdminRequest($data)
 {
-    $sql = "INSERT INTO Admin_Registration_Requests
-                (Username, PasswordHash, FirstName, LastName, Email, Phone, Status)
-            VALUES (?, ?, ?, ?, ?, ?, 'Pending')";
-    $stmt = db()->prepare($sql);
-    $stmt->execute([
-        $data['username'],
-        $data['passwordHash'],
-        $data['firstName'],
-        $data['lastName'],
-        $data['email'],
-        $data['phone'],
-    ]);
+    $stmt = db()->prepare("
+        INSERT INTO Admin_Registration_Requests (Username, PasswordHash, FirstName, LastName, Email, Phone, Status)
+        VALUES (?, ?, ?, ?, ?, ?, 'Pending')
+    ");
+    $stmt->execute([$data['username'], $data['passwordHash'], $data['firstName'], $data['lastName'], $data['email'], $data['phone']]);
 
     return (int) db()->lastInsertId();
 }
 
 function findAdminRequestByUsername($username)
 {
-    $sql = 'SELECT RequestID, Username, PasswordHash, FirstName, LastName, Email, Phone,
-                   Status, ReviewedBy, ReviewedAt, DecisionNote, CreatedAt
-            FROM Admin_Registration_Requests
-            WHERE Username = ?
-            LIMIT 1';
-    $stmt = db()->prepare($sql);
+    $stmt = db()->prepare("
+        SELECT RequestID, Username, PasswordHash, FirstName, LastName, Email, Phone, Status, ReviewedBy, ReviewedAt, DecisionNote, CreatedAt
+        FROM Admin_Registration_Requests
+        WHERE Username = ?
+        LIMIT 1
+    ");
     $stmt->execute([$username]);
     $row = $stmt->fetch();
 
-    return $row ?: null;
+    if (!$row) {
+        return null;
+    }
+
+    return $row;
 }
 
 function listPendingAdminRequests()
 {
-    $sql = "SELECT RequestID AS requestId, Username AS username, FirstName AS firstName,
-                   LastName AS lastName, Email AS email, Phone AS phone, Status AS status,
-                   DecisionNote AS decisionNote, CreatedAt AS createdAt
-            FROM Admin_Registration_Requests
-            WHERE Status = 'Pending'
-            ORDER BY CreatedAt ASC, RequestID ASC";
-    $rows = db()->query($sql)->fetchAll();
+    $stmt = db()->query("
+        SELECT RequestID, Username, FirstName, LastName, Email, Phone, Status, DecisionNote, CreatedAt
+        FROM Admin_Registration_Requests
+        WHERE Status = 'Pending'
+        ORDER BY CreatedAt ASC, RequestID ASC
+    ");
+    $rows = $stmt->fetchAll();
 
-    foreach ($rows as $i => $row) {
-        $rows[$i]['requestId'] = (int) $row['requestId'];
-        $rows[$i]['decisionNote'] = $row['decisionNote'] ?? '';
+    $requests = [];
+    foreach ($rows as $row) {
+        $requests[] = [
+            'requestId' => (int) $row['RequestID'],
+            'username' => $row['Username'],
+            'firstName' => $row['FirstName'],
+            'lastName' => $row['LastName'],
+            'email' => $row['Email'],
+            'phone' => $row['Phone'],
+            'status' => $row['Status'],
+            'decisionNote' => $row['DecisionNote'] ?? '',
+            'createdAt' => $row['CreatedAt'],
+        ];
     }
 
-    return $rows;
+    return $requests;
 }
 
 function decideAdminRequest($requestId, $adminId, $decision, $note)
@@ -201,12 +222,12 @@ function decideAdminRequest($requestId, $adminId, $decision, $note)
     db()->beginTransaction();
 
     try {
-        $stmt = db()->prepare(
-            'SELECT RequestID, Username, PasswordHash, FirstName, LastName, Email, Phone, Status
-             FROM Admin_Registration_Requests
-             WHERE RequestID = ?
-             FOR UPDATE'
-        );
+        $stmt = db()->prepare("
+            SELECT RequestID, Username, PasswordHash, FirstName, LastName, Email, Phone, Status
+            FROM Admin_Registration_Requests
+            WHERE RequestID = ?
+            FOR UPDATE
+        ");
         $stmt->execute([$requestId]);
         $req = $stmt->fetch();
         if (!$req) {
@@ -224,19 +245,11 @@ function decideAdminRequest($requestId, $adminId, $decision, $note)
         $createdUserId = null;
         if ($decision === 'Approved') {
             try {
-                $ins = db()->prepare(
-                    "INSERT INTO Users
-                         (Username, PasswordHash, FirstName, LastName, Email, Phone, ShippingAddress, Role, ProfileImage)
-                     VALUES (?, ?, ?, ?, ?, ?, NULL, 'Admin', NULL)"
-                );
-                $ins->execute([
-                    $req['Username'],
-                    $req['PasswordHash'],
-                    $req['FirstName'],
-                    $req['LastName'],
-                    $req['Email'],
-                    $req['Phone'],
-                ]);
+                $ins = db()->prepare("
+                    INSERT INTO Users (Username, PasswordHash, FirstName, LastName, Email, Phone, ShippingAddress, Role, ProfileImage)
+                    VALUES (?, ?, ?, ?, ?, ?, NULL, 'Admin', NULL)
+                ");
+                $ins->execute([$req['Username'], $req['PasswordHash'], $req['FirstName'], $req['LastName'], $req['Email'], $req['Phone']]);
                 $createdUserId = (int) db()->lastInsertId();
             } catch (PDOException $e) {
                 if ((int) ($e->errorInfo[1] ?? 0) === 1062) {
@@ -246,12 +259,17 @@ function decideAdminRequest($requestId, $adminId, $decision, $note)
             }
         }
 
-        $upd = db()->prepare(
-            'UPDATE Admin_Registration_Requests
-             SET Status = ?, ReviewedBy = ?, ReviewedAt = NOW(), DecisionNote = ?
-             WHERE RequestID = ?'
-        );
-        $upd->execute([$decision, $adminId, $note !== '' ? $note : null, $requestId]);
+        $decisionNote = null;
+        if ($note !== '') {
+            $decisionNote = $note;
+        }
+
+        $upd = db()->prepare("
+            UPDATE Admin_Registration_Requests
+            SET Status = ?, ReviewedBy = ?, ReviewedAt = NOW(), DecisionNote = ?
+            WHERE RequestID = ?
+        ");
+        $upd->execute([$decision, $adminId, $decisionNote, $requestId]);
 
         db()->commit();
         return [
@@ -273,12 +291,12 @@ function reapplyAdminRequest($requestId)
     db()->beginTransaction();
 
     try {
-        $stmt = db()->prepare(
-            'SELECT RequestID, Username, Email, Status
-             FROM Admin_Registration_Requests
-             WHERE RequestID = ?
-             FOR UPDATE'
-        );
+        $stmt = db()->prepare("
+            SELECT RequestID, Username, Email, Status
+            FROM Admin_Registration_Requests
+            WHERE RequestID = ?
+            FOR UPDATE
+        ");
         $stmt->execute([$requestId]);
         $req = $stmt->fetch();
         if (!$req) {
@@ -291,11 +309,11 @@ function reapplyAdminRequest($requestId)
             abort('Username or email is no longer available.', 409);
         }
 
-        $upd = db()->prepare(
-            "UPDATE Admin_Registration_Requests
-             SET Status = 'Pending', ReviewedBy = NULL, ReviewedAt = NULL, DecisionNote = NULL
-             WHERE RequestID = ?"
-        );
+        $upd = db()->prepare("
+            UPDATE Admin_Registration_Requests
+            SET Status = 'Pending', ReviewedBy = NULL, ReviewedAt = NULL, DecisionNote = NULL
+            WHERE RequestID = ?
+        ");
         $upd->execute([$requestId]);
 
         db()->commit();
@@ -312,22 +330,18 @@ function updateUserProfile($userId, $data)
     db()->beginTransaction();
 
     try {
-        $sql = 'UPDATE Users
-                SET FirstName = ?, LastName = ?, Email = ?, Phone = ?, ShippingAddress = ?';
-        $params = [
-            $data['firstName'],
-            $data['lastName'],
-            $data['email'],
-            $data['phone'],
-            $data['shippingAddress'],
-        ];
+        $sql = "
+            UPDATE Users
+            SET FirstName = ?, LastName = ?, Email = ?, Phone = ?, ShippingAddress = ?
+        ";
+        $params = [$data['firstName'], $data['lastName'], $data['email'], $data['phone'], $data['shippingAddress']];
 
         if (!empty($data['passwordHash'])) {
-            $sql .= ', PasswordHash = ?';
+            $sql .= ", PasswordHash = ?";
             $params[] = $data['passwordHash'];
         }
 
-        $sql .= ' WHERE UserID = ?';
+        $sql .= " WHERE UserID = ?";
         $params[] = $userId;
 
         $stmt = db()->prepare($sql);
@@ -348,6 +362,10 @@ function updateUserProfile($userId, $data)
 
 function setProfileImage($userId, $path)
 {
-    $stmt = db()->prepare('UPDATE Users SET ProfileImage = ? WHERE UserID = ?');
+    $stmt = db()->prepare("
+        UPDATE Users
+        SET ProfileImage = ?
+        WHERE UserID = ?
+    ");
     $stmt->execute([$path, $userId]);
 }
